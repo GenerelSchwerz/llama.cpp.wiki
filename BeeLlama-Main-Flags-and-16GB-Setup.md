@@ -13,16 +13,30 @@ The current BeeLlama documentation can be newer than this fork. The checked-out 
 
 ## Flags added by this fork
 
-| Flag | Environment variable | Default | Meaning |
-| --- | --- | --- | --- |
-| `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | `LLAMA_ARG_KV_CPU_PINNED` | Off | Use pinned host buffers for CPU-resident target KV. This is useful with `--no-kv-offload`, but can add transfer cost. |
-| `--recurrent-state-offload`, `--no-recurrent-state-offload` | `LLAMA_ARG_RECURRENT_STATE_OFFLOAD` | Off | Keep supported recurrent state on the accelerator independently of host-resident attention KV. |
-| `--kv-gpu-layers N` | `LLAMA_ARG_KV_GPU_LAYERS` | `0` | With host target KV, keep the first `N` independently owned attention-KV layers on the accelerator. `N` must be nonnegative. |
-| `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | `LLAMA_ARG_SPEC_DRAFT_KV_GPU_LAYERS` | Inherit target | Set GPU-resident KV layers independently for a separate draft context. `N` must be nonnegative. |
-| `--phase-aware-workspace`, `--no-phase-aware-workspace` | `LLAMA_ARG_PHASE_AWARE_WORKSPACE` | Off | Resize supported prompt and generation compute workspaces and share compatible sequential target/MTP backing. |
-| `--live-context-workspace`, `--no-live-context-workspace` | `LLAMA_ARG_LIVE_CONTEXT_WORKSPACE` | Off | Grow supported attention workspace with the padded live KV extent instead of reserving full-context execution space immediately. |
-| `--spec-mtp-rs-planes N` | `LLAMA_ARG_SPEC_MTP_RS_PLANES` | `0` | Cap total MTP target recurrent planes. `0` means draft maximum plus one. An explicit value must be from 2 through draft maximum plus one; smaller caps can replay deep rejections. |
-| `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | `LLAMA_ARG_SPEC_DRAFT_UBATCH` | Inherit target | Set the physical ubatch for a separate draft context. MTP requires this to be omitted, `0`, or equal to the target ubatch. |
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | Off | Use pinned host buffers for CPU-resident target KV. This is useful with `--no-kv-offload`, but can add transfer cost. |
+| `--recurrent-state-offload`, `--no-recurrent-state-offload` | Off | Keep supported recurrent state on the accelerator independently of host-resident attention KV. |
+| `--kv-gpu-layers N` | `0` | With host target KV, keep the first `N` independently owned attention-KV layers on the accelerator. `N` must be nonnegative. |
+| `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | Inherit target | Set GPU-resident KV layers independently for a separate draft context. `N` must be nonnegative. |
+| `--phase-aware-workspace`, `--no-phase-aware-workspace` | Off | Resize supported prompt and generation compute workspaces and share compatible sequential target/MTP backing. |
+| `--live-context-workspace`, `--no-live-context-workspace` | Off | Grow supported attention workspace with the padded live KV extent instead of reserving full-context execution space immediately. |
+| `--spec-mtp-rs-planes N` | `0` | Cap total MTP target recurrent planes. `0` means draft maximum plus one. An explicit value must be from 2 through draft maximum plus one; smaller caps can replay deep rejections. |
+| `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | Inherit target | Set the physical ubatch for a separate draft context. MTP requires this to be omitted, `0`, or equal to the target ubatch. |
+
+<details>
+<summary>Environment-variable aliases</summary>
+
+- `--kv-cpu-pinned`: `LLAMA_ARG_KV_CPU_PINNED`
+- `--recurrent-state-offload`: `LLAMA_ARG_RECURRENT_STATE_OFFLOAD`
+- `--kv-gpu-layers`: `LLAMA_ARG_KV_GPU_LAYERS`
+- `--spec-draft-kv-gpu-layers`: `LLAMA_ARG_SPEC_DRAFT_KV_GPU_LAYERS`
+- `--phase-aware-workspace`: `LLAMA_ARG_PHASE_AWARE_WORKSPACE`
+- `--live-context-workspace`: `LLAMA_ARG_LIVE_CONTEXT_WORKSPACE`
+- `--spec-mtp-rs-planes`: `LLAMA_ARG_SPEC_MTP_RS_PLANES`
+- `--spec-draft-ubatch-size`: `LLAMA_ARG_SPEC_DRAFT_UBATCH`
+
+</details>
 
 ## How these fit normal BeeLlama usage
 

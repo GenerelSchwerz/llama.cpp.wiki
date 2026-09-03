@@ -4,9 +4,16 @@ This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Se
 
 ## Added flag
 
-| Flag | Environment variable | Default | Meaning and constraints |
-| --- | --- | --- | --- |
-| `--spec-draft-moe-expert-cache-size N` | `LLAMA_ARG_SPEC_DRAFT_MOE_EXPERT_CACHE_SIZE` | Inherit `--moe-expert-cache-size` | Set expert slots per cached expert tensor for a separately loaded draft model. `0` disables caching only for that draft model; negative values are rejected. It does not change the target cache size. |
+| Flag | Default | Meaning and constraints |
+| --- | --- | --- |
+| `--spec-draft-moe-expert-cache-size N` | Inherit `--moe-expert-cache-size` | Set expert slots per cached expert tensor for a separately loaded draft model. `0` disables caching only for that draft model; negative values are rejected. It does not change the target cache size. |
+
+<details>
+<summary>Environment-variable alias</summary>
+
+`LLAMA_ARG_SPEC_DRAFT_MOE_EXPERT_CACHE_SIZE`
+
+</details>
 
 All other cache flags, including `--moe-expert-cache-size`, `--moe-expert-cache-l2-pinned-mb`, and `--experimental-logs`, are documented on the [MoE Cache flags page](MoE-Cache-Flags-and-16GB-Setup). Select the drafting algorithm and its normal parameters using the exact binary's `--help`.
 

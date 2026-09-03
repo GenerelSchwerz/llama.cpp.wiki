@@ -4,11 +4,20 @@
 
 ## MoE-cache flags
 
-| Flag | Environment variable | Default | Meaning and constraints |
-| --- | --- | --- | --- |
-| `--moe-expert-cache-size N` | `LLAMA_ARG_MOE_EXPERT_CACHE_SIZE` | `0` | Keep `N` routed expert slabs per cached expert tensor on its owning CUDA device, with LRU eviction. `0` disables the cache; negative values are rejected. This is not a process-wide slot count. |
-| `--moe-expert-cache-l2-pinned-mb N` | `LLAMA_ARG_MOE_EXPERT_CACHE_L2_PINNED_MB` | `0` MiB | Total pinned-host L2 budget for memory-mapped expert sources. It requires the main cache. The budget is divided among eligible banks and disables itself if pinned allocation fails. |
-| `--experimental-logs` | None | Off | Emit detailed cache, grouped-path, transfer, matrix-dispatch, L2, and page-residency diagnostics. Omit it in ordinary production use. Basic cache summaries remain available. |
+| Flag | Default | Meaning and constraints |
+| --- | --- | --- |
+| `--moe-expert-cache-size N` | `0` | Keep `N` routed expert slabs per cached expert tensor on its owning CUDA device, with LRU eviction. `0` disables the cache; negative values are rejected. This is not a process-wide slot count. |
+| `--moe-expert-cache-l2-pinned-mb N` | `0` MiB | Set the total pinned-host L2 budget for memory-mapped expert sources. It requires the main cache. The budget is divided among eligible banks and disables itself if pinned allocation fails. |
+| `--experimental-logs` | Off | Emit detailed cache, grouped-path, transfer, matrix-dispatch, L2, and page-residency diagnostics. Omit it in ordinary production use. Basic cache summaries remain available. |
+
+<details>
+<summary>Environment-variable aliases</summary>
+
+- `--moe-expert-cache-size`: `LLAMA_ARG_MOE_EXPERT_CACHE_SIZE`
+- `--moe-expert-cache-l2-pinned-mb`: `LLAMA_ARG_MOE_EXPERT_CACHE_L2_PINNED_MB`
+- `--experimental-logs`: no environment-variable alias
+
+</details>
 
 Library users can set `llama_model_params::moe_expert_cache_slots` instead of the first flag. Low-level APIs and candidate-manifest details are documented in the branch [feature guide](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/README.md#generelschwerz-fork-feature-guide).
 

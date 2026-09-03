@@ -4,15 +4,28 @@ This page lists the user-facing CLI additions carried by audited `llama/main` co
 
 ## Fork-added flags
 
-| Flag | Environment variable | Default | Meaning and constraints |
-| --- | --- | --- | --- |
-| `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | `LLAMA_ARG_KV_CPU_PINNED` | Off | Use pinned host buffers for CPU-resident KV when available. Combine with `--no-kv-offload`; supported attention work can still execute on the accelerator while reading host KV. |
-| `--recurrent-state-offload`, `--no-recurrent-state-offload` | `LLAMA_ARG_RECURRENT_STATE_OFFLOAD` | Off | Place fixed recurrent R/S state independently from attention KV. Under `--no-kv-offload`, enabling this keeps supported recurrent state on the accelerator. |
-| `--kv-gpu-layers N` | `LLAMA_ARG_KV_GPU_LAYERS` | `0` | With `--no-kv-offload`, keep the first `N` independently owned attention-KV layers on the GPU. `N` must be non-negative. Unsupported specialized caches ignore the option. |
-| `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | `LLAMA_ARG_SPEC_DRAFT_KV_GPU_LAYERS` | Inherit target | Override KV residency for a separately owned draft context. Shared KV follows its actual owner. `N` must be non-negative. |
-| `--phase-aware-workspace`, `--no-phase-aware-workspace` | `LLAMA_ARG_PHASE_AWARE_WORKSPACE` | Off | Resize supported compute workspaces between prompt and generation phases. A later prompt regrows the prompt reservation. |
-| `--spec-mtp-rs-planes N` | `LLAMA_ARG_SPEC_MTP_RS_PLANES` | `0` | Total target recurrent-state planes for `draft-mtp`, including current state. `0` allocates `--spec-draft-n-max + 1`; an explicit cap must be in `2..draft-max + 1`. A deep rejection can trigger deterministic GPU replay. |
-| `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | `LLAMA_ARG_SPEC_DRAFT_UBATCH` | `0` | Physical ubatch for a separate draft context. `0` inherits the target. MTP requires `0` or the exact effective target ubatch; a negative value is rejected. |
+| Flag | Default | Meaning and constraints |
+| --- | --- | --- |
+| `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | Off | Use pinned host buffers for CPU-resident KV when available. Combine with `--no-kv-offload`; supported attention work can still execute on the accelerator while reading host KV. |
+| `--recurrent-state-offload`, `--no-recurrent-state-offload` | Off | Place fixed recurrent R/S state independently from attention KV. Under `--no-kv-offload`, enabling this keeps supported recurrent state on the accelerator. |
+| `--kv-gpu-layers N` | `0` | With `--no-kv-offload`, keep the first `N` independently owned attention-KV layers on the GPU. `N` must be non-negative. Unsupported specialized caches ignore the option. |
+| `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | Inherit target | Override KV residency for a separately owned draft context. Shared KV follows its actual owner. `N` must be non-negative. |
+| `--phase-aware-workspace`, `--no-phase-aware-workspace` | Off | Resize supported compute workspaces between prompt and generation phases. A later prompt regrows the prompt reservation. |
+| `--spec-mtp-rs-planes N` | `0` | Set total target recurrent-state planes for `draft-mtp`, including current state. `0` allocates `--spec-draft-n-max + 1`; an explicit cap must be in `2..draft-max + 1`. A deep rejection can trigger deterministic GPU replay. |
+| `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | `0` | Set the physical ubatch for a separate draft context. `0` inherits the target. MTP requires `0` or the exact effective target ubatch; a negative value is rejected. |
+
+<details>
+<summary>Environment-variable aliases</summary>
+
+- `--kv-cpu-pinned`: `LLAMA_ARG_KV_CPU_PINNED`
+- `--recurrent-state-offload`: `LLAMA_ARG_RECURRENT_STATE_OFFLOAD`
+- `--kv-gpu-layers`: `LLAMA_ARG_KV_GPU_LAYERS`
+- `--spec-draft-kv-gpu-layers`: `LLAMA_ARG_SPEC_DRAFT_KV_GPU_LAYERS`
+- `--phase-aware-workspace`: `LLAMA_ARG_PHASE_AWARE_WORKSPACE`
+- `--spec-mtp-rs-planes`: `LLAMA_ARG_SPEC_MTP_RS_PLANES`
+- `--spec-draft-ubatch-size`: `LLAMA_ARG_SPEC_DRAFT_UBATCH`
+
+</details>
 
 Source: [`common/arg.cpp` on `llama/main`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/common/arg.cpp) and the [MTP replay contract](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/docs/speculative.md#capped-mtp-recurrent-planes).
 
