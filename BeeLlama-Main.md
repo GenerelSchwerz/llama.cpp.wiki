@@ -1,65 +1,68 @@
 # `beellama/main`
 
-[`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) is the feature-rich BeeLlama lineage maintained in this fork. It is separate from `llama/main`; it is not simply `llama/main` with more flags.
+[`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) is the GenerelSchwerz extension of BeeLlama. It is separate from `llama/main` and is not simply `llama/main` with more flags.
 
-Audited wiki baseline: `4b86269fdf` on 2026-09-03. Its BeeLlama ancestry currently diverges from newer upstream BeeLlama development after base `ba27edad2a`, so check the branch rather than assuming parity with the latest Anbeeld release.
+Audited wiki baseline: `4b86269fdf` on 2026-09-03. This branch is based on BeeLlama `v0.4.3` (`ba27edad2a`) and does not currently include every later change from BeeLlama `main`.
 
-## What it adds
+## Normal BeeLlama features
 
-- KVarN variance-normalized target KV quantization at 2, 3, 4, 5, 6, and 8 bits.
-- Additional standard low-bit KV cache types.
-- Independent K and V precision plus optional KVarN precision overrides for sliding-window attention.
-- A compact exact F16/BF16 precision tail over quantized target KV.
-- Pinned CPU KV, partial target/draft KV residency, recurrent-state placement, phase-aware workspace, and live-context workspace.
-- MTP recurrent-plane caps and independent draft ubatch sizing.
-- Upstream-format DFlash with an adaptive profit controller.
-- Reasoning-loop protection and request-scoped realtime reasoning control.
-- INI model presets for router-server mode.
-- KLD comparison and opt-in KV/VMM memory instrumentation.
-- A manifest-driven developer validation workflow for output, performance, memory, and profiler evidence.
+KVarN and other low-bit KV formats, precision tails, DFlash, reasoning controls, model presets, KLD tools, and their ordinary usage come from BeeLlama. Use the normal BeeLlama documentation for those features:
 
-The complete maintained source references are the branch's [feature guide](https://github.com/GenerelSchwerz/llama.cpp/blob/beellama/main/docs/beellama-features.md) and [argument reference](https://github.com/GenerelSchwerz/llama.cpp/blob/beellama/main/docs/beellama-args.md).
+- [BeeLlama feature guide](https://github.com/Anbeeld/beellama.cpp/blob/main/docs/beellama-features.md)
+- [BeeLlama argument reference](https://github.com/Anbeeld/beellama.cpp/blob/main/docs/beellama-args.md)
+- [BeeLlama repository](https://github.com/Anbeeld/beellama.cpp)
 
-## Why it exists
+For behavior matching this fork's exact BeeLlama base, use the [`v0.4.3` feature guide](https://github.com/Anbeeld/beellama.cpp/blob/v0.4.3/docs/beellama-features.md) and [`v0.4.3` argument reference](https://github.com/Anbeeld/beellama.cpp/blob/v0.4.3/docs/beellama-args.md). The current BeeLlama guides may describe newer options not yet present here.
 
-At long context, KV storage can use more memory than the model's active compute. Standard low-bit caches reduce that allocation but can lose quality. KVarN uses variance normalization, per-head transforms, structured records, and an exact suffix to target a better quality/memory tradeoff. Precision tails extend the same recent-token idea to standard quantized caches.
+## Changes added by this fork
 
-The other controls address adjacent deployment costs: where KV and recurrent state live, how much workspace remains resident, whether speculative depth is profitable, and how a server handles repeated hidden reasoning.
+This fork adds memory-placement and workspace controls around the BeeLlama base:
 
-## Expected results
+- Pinned host allocation for CPU-resident target KV.
+- Independent partial GPU residency for target and separate-draft KV layers.
+- Independent recurrent-state offload.
+- Phase-aware prompt and generation workspace sizing.
+- Live-context attention workspace sizing.
+- An independent physical ubatch size for a separate draft context.
+- A configurable cap on MTP recurrent-state rollback planes.
+- Accelerator-compatible quantization handling for host-resident KV used by these placement controls.
 
-The branch README contains a Qwen 3.6 27B, RTX 3090, 64K-context measurement ladder. In that one matrix:
+The fork-only CLI surface and 16 GB guidance are documented on [BeeLlama fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup).
 
-- `kvarn5 / kvarn4` with a 1024-token tail used about 33.2 percent of the BF16 KV size and was the stated balanced default.
-- `kvarn4 / kvarn3` with a 1024-token tail used about 27.0 percent of the BF16 KV size and was the smallest recommended tier.
-- KVarN4 at 64K measured 1.176x the matched BF16 decode throughput with its intrinsic 128-token suffix and 1.168x with a 1024-token suffix.
+## Why these changes exist
 
-Those are historical results for one model, GPU, build, and workload. Gemma 4 behaved differently because its sliding-window layers interact strongly with tail length. Use the tables as starting points, not promises.
+Long contexts and speculative decoding add allocations beyond model weights. Host KV can save persistent VRAM, partial KV placement lets a user trade device memory against transfer cost, and phase/live workspace controls reduce conservative transient reservations. The MTP controls bound draft workspace and rollback state when full-depth allocation is too expensive.
 
-Pinned CPU KV and capped MTP state primarily save memory. They can reduce speed by adding transfer or replay work. Phase-aware and live-context workspace reduce transient residency; they do not compress model weights.
+These controls complement BeeLlama's cache formats. They do not replace or redefine KVarN, DFlash, reasoning, presets, or other normal BeeLlama behavior.
 
-## Compatibility and limits
+## Expected effects
 
-- KVarN is target-context-only. Draft and auxiliary contexts use standard cache types.
-- CUDA, HIP/ROCm, Vulkan, and CPU have native or bounded fallback coverage, but supported shapes and qualification differ by backend.
-- Current CUDA KVarN builds require `GGML_CUDA_KVARN=ON`. Older NVIDIA architectures require the appropriate CUDA toolkit target and still need real-device qualification.
-- Tensor-split KVarN/tail placement has explicit head-alignment requirements and fails closed when a component cannot be split safely.
-- KVarN's exact suffix has a 128-token minimum. `--kv-tail-tokens 0` does not remove that intrinsic suffix.
-- DFlash speed depends on acceptance and target/draft cost. The profit controller can reduce or disable unprofitable depth.
+- Pinned host KV can reduce persistent VRAM use, but host-device traffic can reduce speed.
+- Raising the target or draft KV GPU-layer count spends VRAM to reduce that traffic.
+- Phase-aware and live-context workspace can reduce transient VRAM reservation. Savings depend on graph shape and live context depth.
+- A smaller separate-draft ubatch can reduce draft workspace at the cost of draft prefill throughput.
+- Capping MTP recurrent planes saves rollback state, but deep rejections can require replay.
+
+These are placement and allocation tradeoffs, not universal speed improvements. Measure the chosen BeeLlama configuration before and after adding them.
+
+## Compatibility
+
+- Normal BeeLlama feature and backend limits still apply. Consult the normal BeeLlama guides above.
+- Host KV, partial residency, separate draft contexts, and MTP have different allocation paths. Test each enabled combination with the intended model and backend.
+- Run the built binary's `--help` before deployment. It is authoritative for the checked-out commit.
 
 ## Start here
+
+Use the normal [BeeLlama repository](https://github.com/Anbeeld/beellama.cpp) and [feature guide](https://github.com/Anbeeld/beellama.cpp/blob/main/docs/beellama-features.md) for build requirements and ordinary BeeLlama configuration. To build this fork instead, select its branch:
 
 ```sh
 git clone --branch beellama/main https://github.com/GenerelSchwerz/llama.cpp.git
 cd llama.cpp
-cmake -B build \
-  -DGGML_CUDA=ON \
-  -DGGML_CUDA_KVARN=ON \
-  -DCMAKE_BUILD_TYPE=Release
+cmake -B build -DGGML_CUDA=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release -j 20
 ./build/bin/llama-server --help
 ```
 
-Continue with [BeeLlama flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup).
+Add BeeLlama-specific build switches, such as KVarN support, according to the normal BeeLlama documentation.
 
-[Back to Home](Home)
+[Fork-only flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup) - [Home](Home)

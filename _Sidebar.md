@@ -2,7 +2,7 @@
 
 - [Home](Home)
 - [BeeLlama Main](BeeLlama-Main)
-  - [Flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup)
+  - [Fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup)
 - [Llama Main](Llama-Main)
   - [Flags and 16 GB setup](Llama-Main-Flags-and-16GB-Setup)
 - [MoE Cache](MoE-Cache)
