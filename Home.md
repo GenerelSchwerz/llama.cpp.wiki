@@ -1,1 +1,39 @@
-Welcome to the llama.cpp wiki!
+# GenerelSchwerz llama.cpp fork wiki
+
+This repository carries three maintained user-facing branches. They serve different goals and do not all share the same lineage.
+
+## Choose a branch
+
+| Branch | Use it when | Main additions | Documentation |
+| --- | --- | --- | --- |
+| [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main) | You want the conservative upstream-tracking branch. | Pinned CPU KV, partial target/draft KV residency, phase-aware workspace, independent draft ubatch sizing, and bounded MTP recurrent-state storage. | [Overview](Llama-Main) - [flags and 16 GB setup](Llama-Main-Flags-and-16GB-Setup) |
+| [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) | Long-context KV memory, cache quality, DFlash, or reasoning controls are the priority. | BeeLlama KVarN and low-bit KV caches, precision tails, adaptive DFlash, reasoning-loop controls, plus counterparts of the memory controls maintained on `llama/main`. | [Overview](BeeLlama-Main) - [flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup) |
+| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | A CUDA MoE model is larger than VRAM and CPU MoE execution is the bottleneck. | GPU LRU expert caching, sparse expert transfers, cached prefill, grouped target decode, and detailed opt-in diagnostics. | [Overview](MoE-Cache) - [flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup) |
+
+## Branch relationship
+
+```text
+ggml-org/llama.cpp
+    |
+    +-- llama/main
+            |
+            +-- llama/dev
+                    |
+                    +-- moe-cache
+
+BeeLlama lineage
+    |
+    +-- beellama/main
+```
+
+`beellama/main` is a separate BeeLlama-derived branch. Do not assume that a commit, state file, binary, or feature available there is interchangeable with the `llama/main` family.
+
+## Common expectations
+
+- GGUF compatibility begins with the branch's llama.cpp base, but fork-only cache layouts and experimental CUDA paths can have narrower backend coverage.
+- A model fitting in system RAM is not the same as a model fitting in VRAM. Model weights, KV cache, compute workspace, recurrent state, draft models, and MoE expert pools all consume different allocations.
+- Start with deterministic output checks before tuning. Change one memory or performance control at a time.
+- Throughput depends on model architecture, quantization, context depth, batch geometry, GPU, host memory, and storage. Results from one model are not universal.
+- Run the exact binary's `--help` after every update. The wiki describes the audited branch tips listed on each page, while branches continue to move.
+
+The upstream llama.cpp documentation remains the reference for ordinary options and supported model architectures: [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp).
