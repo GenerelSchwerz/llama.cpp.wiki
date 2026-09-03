@@ -1,6 +1,6 @@
 # `moe-cache` flags and 16 GB setup
 
-`moe-cache` inherits all options from [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev), which includes the [`llama/main` fork controls](Llama-Main-Flags-and-16GB-Setup) and adds `--live-context-workspace`. This page documents the additional MoE-cache surface at audited commit `0c332d7146`.
+`moe-cache` inherits all options from [`llama/dev`](Llama-Dev-Flags-and-16GB-Setup), which includes the [`llama/main` fork controls](Llama-Main-Flags-and-16GB-Setup), compact causal masks, and `--live-context-workspace`. This page documents the additional MoE-cache surface at audited commit `0c332d7146`.
 
 ## MoE-cache flags
 
@@ -28,7 +28,7 @@ Library users can set `llama_model_params::moe_expert_cache_slots` instead of th
 | `-fit off` | Required for manual cache sizing because automatic fit does not account for expert-cache pools. |
 | `--load-mode none` | Uses non-mmap model loading. Prefer it as the performance baseline when the complete cold expert source fits in system RAM. The older `--no-mmap` spelling is deprecated. |
 | `--load-mode mmap` | Keeps file-backed sources. It lowers committed anonymous RAM but can introduce page faults. Use the optional L2 only after measuring mmap misses. |
-| `--live-context-workspace` | Inherited from `llama/dev`; grows supported attention workspace with live padded KV extent. It does not resize expert pools. |
+| [`--live-context-workspace`](Llama-Dev-Flags-and-16GB-Setup) | Inherited from `llama/dev`; grows supported attention workspace with live padded KV extent. It does not resize expert pools. |
 | `--phase-aware-workspace` | Inherited from `llama/main`; changes prompt/generation workspace lifetime, not expert cache size. |
 | `--cpu-moe`, `--n-cpu-moe` | The cache placement override wins for matching routed expert tensors whenever cache size is nonzero. Do not combine them expecting those same tensors to execute as ordinary CPU MoE. |
 

@@ -17,7 +17,7 @@ Audited wiki baseline: `e3371bf74d` on 2026-09-03. It is a direct descendant of 
 - Cleanup of deferred MTP state when a server slot is released.
 - Independent expert-cache sizing for a separately loaded MoE draft model.
 
-The branch does not add a new drafting algorithm. It adapts the existing `llama/dev` speculative methods to the MoE cache execution model.
+The branch does not add a new drafting algorithm. It adapts the existing [`llama/dev`](Llama-Dev) speculative methods to the MoE cache execution model.
 
 ## Drafting-method coverage
 
@@ -28,7 +28,7 @@ The branch does not add a new drafting algorithm. It adapts the existing `llama/
 | `ngram-simple`, `ngram-map-k`, `ngram-map-k4v`, `ngram-mod`, `ngram-cache` | N-gram lookup remains unchanged; its target verification batches can use grouped MoE execution. There is no separate draft-model cache. |
 | `none` | Behavior is the inherited `moe-cache` target path. |
 
-The actual drafting modes, sidecar formats, acceptance settings, and sampling controls come from the branch's `llama/dev` base. Use the built binary's `--help` and the [server documentation](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/README.md) for those inherited options.
+The actual drafting modes, sidecar formats, acceptance settings, and sampling controls come from the branch's [`llama/dev`](Llama-Dev) base. Use the built binary's `--help` and the [server documentation](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/README.md) for those inherited options.
 
 ## Required grouped behavior
 

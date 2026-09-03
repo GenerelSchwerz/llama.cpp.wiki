@@ -1,6 +1,6 @@
 # `moe-cache`
 
-[`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) adds a CUDA expert-weight cache to the `llama/dev` integration branch. `llama/dev` already contains `llama/main` plus the live-context workspace option.
+[`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) adds a CUDA expert-weight cache to the [`llama/dev`](Llama-Dev) integration branch. `llama/dev` already contains `llama/main`, compact causal masks, and live-context workspace sizing.
 
 Audited wiki baseline: `0c332d7146` on 2026-09-03.
 
