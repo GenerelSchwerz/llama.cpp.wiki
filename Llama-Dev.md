@@ -2,6 +2,9 @@
 
 [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev) is the integration branch between [`llama/main`](Llama-Main) and the MoE cache branches. It contains every `llama/main` fork control plus newer attention-workspace changes that are still being qualified before promotion.
 
+> [!NOTE]
+> **Backend requirement:** `llama/dev` is not CUDA-only. Live-context workspace sizing is backend-generic where the memory layout supports it. Compact causal masks are implemented for CPU and CUDA at this audited tip; unsupported accelerators keep the dense mask.
+
 Audited wiki baseline: `9dc93fd629` on 2026-09-03. It is a direct descendant of `llama/main` commit `bb3da59904`.
 
 ## What it adds

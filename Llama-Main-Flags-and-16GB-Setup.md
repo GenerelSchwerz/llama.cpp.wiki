@@ -2,6 +2,9 @@
 
 This page lists the user-facing CLI additions carried by audited `llama/main` commit `bb3da59904` relative to the upstream commit merged at that tip. Ordinary llama.cpp options are documented by [upstream](https://github.com/ggml-org/llama.cpp).
 
+> [!NOTE]
+> **Backend requirement:** These flags are not CUDA-only. Accelerator placement and pinned-host effects depend on the selected backend and memory layout. Do not assume a GPU-specific placement option is supported merely because the flag parses.
+
 ## Fork-added flags
 
 | Flag | Default | Meaning and constraints |

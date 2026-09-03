@@ -2,6 +2,9 @@
 
 [`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting) extends [`moe-cache`](MoE-Cache) so speculative decoding can use the grouped CUDA MoE cache path instead of dropping draft, MTP, and target-verification work onto the established cached path.
 
+> [!IMPORTANT]
+> **CUDA REQUIRED:** The grouped MoE drafting, MTP, and target-verification cache paths require an NVIDIA GPU and a build made with `-DGGML_CUDA=ON`. Do not use this branch for MoE-cache acceleration on a non-CUDA backend. Ordinary speculative decoding remains available through `llama/dev` without these cache paths.
+
 Audited wiki baseline: `e3371bf74d` on 2026-09-03. It is a direct descendant of `moe-cache` commit `0c332d7146`.
 
 ## What it adds

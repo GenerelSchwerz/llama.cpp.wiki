@@ -2,6 +2,9 @@
 
 This page covers only the user-facing controls added by the GenerelSchwerz fork after its BeeLlama `v0.4.3` base. It does not duplicate normal BeeLlama flags.
 
+> [!NOTE]
+> **Backend requirement:** These fork-added flags are not CUDA-only, but their placement effects require support from the selected backend and memory layout. KVarN and other normal BeeLlama features have separate backend requirements in the BeeLlama guides below.
+
 For KVarN and other KV formats, precision tails, DFlash, reasoning controls, presets, KLD, build options, and ordinary server usage, use the normal BeeLlama documentation:
 
 - [Current BeeLlama argument reference](https://github.com/Anbeeld/beellama.cpp/blob/main/docs/beellama-args.md)

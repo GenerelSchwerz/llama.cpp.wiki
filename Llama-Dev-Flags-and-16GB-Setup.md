@@ -2,6 +2,9 @@
 
 `llama/dev` inherits every fork option from [`llama/main`](Llama-Main-Flags-and-16GB-Setup). This page documents only the additional user-facing control at audited commit `9dc93fd629`; ordinary llama.cpp options remain documented by [upstream](https://github.com/ggml-org/llama.cpp).
 
+> [!NOTE]
+> **Backend requirement:** `--live-context-workspace` is not CUDA-only. Compact causal masks have CPU and CUDA implementations; other accelerator backends use the dense-mask path unless they add compatible support.
+
 ## Added flag
 
 | Flag | Default | Meaning and constraints |

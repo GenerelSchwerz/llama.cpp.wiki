@@ -2,6 +2,9 @@
 
 [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) is the GenerelSchwerz extension of BeeLlama. It is separate from `llama/main` and is not simply `llama/main` with more flags.
 
+> [!NOTE]
+> **Backend requirement:** This branch is not CUDA-only. Its fork-added placement and workspace controls use available backend capabilities. BeeLlama features such as KVarN have their own backend support and build requirements; follow the normal BeeLlama documentation for the selected backend.
+
 Audited wiki baseline: `4b86269fdf` on 2026-09-03. This branch is based on BeeLlama `v0.4.3` (`ba27edad2a`) and does not currently include every later change from BeeLlama `main`.
 
 ## Normal BeeLlama features

@@ -2,6 +2,9 @@
 
 This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Setup). This page documents only its additional cache control and how the inherited drafting methods interact with grouped MoE execution at audited commit `e3371bf74d`.
 
+> [!IMPORTANT]
+> **CUDA REQUIRED:** The draft expert cache and grouped speculative MoE execution require an NVIDIA CUDA build. Do not use `--spec-draft-moe-expert-cache-size` or the inherited MoE-cache flags on a non-CUDA backend. Use the normal `llama/dev` drafting implementation instead.
+
 ## Added flag
 
 | Flag | Default | Meaning and constraints |

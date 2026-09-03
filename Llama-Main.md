@@ -2,6 +2,9 @@
 
 [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main) is the conservative base of this fork family. It regularly absorbs upstream llama.cpp while retaining a small set of reviewed memory and speculative-decoding controls.
 
+> [!NOTE]
+> **Backend requirement:** These fork controls are not CUDA-only. Device placement and pinned-host behavior still require support from the selected backend; unsupported memory layouts ignore or reject the relevant option as documented.
+
 Audited wiki baseline: `bb3da59904` on 2026-09-03.
 
 ## What it adds

@@ -2,6 +2,9 @@
 
 [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) adds a CUDA expert-weight cache to the [`llama/dev`](Llama-Dev) integration branch. `llama/dev` already contains `llama/main`, compact causal masks, and live-context workspace sizing.
 
+> [!IMPORTANT]
+> **CUDA REQUIRED:** The MoE expert cache, sparse expert transfers, cached MoE kernels, and grouped execution require an NVIDIA GPU and a build made with `-DGGML_CUDA=ON`. Do not enable `--moe-expert-cache-size` on a non-CUDA backend. Use `llama/dev` or ordinary model placement instead.
+
 Audited wiki baseline: `0c332d7146` on 2026-09-03.
 
 ## What it adds
