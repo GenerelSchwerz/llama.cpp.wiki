@@ -1,0 +1,72 @@
+# `moe-cache-drafting`
+
+[`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting) extends [`moe-cache`](MoE-Cache) so speculative decoding can use the grouped CUDA MoE cache path instead of dropping draft, MTP, and target-verification work onto the established cached path.
+
+Audited wiki baseline: `e3371bf74d` on 2026-09-03. It is a direct descendant of `moe-cache` commit `0c332d7146`.
+
+## What it adds
+
+- Grouped cached execution for certified draft and MTP graphs with independent or sequential rows.
+- Grouped target-model verification of speculative token spans.
+- A host-staged grouped strategy when a speculative batch routes more expert rows than fit directly in the configured GPU slots.
+- Separate target, draft, and MTP execution namespaces so plans and cache state cannot be reused across the wrong context.
+- Retention of multiple speculative CUDA graph variants instead of invalidating a useful graph whenever the active shape changes.
+- Atomic target-verification spans across microbatch splitting.
+- Per-sequence and zero draft-depth handling.
+- Retained one-step MTP state and batched accepted-suffix updates to avoid redundant MTP replay work.
+- Cleanup of deferred MTP state when a server slot is released.
+- Independent expert-cache sizing for a separately loaded MoE draft model.
+
+The branch does not add a new drafting algorithm. It adapts the existing `llama/dev` speculative methods to the MoE cache execution model.
+
+## Drafting-method coverage
+
+| Existing method | What this branch changes |
+| --- | --- |
+| `draft-mtp` | The MTP context and target verification can use certified grouped MoE execution. Integrated MTP uses the target model's cached expert weights. |
+| `draft-simple`, `draft-eagle3`, `draft-dflash`, `draft-dspark` | Target verification can use grouped execution. A separately loaded MoE draft model can have its own expert-cache size. A dense draft model does not need an expert cache. |
+| `ngram-simple`, `ngram-map-k`, `ngram-map-k4v`, `ngram-mod`, `ngram-cache` | N-gram lookup remains unchanged; its target verification batches can use grouped MoE execution. There is no separate draft-model cache. |
+| `none` | Behavior is the inherited `moe-cache` target path. |
+
+The actual drafting modes, sidecar formats, acceptance settings, and sampling controls come from the branch's `llama/dev` base. Use the built binary's `--help` and the [server documentation](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/README.md) for those inherited options.
+
+## Required grouped behavior
+
+On CUDA, enabling an expert cache for a speculative MoE context requires the grouped path for certified draft, MTP, and verification work. Invalid row structure, incomplete expert coverage, unsupported kernels, stale ownership, or failed grouped resource preparation stops that decode instead of silently changing to another MoE execution tier.
+
+This fail-closed rule makes unsupported models and graph shapes visible. Set the relevant cache size to `0` to use normal model placement for that context. The target and a separately loaded draft model can be configured independently.
+
+## Expected results
+
+Speculative throughput depends primarily on acceptance, draft cost, target-verification shape, route diversity, and cache traffic:
+
+- Depth one can improve throughput when its extra MTP step is cheap and acceptance is high.
+- Larger draft depths are not automatically faster. More draft work, wider verification batches, rejections, or extra expert transfers can erase the gain.
+- Retained MTP state reduces repeated work after accepted tokens, but it does not improve a low acceptance rate.
+- Parallel sequences increase the number of simultaneous routed rows. The host-staged strategy preserves grouped correctness when direct slot capacity is insufficient, but it can transfer more data.
+- A small draft model that fits in VRAM is usually best left on the normal full-GPU path while only the target uses the expert cache.
+
+No universal speed ratio is claimed. Compare against the same target, drafter, prompt, output length, sampling, context depth, cache sizes, and parallelism with speculation disabled.
+
+## Compatibility and limits
+
+- CUDA only for the expert-cache paths. Other backends retain their normal execution.
+- It inherits all model-layout, quantization, multi-GPU, mmap, LoRA, and tensor-override limits documented for [`moe-cache`](MoE-Cache).
+- Required grouped execution still needs complete expert manifests and supported native CUDA kernels for every cached expert bank in the graph.
+- Row- and tensor-split sharding of one cached expert tensor is not implemented. Normal layer-split ownership can use device-local caches.
+- Server slot save and restore are not supported while speculative decoding is enabled.
+- Cache statistics are aggregate process counters, so parallel requests are not strictly attributed per request.
+
+## Start here
+
+```sh
+git clone --branch moe-cache-drafting https://github.com/GenerelSchwerz/llama.cpp.git
+cd llama.cpp
+cmake -B build -DGGML_CUDA=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j 20
+./build/bin/llama-server --help
+```
+
+Configure and validate the target-only cache first using [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup), then add speculation using [MoE Cache Drafting flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup).
+
+[Back to Home](Home)

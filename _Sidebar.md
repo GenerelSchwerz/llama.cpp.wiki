@@ -7,9 +7,12 @@
   - [Flags and 16 GB setup](Llama-Main-Flags-and-16GB-Setup)
 - [MoE Cache](MoE-Cache)
   - [Flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup)
+- [MoE Cache Drafting](MoE-Cache-Drafting)
+  - [Flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup)
 
 **Source branches**
 
 - [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main)
 - [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main)
 - [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache)
+- [`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting)
