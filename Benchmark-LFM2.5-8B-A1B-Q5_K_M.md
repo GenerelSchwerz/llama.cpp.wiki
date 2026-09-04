@@ -52,15 +52,21 @@ TTFT is separate metadata and is not converted into a prefill rate.
 
 ## Parallel results
 
-NP4 and other parallel coverage: **TBD.**
+Q5 NP4 geometry: four 8K task prompts plus 512 completion, `c65536`, `b8192`, `ub4096`, F16 KV, full GPU, Nsight both.
+
+| Run | Aggregate decode | Shared window | Peak VRAM | Profile / status |
+| --- | ---: | ---: | ---: | --- |
+| A stock: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-stock733-np4-c64k` | 599.225 tok/s | 3.418 s | 7468 MiB | Semantic/accounting pass; 286370 rows |
+| B fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-moe733-cache0-np4-c64k` | 603.819 tok/s | 3.392 s | 7468 MiB | Semantic pass; hashes order-sensitive; 286384 rows |
+| C fork cache12: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-moe733-cache12-np4-c64k` | Not reported | Not reported | 4414 MiB (loaded 4188 MiB) | All requests failed before completion; partial profile only |
 
 ## Correctness and execution path
 
-Controls A, B, and C are valid, clean, and error-free with exact matching output between all three. Cache12 is not a speed win because this model already fits full GPU placement.
+NP1 Q3 and Q5 stock/cache0/cache12 runs are supported and exact. For Q5 NP4, A and B pass semantic/accounting checks, with B hashes remaining order-sensitive. C is a fail-closed compatibility gap: every request failed before completion after a grouped certificate reported `semantic_group21`, `layout1`, `domain1`, tensor `blk.23.ffn_gate_exps.weight`, and `graph=geometry(5)`, followed by compute/HTTP errors. There is no valid C ratio or output; the partial profile and clean teardown are retained.
 
 ## Nsight
 
-Valid Nsight artifacts are preserved in the local result paths above. C reports 295576 kernel rows; A and B row counts are TBD. Transfer, staging, and graph interpretation remain pending.
+Valid NP4 Nsight artifacts are preserved in the local result paths above. A reports 286370 rows and B 286384; C has only a partial profile and no accepted completion. The earlier NP1 C profile reports 295576 rows. Transfer, staging, and graph interpretation remain pending.
 
 ## FreeToken contextual results
 
@@ -70,7 +76,8 @@ No FreeToken result is entered. Any future result must be labelled `FreeToken di
 
 | Attempt | Rejection reason | Action |
 | --- | --- | --- |
-| None recorded | All reported NP1 controls completed cleanly without errors | Continue with pending parallel/Q3/FreeToken coverage |
+| NP1 controls | All reported NP1 controls completed cleanly without errors | Retain as valid evidence |
+| Q5 NP4 cache12: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-moe733-cache12-np4-c64k` | All requests failed before completion after grouped certificate `semantic_group21`, `layout1`, `domain1`, tensor `blk.23.ffn_gate_exps.weight`, `graph=geometry(5)`, then compute/HTTP errors. Partial profile only; no ratio or output. Teardown was clean. | Fail-closed compatibility gap; no cache performance result |
 
 ## Conclusions
 
