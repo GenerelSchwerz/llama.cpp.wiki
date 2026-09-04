@@ -1,74 +1,62 @@
-# Nemotron 3.5 Lightning 30B A3B Q4_K_M report
+# Nemotron 3.5 Lightning 30B-A3B Q4_K_M benchmarks
 
-Status: iterative and incomplete. NP1 controls are recorded below; cache-enabled compatibility, parallel, and FreeToken coverage remain pending. Model source: [NVIDIA Nemotron 3.5 Lightning 30B A3B Q4_K_M](https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/blob/main/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf).
+Model: [NVIDIA Nemotron 3.5 Lightning 30B-A3B Q4_K_M](https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/blob/main/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf)
+GGUF SHA-256: `a43d525e01085c6c90ade0c9789a8b85f19a89a8051aa87672835e968d643db3`
 
-## Provenance
+Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock and fork revisions are listed on the [benchmark index](Benchmark-Comparison-Showcase).
 
-| Item | Value |
-| --- | --- |
-| Model/GGUF SHA-256 | `a43d525e01085c6c90ade0c9789a8b85f19a89a8051aa87672835e968d643db3` |
-| Stock / fork builds | Same aligned stock733 / fork0c comparison builds |
-| Workload | NP1; 7515 + 512; `c32768`, `b8192`, `ub4096`, F16 KV, `ncmoe24`, Nsight both |
-| Ceiling check | 15.5 GiB process VRAM maximum; no full-RAM runs |
+> [!CAUTION]
+> The positive-cache run failed closed on this build. The page records the reproducible launch and failure; it does not claim a cache speed result.
 
-## Stock same-placement
+## Launch commands
 
-Control A is valid. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-nemotron-stock733-ncmoe24-c32k`.
+```bash
+STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server
+CACHE_SERVER=/path/to/GenerelSchwerz-llama.cpp/build/bin/llama-server
+MODEL=/path/to/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf
+```
 
-| Control | TTFT | Decode | Wall | Peak VRAM | Output / profile |
-| --- | ---: | ---: | ---: | ---: | --- |
-| A: stock733 | 1357.4 ms | 55.773 tok/s | 10.520 s | 15712 MiB | `a8ccd...`; valid, 375637 rows |
+```bash
+# Stock A
+CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 24 \
+  --cache-ram 0 --spec-type none --log-colors off
+```
 
-A is only 160 MiB below the process ceiling; this is a tight configuration.
+```bash
+# Fork B: cache disabled
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 24 \
+  --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
-## Fork cache0 same-placement
+# Fork C: cache48 compatibility test
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 24 \
+  --moe-expert-cache-size 48 --cache-ram 0 --spec-type none --log-colors off
+```
 
-Control B is valid with output and profile parity. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-nemotron-moe733-ncmoe24-cache0-c32k`.
+Request: 7,515 prompt + 512 generated tokens, temperature 0, top-p 1, min-p 0, seed 12345.
 
-| Control | TTFT | Decode | Wall | Peak VRAM | Output / profile |
-| --- | ---: | ---: | ---: | ---: | --- |
-| B: fork0c cache0 | 1341.5 ms | 56.557 tok/s | 10.377 s | 15510 MiB | Same output as A; valid profile parity |
+## Raw results
 
-## Matched-VRAM cache-enabled
+| Variant | Prefill | TTFT | Decode | Wall | Peak VRAM | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 5,584.48 tok/s | 1,357.4 ms | 55.773 tok/s | 10.520 s | 15,712 MiB | Valid reference; only 160 MiB below the safety ceiling |
+| Fork B, cache0 | 5,649.90 tok/s | 1,341.5 ms | 56.557 tok/s | 10.377 s | 15,510 MiB | Exact output/profile parity with A |
+| Fork C, cache48 | Not reported | Not reported | Not reported | Not reported | 11,716 MiB | Failed during compute after one output event |
 
-Cache48 is a fail-closed compatibility-gap result, not a cache performance result. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-nemotron-moe733-ncmoe24-cache48-c32k`.
+## Failure detail
 
-The run loaded at 10916 MiB and peaked at 11716 MiB. It produced one output event, then failed during compute after caching a grouped certificate with `cached_mmid46`, `coverage=dormant_layout(4)`, `semantic_group0`, `layout3`, `domain1`, `role2`, and `blk.1.ffn_up_exps.weight`. No valid profile was produced; teardown was clean. No tuning or fallback was attempted.
+The cache48 run rejected an unsupported grouped certificate for `blk.1.ffn_up_exps.weight` with dormant layout 4, semantic group 0, layout 3, domain 1, and role 2. It did not fall back to legacy execution. No cache48 speed ratio is valid.
 
-## NP1 prefill and decode
+## Validation notes
 
-| Variant | Prompt/output and placement | Prefill | Decode | Peak VRAM | Status |
-| --- | --- | --- | --- | --- | --- |
-| Stock | 7515 + 512; see A | TBD | 55.773 tok/s | 15712 MiB | Direct control, valid |
-| Fork cache0 | 7515 + 512; see B | TBD | 56.557 tok/s | 15510 MiB | Direct control, valid |
-| Fork cache48 | 7515 + 512; see compatibility result | TBD | Not reported | 11716 MiB peak | Fail-closed compatibility gap |
-
-TTFT is separate metadata and is not converted into a prefill rate.
-
-NP1 server-reported prompt eval: stock 5584.48 tok/s, fork cache0 5649.90 tok/s. Cache-enabled prompt eval is not reported because cache48 failed closed.
-
-## Parallel results
-
-Parallel coverage: **TBD.**
-
-## Correctness and execution path
-
-A and B have valid output/profile parity. Cache48 is not accepted as a performance or correctness result beyond demonstrating fail-closed behavior after one output event; no fallback or tuning path was attempted.
-
-## Nsight
-
-A and B have valid local profile artifacts. Cache48 has no valid profile. Detailed transfer, staging, and graph interpretation remains pending.
-
-## FreeToken contextual results
-
-No FreeToken result is entered. Future rows must be labelled `FreeToken direct` or `FreeToken contextual` with packaging, precision, policy, and geometry recorded.
-
-## Rejected calibrations
-
-| Attempt | Rejection reason | Action |
-| --- | --- | --- |
-| Cache48 compatibility run | Grouped certificate coverage did not support the encountered dormant layout/role; compute failed after one output event. No valid profile. | Reject as cache performance result; compatibility work pending |
-
-## Conclusions
-
-Stock A and fork cache0 B are valid NP1 controls. Cache48 demonstrates a fail-closed compatibility gap, not a cache speed result. Parallel and FreeToken coverage remain incomplete.
+- Stock and cache0 are valid same-placement controls and matched exactly.
+- Stock ran too near the 15.5 GiB test ceiling to justify a more aggressive stock placement.
+- Parallel cache coverage was not measured after the NP1 compatibility failure.

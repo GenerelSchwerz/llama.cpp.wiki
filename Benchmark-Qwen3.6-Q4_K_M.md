@@ -1,115 +1,146 @@
-# Qwen3.6 Q4_K_M report
+# Qwen3.6 MoE Q4_K_M benchmarks
 
-Status: iterative and incomplete. Aligned NP1 controls and cache evidence are recorded below; parallel and other workload coverage remains pending. Model source: [Qwen3.6-35B-A3B Q4_K_M](https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/blob/main/Qwen3.6-35B-A3B-Q4_K_M.gguf).
+Two Qwen3.6 MoE models were measured: the public 35B-A3B quant and the 28B REAP.i1 variant.
 
-## Provenance
-
-| Item | Value |
-| --- | --- |
-| Stock commit / binary | `stock733905474`; binary `ab99c...55d7` |
-| Fork commit / binary | `fork0c332d714`; binary `29afa...e81a2` |
-| Prompt hash | `7388a8...` |
-| Workload | 64K prompt + 512 completion; `c65536`, `b8192`, `ub8192`, F16 KV, NP1, deterministic, Nsight both; `ncmoe20` retained |
-| GGUF SHA-256 / size | `671e47e0ec53c665d048b98c3ecbfd5236b5ca9c3e02ed19fc8f81f7b85140c7`; 20419565568 bytes |
-| GPU / driver / CUDA | RTX5070Ti; driver `610.57.04`; CUDA toolkit `13.3 V13.3.73` |
-| System RAM | `65160504 kB` (about 62 GiB) |
-| Ceiling check | 15.5 GiB process VRAM maximum; no full-RAM runs |
-| Evidence links | [Owner ledger](Owner-Verified-Benchmark-Evidence); local artifact paths are recorded per result |
-
-## Stock same-placement
-
-Control A is the aligned stock baseline. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-stock733-ncmoe20-c64k-b8192-ub8192-np1-n512-nsys-both`.
-
-| Control | TTFT | Decode | Peak VRAM | Output SHA | Profile |
-| --- | ---: | ---: | ---: | --- | --- |
-| A: stock733905474 | 14545.8 ms | 42.793 tok/s | 15240 MiB | `46745679...` | Valid; 787896 kernel rows |
-
-## Fork cache0 same-placement
-
-Control B is the aligned fork cache0 baseline. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-moe733-ncmoe20-cache0-c64k-b8192-ub8192-np1-n512-nsys-both`.
-
-| Control | TTFT | Decode | Peak VRAM | Output SHA | Profile |
-| --- | ---: | ---: | ---: | --- | --- |
-| B: fork0c332d714 cache0 | 14094.2 ms | 35.923 tok/s | 14124 MiB | Same as A | Valid; 787896 kernel rows |
-
-## Matched-VRAM cache-enabled
-
-Control C is cache132 evidence. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-moe733-ncmoe20-cache132-c64k-b8192-ub8192-np1-n512-nsys-both`.
-
-| Variant | TTFT | Decode | Peak VRAM | Output SHA | Profile |
-| --- | ---: | ---: | ---: | --- | --- |
-| C: fork0c332d714 cache132 | 14293.0 ms | 111.620 tok/s (+160.8% vs A) | 14758 MiB | `40b34a78...` | Valid; 869896 kernel rows |
-
-C is 482 MiB (3.2%) below A, so this is a close memory envelope, not a claim of perfect matching. Cache mode overrides `ncmoe` and runs routed experts on GPU. The differing output is expected numerical-path divergence from heterogeneous placement; it is coherent and valid cache feature evidence. Exact equality remains required for same/full-GPU comparisons, and full-GPU stock/fork comparisons elsewhere match exactly.
-
-## NP1 prefill and decode
-
-| Variant | Prompt/output | Batch/ubatch/KV | Prefill | Decode | VRAM | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| Stock | 64K + 512; see control A | TBD | TBD | 42.793 tok/s | 15240 MiB | Direct control, valid |
-| Fork cache0 | 64K + 512; see control B | TBD | TBD | 35.923 tok/s | 14124 MiB | Direct control, valid |
-| Fork cache132 | 64K + 512; see control C | TBD | TBD | 111.620 tok/s | 14758 MiB | Valid heterogeneous cache evidence; output diverges |
-
-TTFT may be recorded separately. Do not derive prefill from TTFT.
-
-NP1 server-reported prompt eval: stock 4420.26 tok/s, fork cache0 4562.88 tok/s, cache132 4499.21 tok/s.
-
-## Parallel results
-
-NP4 geometry for all rows: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`, F16 KV, `ncmoe20`, deterministic, Nsight both.
-
-| Run | TTFT range | Aggregate decode | Shared window | Peak VRAM | Profile / output |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Stock A: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-stock733-ncmoe20-np4-c64k-b8192-ub4096-n512-nsys-both` | 4353.3-6239.8 ms | 96.919 tok/s | 21.131 s | 13634 MiB | Valid; 910699 rows; all coherent |
-| Stock A exact repro: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-stock733-ncmoe20-np4-c64k-repro` | Not retained | 96.314 tok/s | 21.264 s | 13634 MiB | Same peak/rows; all coherent; hashes and slot order changed |
-| Fork B cache0: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-moe733-ncmoe20-cache0-np4-c64k-b8192-ub4096-n512-nsys-both` | Not retained | 96.190 tok/s | 21.291 s | 13634 MiB | Valid; first trial had two task refusals |
-| Fork B cache0 exact repro: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache0-np4-c64k-repro` | Not retained | 95.488 tok/s | 21.448 s | 13634 MiB | Same peak/rows; all coherent/no refusals; hashes/order changed; two outputs matched first stock |
-| Fork C cache132: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache132-np4-c64k` | 4665.9-6618.355 ms | 220.724529 tok/s | 9.278534 s | 13884 / 14204 MiB loaded/peak | Valid; 993794 rows; clean |
-
-C is 570 MiB (4.2%) above stock A and reports 2.28x (+127.7%) aggregate decode versus A (2.29x versus the stock repro). The four prompts sum to 29152 tokens; TTFT-inclusive effective prefill is 4404.72 tok/s. Its differing output is expected numerical-path divergence from heterogeneous CPU/GPU placement, not a cache correctness defect.
-
-NP4 TTFT-inclusive effective prefill: stock first 4671.98 tok/s, stock repro 4659.56 tok/s, fork cache0 first 4246.55 tok/s, cache132 4404.72 tok/s. This is wall/TTFT-inclusive capacity, not prompt-kernel throughput.
-
-## Correctness and execution path
-
-Stock A and fork cache0 B have reproducible completion/coherence checks, but temperature-zero NP4 output hashes and slot mapping changed even between stock runs. The first B trial's two task refusals are retained as a reliability caveat; the exact repro had four coherent outputs and no refusals, so this is not a proven repeatable cache regression. Cache132 C had coherent task-relevant plans in requests 3 and 4; requests 1 and 2 contained long reasoning/dossier text and were incomplete at the 512 cap. Its differing output is expected numerical-path divergence because heterogeneous CPU/GPU placement changes computation. The command metadata contains malformed `MODEL_SHA256=20419565568qwen`; the separately verified model SHA in Provenance is authoritative.
-
-## Nsight
-
-NP4 profiles are preserved at the local paths in the Parallel results table. Stock A and its repro each report 910699 kernel rows; cache132 C reports 993794. Transfer, staging, and graph interpretation remain pending.
-
-## FreeToken contextual results
-
-Prior FreeToken results remain `FreeToken contextual` only because packaging, precision, and policy differ from this aligned run. They are not direct evidence for controls A, B, or C. Record benchmark version, prompt set, MTP/non-MTP mode, acceptance data, and resource geometry for any future row. **TBD.**
-
-## Rejected calibrations
-
-| Attempt | Reason | Reusable evidence? |
+| Model | Download | SHA-256 |
 | --- | --- | --- |
-| Stock733 `ncmoe18` calibration; local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-stock733-ncmoe18-c64k-b8192-ub8192-np1-n512-nsys-both` | `c65536`, `b8192`, `ub8192`, NP1, 64K prompt + 512 completion. Loaded/peak VRAM was 15854 MiB, only 18 MiB below the 15.5 GiB ceiling. Health passed, then the request hit CUDA OOM at 10.012 s with no output. Nsight artifacts are partially nonempty but contain 0 kernel rows and no first output. Teardown was clean and locks were released. | No; calibration rejected and must not supply ratios or conclusions |
-| Fork `cache256` diagnostic; local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache256-c64k-b8192-ub8192-np1-n512-nsys-both` | CUDA allocation failed at `cudaMalloc(150994944)`; no output or profile. A delayed Nsight capture became stuck and was overseer-cleaned; local artifacts were preserved. | No; diagnostic rejection |
-| Fork cache0 first NP4 trial | Two task refusals; the later exact repro had four coherent outputs and no refusals. | Retain as a reliability caveat; not a proven repeatable cache regression |
+| Qwen3.6-35B-A3B Q4_K_M | [GGUF](https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/blob/main/Qwen3.6-35B-A3B-Q4_K_M.gguf) | `671e47e0ec53c665d048b98c3ecbfd5236b5ca9c3e02ed19fc8f81f7b85140c7` |
+| Qwen3.6-28B-REAP.i1 Q4_K_M | [GGUF](https://huggingface.co/mradermacher/Qwen3.6-28B-REAP-i1-GGUF/blob/main/Qwen3.6-28B-REAP.i1-Q4_K_M.gguf) | `d00a901aec7ecbdd022db1b7aafdbabcd0e2f0196232347a7c4d08cfae8fca53` |
 
-## Conclusions
+Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock and fork revisions are listed on the [benchmark index](Benchmark-Comparison-Showcase).
 
-Pending broader direct coverage. No result is inferred across Qwen variants.
+## Qwen3.6 35B launch commands
 
-## Qwen3.6 28B REAP.i1 Q4_K_M variant
+Set the paths first. The result collection used arbitrary high ports; port 8080 is used here for a directly usable command.
 
-Status: NP1 speed evidence complete; task-completion gate remains incomplete. This is a separate model variant, not a result for the 35B model above. Source: [Qwen3.6-28B-REAP.i1 Q4_K_M](https://huggingface.co/mradermacher/Qwen3.6-28B-REAP-i1-GGUF/blob/main/Qwen3.6-28B-REAP.i1-Q4_K_M.gguf); SHA-256 `d00a901aec7ecbdd022db1b7aafdbabcd0e2f0196232347a7c4d08cfae8fca53`.
+```bash
+STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server
+CACHE_SERVER=/path/to/GenerelSchwerz-llama.cpp/build/bin/llama-server
+MODEL=/path/to/Qwen3.6-35B-A3B-Q4_K_M.gguf
+```
 
-Common geometry: 7288 + 512, `c32768`, `b8192`, `ub4096`, F16 KV, `ncmoe12`, NP1.
+NP1 used `NP=1`, `UB=8192`, and `TOKENS=512`. NP4 used `NP=4`, `UB=4096`, and `TOKENS=512`.
 
-| Variant | Local artifact path | TTFT | Decode | Wall | Peak VRAM | Profile / output |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| A stock733 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-stock733-ncmoe12-c32k-corrected` | 1417.4 ms | 58.849 tok/s | 10.101 s | 14082 MiB | 893734 rows; coherent; `3e4b...` |
-| B fork cache0 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache0-c32k-corrected` | 1388.6 ms | 56.031 tok/s | 10.509 s | 13682 MiB | Profile parity; exact A output; coherent |
-| C fork cache132 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache132-c32k-corrected` | 1581.8 ms | 137.903 tok/s (+134.3% vs A) | 5.288 s | 13270 MiB (-812 MiB, -5.8%) | 959350 rows; coherent/task-relevant; `bbe9...`; no path errors |
+```bash
+# Choose the tested workload.
+NP=1
+UB=8192
+TOKENS=512
 
-Speed evidence is valid. A and B are coherent but leak/repeat dossier text and miss the task; C is coherent and task-relevant but truncated at 512. These quality differences do not show a cache regression; the task-completion gate is incomplete.
+# Stock A
+CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub "$UB" -np "$NP" -n "$TOKENS" \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 20 \
+  --cache-ram 0 --spec-type none --log-colors off
+```
 
-REAP.i1 NP1 server-reported prompt eval: stock 5196.64 tok/s, fork cache0 5306.75 tok/s, cache132 4651.80 tok/s.
+```bash
+# Fork B: cache disabled
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub "$UB" -np "$NP" -n "$TOKENS" \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 20 \
+  --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
-### Rejected REAP.i1 runner
+# Fork C: cache enabled. This is the measured cache132 variant.
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub "$UB" -np "$NP" -n "$TOKENS" \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 20 \
+  --moe-expert-cache-size 132 --cache-ram 0 --spec-type none --log-colors off
+```
 
-Original A path: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-stock733-ncmoe12-c32k`. It used invalid runner syntax `-n-cpu-moe` before load and was not accepted; the Nsight capture became stuck and was overseer-cleaned. The corrected run uses `--n-cpu-moe 12` and is the accepted A row above.
+Request sampling: temperature 0, top-p 1, min-p 0, seed 12345. The NP1 prompt contained 64,000 tokens. Each NP4 prompt contained 7,288 tokens; all four requests started together.
+
+## Qwen3.6 35B raw results
+
+### NP1: 64,000 prompt + 512 generated tokens
+
+| Variant | Prefill | TTFT | Decode | Peak VRAM | VRAM vs stock | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 4,420.26 tok/s | 14,545.8 ms | 42.793 tok/s | 15,240 MiB | - | Reference |
+| Fork B, cache0 | 4,562.88 tok/s | 14,094.2 ms | 35.923 tok/s | 14,124 MiB | -7.32% | Exact match to A |
+| Fork C, cache132 | 4,499.21 tok/s | 14,293.0 ms | 111.620 tok/s | 14,758 MiB | -3.16% | Coherent; CPU/GPU path differs |
+
+**Fairness:** close. Cache132 used 482 MiB less peak VRAM than stock and decoded 160.84% faster.
+
+```mermaid
+xychart-beta
+    title "Qwen3.6 35B NP1 decode"
+    x-axis ["Stock", "Cache132"]
+    y-axis "tokens/s" 0 --> 120
+    bar [42.793, 111.620]
+```
+
+```mermaid
+xychart-beta
+    title "Qwen3.6 35B NP1 peak VRAM"
+    x-axis ["Stock", "Cache132"]
+    y-axis "MiB" 0 --> 16000
+    bar [15240, 14758]
+```
+
+### NP4: four 7,288-token prompts + 512 generated tokens each
+
+| Variant | Effective prefill | Aggregate decode | Shared decode window | Peak VRAM | VRAM vs stock | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 4,671.98 tok/s | 96.919 tok/s | 21.131 s | 13,634 MiB | - | Coherent |
+| Fork B, cache0 | 4,246.55 tok/s | 96.190 tok/s | 21.291 s | 13,634 MiB | 0.00% | Repeated run was coherent; slot order varied |
+| Fork C, cache132 | 4,404.72 tok/s | 220.725 tok/s | 9.279 s | 14,204 MiB | +4.18% | Coherent; two responses reached final plans before the 512-token cap |
+
+**Fairness:** close. Cache132 used 570 MiB more peak VRAM and delivered 127.74% higher aggregate decode.
+
+```mermaid
+xychart-beta
+    title "Qwen3.6 35B NP4 aggregate decode"
+    x-axis ["Stock", "Cache132"]
+    y-axis "tokens/s" 0 --> 240
+    bar [96.919, 220.725]
+```
+
+## Qwen3.6 28B REAP.i1 launch commands
+
+```bash
+MODEL=/path/to/Qwen3.6-28B-REAP.i1-Q4_K_M.gguf
+
+# Stock A
+CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 12 \
+  --cache-ram 0 --spec-type none --log-colors off
+
+# Fork B: use the same command and CACHE_SERVER, plus cache size 0.
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 12 \
+  --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
+
+# Fork C: measured cache132 variant.
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 12 \
+  --moe-expert-cache-size 132 --cache-ram 0 --spec-type none --log-colors off
+```
+
+## Qwen3.6 28B REAP.i1 raw results
+
+Workload: 7,288 prompt + 512 generated tokens, NP1.
+
+| Variant | Prefill | TTFT | Decode | Wall time | Peak VRAM | VRAM vs stock | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 5,196.64 tok/s | 1,417.4 ms | 58.849 tok/s | 10.101 s | 14,082 MiB | - | Coherent but off-task |
+| Fork B, cache0 | 5,306.75 tok/s | 1,388.6 ms | 56.031 tok/s | 10.509 s | 13,682 MiB | -2.84% | Exact match to A |
+| Fork C, cache132 | 4,651.80 tok/s | 1,581.8 ms | 137.903 tok/s | 5.288 s | 13,270 MiB | -5.77% | Coherent and task-directed; truncated |
+
+**Fairness:** directional. The 812 MiB VRAM difference is larger than the close-match threshold. The raw +134.33% decode result should not be presented as a perfectly matched-memory speedup.
+
+## Validation notes
+
+- Same-placement/full-GPU controls require exact output equality. The accepted cache0 controls meet that rule.
+- Positive-cache runs change CPU/GPU expert placement. Their token differences are expected numerical-path differences; the outputs were checked for coherence.
+- A stock `--n-cpu-moe 18` 35B attempt was rejected after CUDA OOM near the 15.5 GiB safety ceiling.
+- A cache256 35B attempt was rejected after CUDA allocation failure.

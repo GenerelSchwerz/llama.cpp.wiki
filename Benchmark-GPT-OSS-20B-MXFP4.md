@@ -1,90 +1,113 @@
-# GPT-OSS 20B MXFP4 report
+# GPT-OSS 20B MXFP4 benchmarks
 
-Status: iterative and incomplete. The aligned NP1 and NP4 controls and cache24 tradeoff are recorded below; other workload coverage remains pending. Model source: [GPT-OSS-20B MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf).
+Model: [gpt-oss-20b MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf)
+GGUF SHA-256: `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`
 
-## Provenance
+This model already fits entirely on the tested 16 GB GPU. The positive-cache results are therefore memory-saving tradeoffs, not a demonstration of accelerating a CPU-resident MoE.
 
-| Item | Value |
-| --- | --- |
-| Stock build | `stock733905474` |
-| Fork build | `fork0c332d714` |
-| GGUF SHA-256 | `27cd6c...` |
-| Frozen prompt SHA-256 | `03f80c...` |
-| Workload | 64,000 prompt + 1,024 completion; `c65536`, `b8192`, `ub2048`, `NP1`, F16 KV, deterministic, Nsight both |
-| GPU, driver, CUDA, system RAM | TBD |
-| Ceiling check | 15.5 GiB process VRAM maximum; no full-RAM runs |
-| Existing evidence | [Historical GPT-OSS row](Owner-Verified-Benchmark-Evidence#exact-public-gguf-evidence); aligned controls A/B and cache24 control C below |
+Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock and fork revisions are listed on the [benchmark index](Benchmark-Comparison-Showcase).
 
-## Stock same-placement
+## Launch commands
 
-Control A is the valid aligned stock placement and correctness control. Local immutable result directory: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-stock733-c64k-b8192-ub2048-np1-n1024-nsys-both`.
+```bash
+STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server
+CACHE_SERVER=/path/to/GenerelSchwerz-llama.cpp/build/bin/llama-server
+MODEL=/path/to/gpt-oss-20b-MXFP4.gguf
+```
 
-| Control | TTFT | Decode | Wall | Peak VRAM | Output SHA | Profile |
-| --- | ---: | ---: | ---: | ---: | --- | --- |
-| A: stock733905474 | 8960.6 ms | 143.716 tok/s | 16.080 s | 13558 MiB | `975e68f2...` | Valid; 700840 kernel rows |
+NP1 used `NP=1`, `TOKENS=1024`, and a 64,000-token prompt. NP4 used `NP=4`, `TOKENS=512`, and four 6,958-6,959-token prompts. Both used `UB=2048`.
 
-## Fork cache0 same-placement
+```bash
+# Choose NP1 or NP4.
+NP=1
+TOKENS=1024
 
-Control B is the valid aligned fork `cache0` placement and correctness control. Local immutable result directory: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-moe733-cache0-c64k-b8192-ub2048-np1-n1024-nsys-both`.
+# Stock A
+CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub 2048 -np "$NP" -n "$TOKENS" \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --cache-ram 0 --spec-type none --log-colors off
+```
 
-| Control | TTFT | Decode | Wall | Peak VRAM | Output SHA | Profile |
-| --- | ---: | ---: | ---: | ---: | --- | --- |
-| B: fork0c332d714 cache0 | 9067.7 ms | 140.767 tok/s | 16.336 s | 13300 MiB | `975e68f2...` | Valid; same output/profile validity |
+```bash
+# Fork B: cache disabled
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub 2048 -np "$NP" -n "$TOKENS" \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --moe-expert-cache-size 0 \
+  --cache-ram 0 --spec-type none --log-colors off
 
-## Matched-VRAM cache-enabled
+# Fork C: measured cache24 variant
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub 2048 -np "$NP" -n "$TOKENS" \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --moe-expert-cache-size 24 \
+  --cache-ram 0 --spec-type none --log-colors off
+```
 
-The cache24 run is valid evidence for a lower-VRAM tradeoff, not a matched-VRAM speed comparison. Local immutable result directory: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-moe733-cache24-c64k-b8192-ub2048-np1-n1024-nsys-both`.
+Request sampling: temperature 0, top-p 1, min-p 0, seed 12345.
 
-| Variant | Peak VRAM | TTFT | Decode | Wall | Output SHA | Interpretation |
-| --- | ---: | ---: | ---: | ---: | --- | --- |
-| C: fork0c332d714 cache24 | 11216 MiB | 11595.6 ms | 135.792 tok/s | 19.131 s | `975e68f2...` | Lower-VRAM tradeoff; not matched-VRAM speed evidence |
+## NP1 raw results
 
-## NP1 prefill and decode
+Workload: 64,000 prompt + 1,024 generated tokens.
 
-| Variant | Prompt/output and batch | Prefill | Decode | Loaded/peak VRAM | Status |
-| --- | --- | --- | --- | --- | --- |
-| Stock | 64,000 + 1,024; see control A | Not captured | 143.716 tok/s | 13558 MiB | Direct control, valid |
-| Fork cache0 | 64,000 + 1,024; see control B | Not captured | 140.767 tok/s | 13300 MiB | Direct control, valid |
-| Fork cache24 | 64,000 + 1,024; see control C | Not captured | 135.792 tok/s | 11216 MiB | Contextual resource tradeoff |
+| Variant | Prefill | TTFT | Decode | Wall time | Peak VRAM | VRAM vs stock | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 7,235.85 tok/s | 8,960.6 ms | 143.716 tok/s | 16.080 s | 13,558 MiB | - | Reference |
+| Fork B, cache0 | 7,150.43 tok/s | 9,067.7 ms | 140.767 tok/s | 16.336 s | 13,300 MiB | -1.90% | Exact match to A |
+| Fork C, cache24 | 5,577.37 tok/s | 11,595.6 ms | 135.792 tok/s | 19.131 s | 11,216 MiB | -17.27% | Exact match to A |
 
-TTFT is reported only as TTFT; it is not a prefill proxy.
+**Fairness:** capacity tradeoff. Cache24 saved 2,342 MiB but decoded 5.51% slower. Do not treat this as a matched-memory regression.
 
-NP1 server-reported prompt eval: stock 7235.85 tok/s, fork cache0 7150.43 tok/s, cache24 5577.37 tok/s.
+```mermaid
+xychart-beta
+    title "GPT-OSS NP1 decode"
+    x-axis ["Stock", "Cache24"]
+    y-axis "tokens/s" 0 --> 160
+    bar [143.716, 135.792]
+```
 
-## Parallel results
+```mermaid
+xychart-beta
+    title "GPT-OSS NP1 peak VRAM"
+    x-axis ["Stock", "Cache24"]
+    y-axis "MiB" 0 --> 15000
+    bar [13558, 11216]
+```
 
-NP4 geometry for all rows: four Qwen task fixtures tokenized to 6958-6959 tokens plus 512 completion, `c65536`, `b8192`, `ub2048`, F16 KV, full GPU, Nsight both.
+## NP4 raw results
 
-| Run | TTFT range | Decode | Aggregate | Shared window | Peak VRAM | Profile / semantics |
+Workload: four 6,958-6,959-token prompts + 512 generated tokens each.
+
+| Variant | Effective prefill | Aggregate decode | Shared decode window | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| A stock: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-stock733-np4-c64k-b8192-ub2048-n512-nsys-both` | 2252.6-2492.4 ms | 96.61-100.90 tok/s | 386.070 tok/s | 5.305 s | 13526 MiB | 430924 rows; task-directed, no refusal/gibberish |
-| B fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-moe733-cache0-np4-c64k-b8192-ub2048-n512-nsys-both` | Not retained | Not retained | 392.536 tok/s | 5.217 s | 13526 MiB | 430492 rows; req1 repeated `llama serve`, quality failure; other 3 directed/truncated |
-| C fork cache24: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-moe733-cache24-np4-c64k-b8192-ub2048-n512-nsys-both` | 3630.5-4253.5 ms | 71.09-77.58 tok/s | 284.072 tok/s | 7.209 s | 11442 MiB | 474781 rows; coherent/task-directed, truncated |
+| Stock A | 11,167.55 tok/s | 386.070 tok/s | 5.305 s | 13,526 MiB | - | Task-directed; three requests hit the length cap |
+| Fork B, cache0 | 11,308.99 tok/s | 392.536 tok/s | 5.217 s | 13,526 MiB | 0.00% | One run repeated text in request 1; other responses were directed |
+| Fork C, cache24 | 6,543.86 tok/s | 284.072 tok/s | 7.209 s | 11,442 MiB | -15.41% | Coherent and task-directed; length-capped |
 
-A req1 has a substantive final; req2-4 are coherent reasoning but length-truncated at 512. C is a lower-VRAM tradeoff, 2084 MiB (15.4%) below A, with 26.4% lower aggregate decode; it is not matched-placement evidence.
+**Fairness:** capacity tradeoff. Cache24 saved 2,084 MiB and delivered 26.42% less aggregate decode.
 
-NP4 TTFT-inclusive effective prefill: stock 11167.55 tok/s, fork cache0 11308.99 tok/s, cache24 6543.86 tok/s. This includes scheduling and is not prompt-kernel throughput.
+## Current-stock check
 
-## Correctness and execution path
+The same NP1 workload was also run on stock commit [`4cbe8b070`](https://github.com/ggml-org/llama.cpp/commit/4cbe8b070bb040f3b95845408f100fbf5fb746f1).
 
-NP4 A is task-directed with no refusal or gibberish; req1 is substantive and req2-4 are coherent but length-truncated. B is hash/order-sensitive: req1 degenerates to repeated `llama serve`, while the other three are task-directed but truncated. C has four coherent/task-directed, length-truncated outputs with no refusal, gibberish, or path errors. C is a lower-VRAM cache tradeoff with expected numerical-path differences from heterogeneous placement, not matched-placement evidence.
+| Stock revision | TTFT | Decode | Wall | Peak VRAM | Output |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Aligned `733905474` | 8,960.6 ms | 143.716 tok/s | 16.080 s | 13,558 MiB | Reference hash |
+| Current `4cbe8b070` | 8,995.7 ms | 142.434 tok/s | 16.179 s | 13,558 MiB | Exact match |
 
-Current-upstream sentinel (contextual): stock upstream `4cbe8b070`, clean detached build, with identical model/prompt and 64K + 1024 geometry, loaded/peak VRAM 13446/13558 MiB, TTFT 8995.7 ms, decode 142.434 tok/s, wall 16.179 s, and output SHA `975e68...`. Local artifact: `/home/gencoolpc/moe-cache-tests/results/sentinel-gptoss-stock-current-4cbe8b0-np1-c64k/summary.txt`. Its output is exactly identical to aligned stock733; aligned stock733 was 143.716 tok/s and 8960.6 ms TTFT. This validates aligned stock as representative, but remains contextual and is not the direct fork comparator.
+This confirms that the aligned stock revision is representative for this fixture.
 
-## Nsight
+## FreeToken context
 
-Controls A, B, and C each have valid Nsight artifacts in their linked immutable result directories. A has 700840 kernel rows; C has 781918 rows. The cache0 profile is valid; transfer, staging, and graph interpretation remain pending.
+The retained FreeToken run used HF BF16 weights, a different runtime/cache policy, and is not a direct GGUF comparison.
 
-## FreeToken contextual results
+| Runtime | TTFT | Decode | Wall | Peak VRAM | Classification |
+| --- | ---: | ---: | ---: | ---: | --- |
+| FreeToken, BF16, cache576 | 17.002 s | 96.276 tok/s | 27.628 s | 14,299 MiB | Context only; format and policy differ |
 
-Prior FreeToken measurements remain `FreeToken contextual` only because packaging, precision, and policy differ from this aligned run. They are not direct evidence for A, B, or C. MTP/non-MTP coverage is pending.
+## Validation notes
 
-## Rejected calibrations
-
-| Attempt | Rejection reason | Action |
-| --- | --- | --- |
-| TBD | Ceiling, mismatch, correctness, or missing profile | Rerun only after repair |
-
-## Conclusions
-
-Controls A and B establish aligned correctness and placement evidence. C establishes a lower-VRAM cache24 tradeoff, not a matched-VRAM speed ratio. Parallel, prefill, grouped/cache diagnostics, and contextual coverage remain incomplete; no speed conclusion is drawn from C.
+- All NP1 stock, cache0, and cache24 outputs matched exactly.
+- The model fits on the GPU without expert caching. Cache24 is useful only when reclaiming about 2.3 GiB is worth the throughput cost.
+- NP4 output order is scheduler-sensitive. Aggregate speed and completion quality were recorded separately.

@@ -1,83 +1,105 @@
-# Ornith 1.5 35B A3B APEX I-Compact report
+# Ornith 1.5 35B-A3B APEX I-Compact benchmarks
 
-Status: iterative and incomplete. Target-only NP1 and NP4 evidence is recorded below; MTP, parallel expansion, and FreeToken coverage remain contextual or pending. Model source: [Ornith APEX MTP I-Compact](https://huggingface.co/mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF/blob/main/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf).
+Model: [Ornith APEX MTP I-Compact](https://huggingface.co/mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF/blob/main/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf)
+GGUF SHA-256: `67e6cdff678e67180d3cd4eef55277277563319057de287b8855c4d1fbff4165`
 
-## Provenance
+The direct tables below use target-only generation with `--spec-type none`. MTP is kept separate at the end.
 
-| Item | Value |
-| --- | --- |
-| Model/GGUF SHA-256 | `67e6cdff678e67180d3cd4eef55277277563319057de287b8855c4d1fbff4165` |
-| Workload | Target-only, no speculation; NP1 64895 + 512, `c65536`, `b8192`, `ub8192`, F16 KV, `ncmoe30` |
-| Ceiling check | 15.5 GiB process VRAM maximum; no full-RAM runs |
+Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock and fork revisions are listed on the [benchmark index](Benchmark-Comparison-Showcase).
 
-## Stock same-placement
+## Launch commands
 
-Control A local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-ornith-stock733-ncmoe30-c64k`.
+```bash
+STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server
+CACHE_SERVER=/path/to/GenerelSchwerz-llama.cpp/build/bin/llama-server
+MODEL=/path/to/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf
+```
 
-| Control | TTFT | Decode | Wall | Peak VRAM | Output / profile |
-| --- | ---: | ---: | ---: | ---: | --- |
-| A: stock733 | 15731.3 ms | 35.964 tok/s | 29.941 s | 9836 MiB | `c808...`; coherent/truncated; 767516 rows |
+NP1 used `NP=1`, `UB=8192`, and a 64,895-token prompt. NP4 used `NP=4`, `UB=4096`, and four 7,288-token prompts. Both generated 512 tokens per request.
 
-## Fork cache0 same-placement
+```bash
+# Choose NP1 or NP4.
+NP=1
+UB=8192
 
-Control B local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-ornith-moe733-ncmoe30-cache0-c64k`.
+# Stock A
+CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 30 \
+  --cache-ram 0 --spec-type none --log-colors off
+```
 
-| Control | TTFT | Decode | Wall | Peak VRAM | Output / profile |
-| --- | ---: | ---: | ---: | ---: | --- |
-| B: fork cache0 | 15171.7 ms | 35.128 tok/s | 29.719 s | 8706 MiB | Same as A; coherent; profile rows match |
+```bash
+# Fork B: cache disabled
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 30 \
+  --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
-## Matched-VRAM cache-enabled
+# Fork C: measured cache48 variant
+CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
+  -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
+  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --fit off --jinja -ngl all --n-cpu-moe 30 \
+  --moe-expert-cache-size 48 --cache-ram 0 --spec-type none --log-colors off
+```
 
-Control C local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-ornith-moe733-ncmoe30-cache48-c64k`.
+Request sampling: temperature 0, top-p 1, min-p 0, seed 12345.
 
-| Variant | TTFT | Decode | Wall | Peak VRAM | Output / profile |
-| --- | ---: | ---: | ---: | ---: | --- |
-| C: fork cache48 | 14667.9 ms | 86.877 tok/s (+141.6% vs A) | 20.551 s | 7810 MiB (-2026 MiB, -20.6%) | `8680...`; coherent; 869996 rows |
+## NP1 raw results
 
-C uses heterogeneous placement, so any token difference is expected numerical-path divergence; coherent output is the relevant quality check. Exact equality remains required for same/full-GPU comparisons.
+Workload: 64,895 prompt + 512 generated tokens.
 
-## NP1 prefill and decode
+| Variant | Prefill | TTFT | Decode | Wall | Peak VRAM | VRAM vs stock | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 4,137.34 tok/s | 15,731.3 ms | 35.964 tok/s | 29.941 s | 9,836 MiB | - | Coherent; length-capped |
+| Fork B, cache0 | 4,290.54 tok/s | 15,171.7 ms | 35.128 tok/s | 29.719 s | 8,706 MiB | -11.49% | Exact match to A |
+| Fork C, cache48 | 4,438.56 tok/s | 14,667.9 ms | 86.877 tok/s | 20.551 s | 7,810 MiB | -20.60% | Coherent; CPU/GPU path differs |
 
-| Variant | Prompt/output and placement | Prefill | Decode | Peak VRAM | Status |
-| --- | --- | --- | --- | --- | --- |
-| Stock | 64895 + 512; see A | TBD | 35.964 tok/s | 9836 MiB | Direct control, valid |
-| Fork cache0 | 64895 + 512; see B | TBD | 35.128 tok/s | 8706 MiB | Direct control, valid |
-| Fork cache48 | 64895 + 512; see C | TBD | 86.877 tok/s | 7810 MiB | Valid heterogeneous cache evidence |
+**Fairness:** capacity tradeoff. Cache48 used 2,026 MiB less peak VRAM and decoded 141.57% faster, but this is not a close-memory comparison.
 
-TTFT is separate metadata and is not converted into a prefill rate.
+```mermaid
+xychart-beta
+    title "Ornith NP1 decode"
+    x-axis ["Stock", "Cache48"]
+    y-axis "tokens/s" 0 --> 100
+    bar [35.964, 86.877]
+```
 
-NP1 server-reported prompt eval: stock 4137.34 tok/s, fork cache0 4290.54 tok/s, cache48 4438.56 tok/s.
+```mermaid
+xychart-beta
+    title "Ornith NP1 peak VRAM"
+    x-axis ["Stock", "Cache48"]
+    y-axis "MiB" 0 --> 11000
+    bar [9836, 7810]
+```
 
-## Parallel results
+## NP4 raw results
 
-NP4 geometry: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`, target-only.
+Workload: four 7,288-token prompts + 512 generated tokens each.
 
-| Run | TTFT range | Aggregate decode | Shared window | Peak VRAM | Profile / semantic status |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Stock: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-ornith-stock733-ncmoe30-np4-c64k` | 4940.7-7111.1 ms | 78.617 tok/s | 26.050 s | 8168 MiB | 889879 rows; semantic pass |
-| Fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-ornith-moe733-ncmoe30-cache0-np4-c64k` | Not retained | 78.561 tok/s | 26.069 s | 8168 MiB | 886642 rows; semantic pass |
-| Fork cache48: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-ornith-moe733-ncmoe30-cache48-np4-c64k` | 4966.2-6910.2 ms | 150.011 tok/s (+90.8%) | 13.652 s | 7256 MiB (-912 MiB, -11.2%) | 993794 rows; semantic pass |
+| Variant | Effective prefill | Aggregate decode | Shared decode window | Peak VRAM | VRAM vs stock | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Stock A | 4,099.50 tok/s | 78.617 tok/s | 26.050 s | 8,168 MiB | - | Semantic pass |
+| Fork B, cache0 | 4,155.51 tok/s | 78.561 tok/s | 26.069 s | 8,168 MiB | 0.00% | Semantic pass |
+| Fork C, cache48 | 4,218.70 tok/s | 150.011 tok/s | 13.652 s | 7,256 MiB | -11.17% | Semantic pass |
 
-## Correctness and execution path
+**Fairness:** capacity tradeoff. Cache48 used 912 MiB less peak VRAM and delivered 90.81% higher aggregate decode.
 
-Current target-only A/B/C runs are coherent, and NP4 rows pass the semantic audit. Cache results remain heterogeneous CPU/GPU placement evidence. Historical MTP is separate evidence below and must not be merged into these direct ratios.
+## MTP context
 
-NP4 TTFT-inclusive effective prefill: stock 4099.50 tok/s, fork cache0 4155.51 tok/s, cache48 4218.70 tok/s. This is wall/TTFT-inclusive capacity, not prompt-kernel throughput.
+The retained MTP measurement used another build/workload and is not mixed into the direct target-only ratios.
 
-## Nsight
+| Mode | Decode | Peak VRAM | Change vs target-only in that historical pair |
+| --- | ---: | ---: | ---: |
+| Target-only | 86.33 tok/s | 7,296 MiB | - |
+| MTP depth 1 | 99.64 tok/s | 9,246 MiB | +15.4% decode, +1,950 MiB |
 
-Valid local Nsight artifacts are preserved in the NP1 and NP4 paths above. Profile interpretation beyond the recorded row counts remains pending.
+## Validation notes
 
-## FreeToken contextual results
-
-No direct FreeToken result is entered. Historical target-only versus MTP-depth-one evidence from [Owner-verified benchmark evidence](Owner-Verified-Benchmark-Evidence) is contextual: target decode 86.33 tok/s at 7296 MiB versus MTP1 99.64 tok/s at 9246 MiB, with +15.4% decode, +1950 MiB peak, and -7.5% server prefill. It uses a different build/workload and is not a current direct ratio.
-
-## Rejected calibrations
-
-| Attempt | Rejection reason | Action |
-| --- | --- | --- |
-| None recorded for current target-only A/B/C | Current reported runs completed with semantic pass | Continue MTP/FreeToken and broader coverage separately |
-
-## Conclusions
-
-Target-only NP1 and NP4 A/B/C are documented. Cache48 shows a heterogeneous-placement/cache tradeoff with lower VRAM and higher decode in these fixtures. Historical MTP is contextual and not interchangeable with current target-only results.
+- Target-only stock/cache0 outputs matched exactly.
+- Cache48 changes CPU/GPU expert placement; its output was coherent.
+- All NP4 rows passed the semantic and accounting checks.
+- MTP results need their own launch settings, acceptance data, and matched build before they can be treated as a direct comparison.
