@@ -88,4 +88,22 @@ Prior FreeToken results remain `FreeToken contextual` only because packaging, pr
 
 ## Conclusions
 
-Pending complete direct coverage. No speedup or quality conclusion is valid while this page is incomplete.
+Pending broader direct coverage. No result is inferred across Qwen variants.
+
+## Qwen3.6 28B REAP.i1 Q4_K_M variant
+
+Status: NP1 speed evidence complete; task-completion gate remains incomplete. This is a separate model variant, not a result for the 35B model above. Source: [Qwen3.6-28B-REAP.i1 Q4_K_M](https://huggingface.co/mradermacher/Qwen3.6-28B-REAP-i1-GGUF/blob/main/Qwen3.6-28B-REAP.i1-Q4_K_M.gguf); SHA-256 `d00a901aec7ecbdd022db1b7aafdbabcd0e2f0196232347a7c4d08cfae8fca53`.
+
+Common geometry: 7288 + 512, `c32768`, `b8192`, `ub4096`, F16 KV, `ncmoe12`, NP1.
+
+| Variant | Local artifact path | TTFT | Decode | Wall | Peak VRAM | Profile / output |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| A stock733 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-stock733-ncmoe12-c32k-corrected` | 1417.4 ms | 58.849 tok/s | 10.101 s | 14082 MiB | 893734 rows; coherent; `3e4b...` |
+| B fork cache0 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache0-c32k-corrected` | 1388.6 ms | 56.031 tok/s | 10.509 s | 13682 MiB | Profile parity; exact A output; coherent |
+| C fork cache132 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache132-c32k-corrected` | 1581.8 ms | 137.903 tok/s (+134.3% vs A) | 5.288 s | 13270 MiB (-812 MiB, -5.8%) | 959350 rows; coherent/task-relevant; `bbe9...`; no path errors |
+
+Speed evidence is valid. A and B are coherent but leak/repeat dossier text and miss the task; C is coherent and task-relevant but truncated at 512. Output quality variation does not show a cache regression, but the task-completion gate is incomplete.
+
+### Rejected REAP.i1 runner
+
+Original A path: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-stock733-ncmoe12-c32k`. It used invalid runner syntax `-n-cpu-moe` before load and was not accepted; the Nsight capture became stuck and was overseer-cleaned. The corrected run uses `--n-cpu-moe 12` and is the accepted A row above.
