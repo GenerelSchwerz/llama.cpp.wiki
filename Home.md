@@ -45,6 +45,8 @@ BeeLlama lineage
 
 The upstream llama.cpp documentation remains the reference for ordinary options and supported model architectures: [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp).
 
+For the staged stock-versus-fork performance study, see the [benchmark comparison showcase](Benchmark-Comparison-Showcase). It defines the direct/contextual evidence labels, the 15.5 GiB process ceiling, and the per-model report structure.
+
 ## Choose by hardware
 
 Use the [hardware setup guides](Hardware-Setup-Guides) for cross-branch starting points and measured MoE evidence:

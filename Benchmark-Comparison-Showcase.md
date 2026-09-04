@@ -1,0 +1,56 @@
+# Stock llama.cpp versus moe-cache benchmark showcase
+
+Status: iterative and incomplete. This page is the landing page for a direct comparison of a stock `ggml-org/llama.cpp` build and the matching `GenerelSchwerz/llama.cpp` `moe-cache` build. It is a report design and evidence index, not a claim that every listed run has been completed.
+
+## Scope and provenance
+
+| Field | Contract |
+| --- | --- |
+| Stock comparator | `ggml-org/llama.cpp`, exact audited commit recorded per run |
+| Fork comparator | `GenerelSchwerz/llama.cpp`, `moe-cache` or `moe-cache-drafting`, exact audited commit recorded per run |
+| Placement | Same GGUF, tokenizer, GPU, driver, CUDA/toolchain, context, KV type, batch, ubatch, prompt, output limit, sampling, and server settings |
+| Evidence reuse | Existing rows may be reused only when placement and workload match; mark them `historical/contextual` and link [Owner-verified benchmark evidence](Owner-Verified-Benchmark-Evidence) |
+| Direct result | Same model and workload, stock versus fork, with no third-party claims mixed into the result |
+| Contextual result | Useful historical or FreeToken/MTP result that does not satisfy the direct pair; never present it as a speedup |
+
+Normal options and supported architectures remain documented by the [upstream llama.cpp documentation](https://github.com/ggml-org/llama.cpp). Fork-specific behavior is described by [MoE Cache](MoE-Cache), [Cached MoE Prefill](Cached-MoE-Prefill), and [Grouped MoE Decode](Grouped-MoE-Decode).
+
+## Safety and resource ceiling
+
+- Hard process VRAM ceiling: **15.5 GiB** (15,872 MiB). Stop a configuration before it reaches the ceiling; report loaded and peak process VRAM separately.
+- Keep visible headroom for the driver, display, allocator variance, and teardown. Close is acceptable; max is not.
+- Do not fill system RAM. Stop before total RAM is exhausted, account for the GGUF source, mmap/page cache, pinned buffers, compiler, profiler, and other processes, and record observed RSS where trustworthy.
+- A run that crosses either guard is `rejected`, not a result.
+- Reset the server, GPU state, cache, and profiler between configurations. Record failed attempts in the rejected-calibrations section.
+
+## Comparison matrix
+
+Each model page has narrow sections rather than one mega-table. Fill rows only after preserving command, log, result, and profile paths.
+
+| Model report | Quantization | Special coverage |
+| --- | --- | --- |
+| [Qwen3.6 Q4_K_M](Benchmark-Qwen3.6-Q4_K_M) | Q4_K_M | MoE cache, NP1/parallel, optional MTP |
+| [Gemma4 Q4_0](Benchmark-Gemma4-Q4_0) | Q4_0 | MoE cache, NP1/parallel |
+| [GPT-OSS 20B MXFP4](Benchmark-GPT-OSS-20B-MXFP4) | MXFP4 | MoE cache, NP1/parallel |
+| [DeepSeek Coder V2 Lite Q4_K_M](Benchmark-DeepSeek-Coder-V2-Lite-Q4_K_M) | Q4_K_M | MoE cache, NP1/parallel |
+
+Future coverage is tracked in [Future model coverage](Benchmark-Future-Coverage) for LFM, Nemotron, and Ornith.
+
+## Required report sections
+
+Every model page contains these sections: provenance; stock same-placement; fork cache0 same-placement; matched-VRAM cache-enabled; NP1 prefill/decode; parallel results; correctness and execution path; Nsight; FreeToken contextual results; rejected calibrations; and conclusions. Use `TBD` for an unrun field and `not applicable` only with a reason.
+
+Report prefill and decode separately. Include prompt tokens, output tokens, context, batch, ubatch, TTFT when measured, server prefill, request decode, aggregate decode, loaded/peak VRAM, and process-RAM notes. TTFT alone is not a prefill measurement and must never be converted into a fake prefill rate.
+
+## FreeToken and MTP labels
+
+FreeToken results are contextual unless the exact model, prompt, placement, build, and measurement protocol form a direct pair. Label `FreeToken direct` or `FreeToken contextual` explicitly. MTP/speculative results are a separate path: compare MTP to non-MTP only when acceptance, draft settings, extra VRAM, and output accounting are recorded. Do not combine MTP scores with ordinary decode rates without that label.
+
+## Iteration protocol
+
+1. Pin and record both build revisions and verify each binary's `--help`.
+2. Establish stock and fork cache0 at the same placement.
+3. Calibrate a cache size below the VRAM ceiling, then run matched-VRAM cache-enabled tests.
+4. Run NP1 prefill/decode, then the planned parallel fan-out. Capture correctness and paths before interpreting rates.
+5. Reuse qualifying historical evidence; rerun only gaps or mismatched placements.
+6. Post one model page with its artifacts, then update this index and conclusions. Leave the page marked incomplete until all required sections are covered.
