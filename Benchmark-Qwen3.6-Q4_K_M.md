@@ -54,15 +54,25 @@ TTFT may be recorded separately. Do not derive prefill from TTFT.
 
 ## Parallel results
 
-Use one section per fan-out so aggregate decode and tail TTFT are not confused with per-request decode. **NP values, geometry, rates, and VRAM: TBD.**
+NP4 geometry for all rows: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`, F16 KV, `ncmoe20`, deterministic, Nsight both.
+
+| Run | TTFT range | Aggregate decode | Shared window | Peak VRAM | Profile / output |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Stock A: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-stock733-ncmoe20-np4-c64k-b8192-ub4096-n512-nsys-both` | 4353.3-6239.8 ms | 96.919 tok/s | 21.131 s | 13634 MiB | Valid; 910699 rows; all coherent |
+| Stock A exact repro: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-stock733-ncmoe20-np4-c64k-repro` | Not retained | 96.314 tok/s | 21.264 s | 13634 MiB | Same peak/rows; all coherent; hashes and slot order changed |
+| Fork B cache0: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-moe733-ncmoe20-cache0-np4-c64k-b8192-ub4096-n512-nsys-both` | Not retained | 96.190 tok/s | 21.291 s | 13634 MiB | Valid; first trial had two task refusals |
+| Fork B cache0 exact repro: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache0-np4-c64k-repro` | Not retained | 95.488 tok/s | 21.448 s | 13634 MiB | Same peak/rows; all coherent/no refusals; hashes/order changed; two outputs matched first stock |
+| Fork C cache132: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache132-np4-c64k` | 4665.9-6618.4 ms | 220.725 tok/s | 9.279 s | 14204 MiB | Valid; 993794 rows; all coherent/task relevant |
+
+C is 570 MiB (4.2%) above stock A and reports 2.28x (+127.7%) aggregate decode versus A (2.29x versus the stock repro). It is heterogeneous CPU/GPU placement and non-exact output evidence, not an exact-output same-backend comparison.
 
 ## Correctness and execution path
 
-Controls A, B, and C have valid completion evidence and Nsight captures. A and B match exactly. C is coherent but differs because cache mode overrides `ncmoe` and moves routed expert computation to GPU; it is not exact-output or same-backend evidence. Route/path diagnostics and cache counters remain pending.
+Stock A and fork cache0 B have reproducible completion/coherence checks, but temperature-zero NP4 output hashes and slot mapping changed even between stock runs. The first B trial's two task refusals are retained as a reliability caveat; the exact repro had four coherent outputs and no refusals, so this is not a proven repeatable cache regression. Cache132 C was coherent and task relevant but non-exact because heterogeneous CPU/GPU placement changes computation. A malformed/failed model-hash metadata record was superseded by the verified GGUF SHA in Provenance.
 
 ## Nsight
 
-Valid Nsight artifacts are preserved under the local A, B, and C result paths above. A and B each report 787896 kernel rows; C reports 869896. Transfer, staging, and graph interpretation remain pending.
+NP4 profiles are preserved at the local paths in the Parallel results table. Stock A and its repro each report 910699 kernel rows; cache132 C reports 993794. Transfer, staging, and graph interpretation remain pending.
 
 ## FreeToken contextual results
 
@@ -74,6 +84,7 @@ Prior FreeToken results remain `FreeToken contextual` only because packaging, pr
 | --- | --- | --- |
 | Stock733 `ncmoe18` calibration; local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-stock733-ncmoe18-c64k-b8192-ub8192-np1-n512-nsys-both` | `c65536`, `b8192`, `ub8192`, NP1, 64K prompt + 512 completion. Loaded/peak VRAM was 15854 MiB, only 18 MiB below the 15.5 GiB ceiling. Health passed, then the request hit CUDA OOM at 10.012 s with no output. Nsight artifacts are partially nonempty but contain 0 kernel rows and no first output. Teardown was clean and locks were released. | No; calibration rejected and must not supply ratios or conclusions |
 | Fork `cache256` diagnostic; local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache256-c64k-b8192-ub8192-np1-n512-nsys-both` | CUDA allocation failed at `cudaMalloc(150994944)`; no output or profile. A delayed Nsight capture became stuck and was overseer-cleaned; local artifacts were preserved. | No; diagnostic rejection |
+| Fork cache0 first NP4 trial | Two task refusals; the later exact repro had four coherent outputs and no refusals. | Retain as a reliability caveat; not a proven repeatable cache regression |
 
 ## Conclusions
 
