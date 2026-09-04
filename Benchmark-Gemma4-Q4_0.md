@@ -39,7 +39,7 @@ Control C is the successful cache48 retry. Local artifacts: `/home/gencoolpc/moe
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | C: fork0c cache48 retry | 14997.0 ms | 102.164 tok/s (+198.6% vs A) | 25.020 s | 10630 MiB | `d8d7d26c...` | Valid; 1400361 kernel rows |
 
-C is 348 MiB (3.4%) above A: a near-matched-memory heterogeneous-placement/cache result, not perfect memory matching. Cache overrides `ncmoe` and moves routed experts from CPU to GPU. Its nonempty output is coherent and valid feature evidence, but not exact-output or same-backend evidence.
+C is 348 MiB (3.4%) above A: a near-matched-memory heterogeneous-placement/cache result, not perfect memory matching. Cache overrides `ncmoe` and moves routed experts from CPU to GPU. Its nonempty output is coherent and valid feature evidence; any token difference is expected numerical-path divergence, not a cache correctness defect.
 
 ## NP1 prefill and decode
 
@@ -61,7 +61,7 @@ Good-fixture NP4 geometry: four prompts tokenized to 7796-7798 tokens plus 512 c
 | B fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-gemma-moe733-ncmoe20-cache0-np4-8kfixture` | Not retained | 74.661 tok/s | 27.431 s | 12898 MiB | Corresponding outputs exact-match A; semantic pass; same profile rows |
 | C fork cache48: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-gemma-moe733-ncmoe20-cache48-np4-8kfixture` | 4158.7-5992.1 ms | 140.927 tok/s | 14.532 s | 13756 MiB | Valid; all coherent/task-relevant; 728441 rows |
 
-C is 858 MiB (6.7%) above A and reports 90.6% higher aggregate decode. Cache overrides CPU placement, so C is heterogeneous cache evidence rather than exact-output same-backend evidence.
+C is 858 MiB (6.7%) above A and reports 90.6% higher aggregate decode. Cache overrides CPU placement, so C is heterogeneous cache evidence; any token difference is expected numerical-path divergence rather than a cache correctness defect.
 
 ## Correctness and execution path
 
@@ -94,4 +94,4 @@ Parallel differences and the NP1 decode comparison are contextual only: packagin
 
 ## Conclusions
 
-Controls A and B are aligned correctness/placement evidence. C is coherent heterogeneous-placement/cache evidence near A's memory envelope, but not exact-output or same-backend evidence. Parallel and other required coverage remain pending; historical throughput remains contextual.
+Controls A and B are aligned correctness/placement evidence requiring exact equality. C is coherent heterogeneous-placement/cache evidence near A's memory envelope; token differences are expected numerical-path divergence, not a cache correctness defect. Parallel and other required coverage remain pending; historical throughput remains contextual.

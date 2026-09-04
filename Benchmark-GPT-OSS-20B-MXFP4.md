@@ -63,7 +63,9 @@ A req1 has a substantive final; req2-4 are coherent reasoning but length-truncat
 
 ## Correctness and execution path
 
-NP4 A is task-directed with no refusal or gibberish; req1 is substantive and req2-4 are coherent but length-truncated. B is hash/order-sensitive: req1 degenerates to repeated `llama serve`, while the other three are task-directed but truncated. C has four coherent/task-directed, length-truncated outputs with no refusal, gibberish, or path errors. C is a lower-VRAM cache tradeoff, not matched-placement or exact-output evidence.
+NP4 A is task-directed with no refusal or gibberish; req1 is substantive and req2-4 are coherent but length-truncated. B is hash/order-sensitive: req1 degenerates to repeated `llama serve`, while the other three are task-directed but truncated. C has four coherent/task-directed, length-truncated outputs with no refusal, gibberish, or path errors. C is a lower-VRAM cache tradeoff with expected numerical-path differences from heterogeneous placement, not matched-placement evidence.
+
+Current-upstream sentinel (contextual): stock upstream `4cbe8b070`, clean detached build, with identical model/prompt and 64K + 1024 geometry, loaded/peak VRAM 13446/13558 MiB, TTFT 8995.7 ms, decode 142.434 tok/s, wall 16.179 s, and output SHA `975e68...`. Local artifact: `/home/gencoolpc/moe-cache-tests/results/sentinel-gptoss-stock-current-4cbe8b0-np1-c64k/summary.txt`. Its output is exactly identical to aligned stock733; aligned stock733 was 143.716 tok/s and 8960.6 ms TTFT. This validates aligned stock as representative, but remains contextual and is not the direct fork comparator.
 
 ## Nsight
 

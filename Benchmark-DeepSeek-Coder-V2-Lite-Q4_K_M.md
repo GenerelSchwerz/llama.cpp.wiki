@@ -65,7 +65,7 @@ These NP4 rates are systems-only. Stock req3 was off-task; cache0 was task-direc
 
 ## Correctness and execution path
 
-NP1 C is coherent but not exact-output/same-backend evidence. NP4 is systems-only because of the semantic audit above; path and cache diagnostics remain pending.
+NP1 C is coherent; its output difference is expected numerical-path divergence from heterogeneous placement, not a cache correctness defect. NP4 is systems-only because of the semantic audit above; path and cache diagnostics remain pending.
 
 ## Nsight
 

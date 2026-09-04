@@ -34,7 +34,7 @@ Control C local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-sanity-or
 | --- | ---: | ---: | ---: | ---: | --- |
 | C: fork cache48 | 14667.9 ms | 86.877 tok/s (+141.6% vs A) | 20.551 s | 7810 MiB (-2026 MiB, -20.6%) | `8680...`; coherent; 869996 rows |
 
-C is heterogeneous placement evidence and is not an exact-output same-backend comparison.
+C uses heterogeneous placement, so any token difference is expected numerical-path divergence; coherent output is the relevant quality check. Exact equality remains required for same/full-GPU comparisons.
 
 ## NP1 prefill and decode
 

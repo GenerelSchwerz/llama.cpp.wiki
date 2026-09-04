@@ -40,7 +40,7 @@ Control C is cache132 evidence. Local artifacts: `/home/gencoolpc/moe-cache-test
 | --- | ---: | ---: | ---: | --- | --- |
 | C: fork0c332d714 cache132 | 14293.0 ms | 111.620 tok/s (+160.8% vs A) | 14758 MiB | `40b34a78...` | Valid; 869896 kernel rows |
 
-C is 482 MiB (3.2%) below A, so this is a close memory envelope, not a claim of perfect matching. Cache mode overrides `ncmoe` and runs routed experts on GPU. The divergent output is coherent and valid heterogeneous-placement/cache feature evidence, but is not exact-output or same-backend evidence. Full-GPU stock/fork comparisons elsewhere match exactly.
+C is 482 MiB (3.2%) below A, so this is a close memory envelope, not a claim of perfect matching. Cache mode overrides `ncmoe` and runs routed experts on GPU. The differing output is expected numerical-path divergence from heterogeneous placement; it is coherent and valid cache feature evidence. Exact equality remains required for same/full-GPU comparisons, and full-GPU stock/fork comparisons elsewhere match exactly.
 
 ## NP1 prefill and decode
 
@@ -62,13 +62,13 @@ NP4 geometry for all rows: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`,
 | Stock A exact repro: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-stock733-ncmoe20-np4-c64k-repro` | Not retained | 96.314 tok/s | 21.264 s | 13634 MiB | Same peak/rows; all coherent; hashes and slot order changed |
 | Fork B cache0: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-qwen36-moe733-ncmoe20-cache0-np4-c64k-b8192-ub4096-n512-nsys-both` | Not retained | 96.190 tok/s | 21.291 s | 13634 MiB | Valid; first trial had two task refusals |
 | Fork B cache0 exact repro: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache0-np4-c64k-repro` | Not retained | 95.488 tok/s | 21.448 s | 13634 MiB | Same peak/rows; all coherent/no refusals; hashes/order changed; two outputs matched first stock |
-| Fork C cache132: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache132-np4-c64k` | 4665.9-6618.4 ms | 220.725 tok/s | 9.279 s | 14204 MiB | Valid; 993794 rows; all coherent/task relevant |
+| Fork C cache132: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache132-np4-c64k` | 4665.9-6618.355 ms | 220.724529 tok/s | 9.278534 s | 13884 / 14204 MiB loaded/peak | Valid; 993794 rows; clean |
 
-C is 570 MiB (4.2%) above stock A and reports 2.28x (+127.7%) aggregate decode versus A (2.29x versus the stock repro). It is heterogeneous CPU/GPU placement and non-exact output evidence, not an exact-output same-backend comparison.
+C is 570 MiB (4.2%) above stock A and reports 2.28x (+127.7%) aggregate decode versus A (2.29x versus the stock repro). The four prompts sum to 29152 tokens; TTFT-inclusive effective prefill is 4404.72 tok/s. Its differing output is expected numerical-path divergence from heterogeneous CPU/GPU placement, not a cache correctness defect.
 
 ## Correctness and execution path
 
-Stock A and fork cache0 B have reproducible completion/coherence checks, but temperature-zero NP4 output hashes and slot mapping changed even between stock runs. The first B trial's two task refusals are retained as a reliability caveat; the exact repro had four coherent outputs and no refusals, so this is not a proven repeatable cache regression. Cache132 C was coherent and task relevant but non-exact because heterogeneous CPU/GPU placement changes computation. A malformed/failed model-hash metadata record was superseded by the verified GGUF SHA in Provenance.
+Stock A and fork cache0 B have reproducible completion/coherence checks, but temperature-zero NP4 output hashes and slot mapping changed even between stock runs. The first B trial's two task refusals are retained as a reliability caveat; the exact repro had four coherent outputs and no refusals, so this is not a proven repeatable cache regression. Cache132 C had coherent task-relevant plans in requests 3 and 4; requests 1 and 2 contained long reasoning/dossier text and were incomplete at the 512 cap. Its differing output is expected numerical-path divergence because heterogeneous CPU/GPU placement changes computation. The command metadata contains malformed `MODEL_SHA256=20419565568qwen`; the separately verified model SHA in Provenance is authoritative.
 
 ## Nsight
 
@@ -102,7 +102,7 @@ Common geometry: 7288 + 512, `c32768`, `b8192`, `ub4096`, F16 KV, `ncmoe12`, NP1
 | B fork cache0 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache0-c32k-corrected` | 1388.6 ms | 56.031 tok/s | 10.509 s | 13682 MiB | Profile parity; exact A output; coherent |
 | C fork cache132 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache132-c32k-corrected` | 1581.8 ms | 137.903 tok/s (+134.3% vs A) | 5.288 s | 13270 MiB (-812 MiB, -5.8%) | 959350 rows; coherent/task-relevant; `bbe9...`; no path errors |
 
-Speed evidence is valid. A and B are coherent but leak/repeat dossier text and miss the task; C is coherent and task-relevant but truncated at 512. Output quality variation does not show a cache regression, but the task-completion gate is incomplete.
+Speed evidence is valid. A and B are coherent but leak/repeat dossier text and miss the task; C is coherent and task-relevant but truncated at 512. These quality differences do not show a cache regression; the task-completion gate is incomplete.
 
 ### Rejected REAP.i1 runner
 

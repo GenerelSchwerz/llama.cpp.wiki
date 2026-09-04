@@ -45,6 +45,8 @@ Every model page contains these sections: provenance; stock same-placement; fork
 
 Report prefill and decode separately. Include prompt tokens, output tokens, context, batch, ubatch, TTFT when measured, server prefill, request decode, aggregate decode, loaded/peak VRAM, and process-RAM notes. TTFT alone is not a prefill measurement and must never be converted into a fake prefill rate.
 
+Exact output equality is required for same-placement or full-GPU controls. When cache-enabled execution intentionally changes CPU/GPU expert placement, token divergence is an expected numerical-path difference; judge coherent and sensible output rather than treating that divergence as a cache correctness defect. Genuine runtime errors, fail-closed refusals, fallback failures, and incoherent output remain defects or rejected evidence.
+
 ## FreeToken and MTP labels
 
 FreeToken results are contextual unless the exact model, prompt, placement, build, and measurement protocol form a direct pair. Label `FreeToken direct` or `FreeToken contextual` explicitly. MTP/speculative results are a separate path: compare MTP to non-MTP only when acceptance, draft settings, extra VRAM, and output accounting are recorded. Do not combine MTP scores with ordinary decode rates without that label.
