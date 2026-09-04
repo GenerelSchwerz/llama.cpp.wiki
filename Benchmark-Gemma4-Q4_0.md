@@ -53,7 +53,15 @@ TTFT is separate metadata; never turn it into prefill.
 
 ## Parallel results
 
-Add separate narrow entries for each planned fan-out. Report aggregate decode, per-request range, tail TTFT, and peak VRAM. **TBD.**
+Good-fixture NP4 geometry: four prompts tokenized to 7796-7798 tokens plus 512 completion, `c65536`, `b8192`, `ub4096`, F16 KV, `ncmoe20`, Nsight both.
+
+| Run | TTFT range | Aggregate decode | Shared window | Peak VRAM | Profile / correctness |
+| --- | ---: | ---: | ---: | ---: | --- |
+| A stock: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-gemma-stock733-ncmoe20-np4-8kfixture` | 4379.0-6258.5 ms | 73.955 tok/s | 27.692 s | 12898 MiB | Valid; semantic pass; 648023 rows |
+| B fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-gemma-moe733-ncmoe20-cache0-np4-8kfixture` | Not retained | 74.661 tok/s | 27.431 s | 12898 MiB | Corresponding outputs exact-match A; semantic pass; same profile rows |
+| C fork cache48: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-gemma-moe733-ncmoe20-cache48-np4-8kfixture` | 4158.7-5992.1 ms | 140.927 tok/s | 14.532 s | 13756 MiB | Valid; all coherent/task-relevant; 728441 rows |
+
+C is 858 MiB (6.7%) above A and reports 90.6% higher aggregate decode. Cache overrides CPU placement, so C is heterogeneous cache evidence rather than exact-output same-backend evidence.
 
 ## Correctness and execution path
 
@@ -61,7 +69,7 @@ Controls A, B, and C have valid completion evidence and profiles. A and B match 
 
 ## Nsight
 
-Valid Nsight artifacts are preserved under the local A, B, and C paths above. A and B each report 123839 kernel rows; C reports 1400361. Transfer, staging, and graph interpretation remain pending.
+Valid Nsight artifacts are preserved under the local A, B, and C paths above. For this NP4 fixture, A and B each report 648023 kernel rows; C reports 728441. The earlier NP1 controls report 123839 and 1400361 rows respectively. Transfer, staging, and graph interpretation remain pending.
 
 ## FreeToken contextual results
 
@@ -72,6 +80,8 @@ Historical fan-out and FreeToken results remain `FreeToken contextual`; packagin
 | Attempt | Rejection reason | Action |
 | --- | --- | --- |
 | First fork cache48 attempt: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-moe733-ncmoe20-cache48-c64k-nsys-both` | Nsight registration timeout before request; no output or profile. Teardown was clean. | Rejected; identical retry succeeded in the linked cache48 result |
+| Prior 15K-prompt NP4 stock: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-stock733-ncmoe20-np4-c64k-b8192-ub4096-n512-nsys-both` | Stock continuation was garbled on the semantic fixture. | Reject for quality comparison; retain as systems-only evidence |
+| Prior 15K-prompt NP4 fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-moe733-ncmoe20-cache0-np4-c64k-b8192-ub4096-n512-nsys-both` | Fork continuation was also garbled on the semantic fixture. | Reject for quality comparison; retain as systems-only evidence; cache48 withheld |
 
 ## Conclusions
 
