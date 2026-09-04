@@ -5,16 +5,16 @@
 > [!NOTE]
 > **Backend requirement:** `llama/dev` is not CUDA-only. Live-context workspace sizing is backend-generic where the memory layout supports it. Compact causal masks are implemented for CPU and CUDA at this audited tip; unsupported accelerators keep the dense mask.
 
-Audited wiki baseline: `9dc93fd629` on 2026-09-03. It is a direct descendant of `llama/main` commit `bb3da59904`.
+Audited wiki baseline: `4d60222d6` on 2026-09-04. It contains the current `llama/main` feature set and the same CPU/CUDA/Vulkan sparse GDN snapshot support.
 
 ## What it adds
 
-- Automatic compact causal attention masks for eligible Flash Attention graphs.
-- Opt-in compute-workspace sizing from the padded live KV extent instead of the configured maximum context.
+- Automatic [compact causal attention masks](Compact-Causal-Masks) for eligible Flash Attention graphs.
+- Opt-in [live-context workspace sizing](Live-Context-Workspace) from the padded live KV extent instead of the configured maximum context.
 - Live-context workspace support for standard attention, direct hybrid attention/recurrent memory, and ISWA hybrid memory.
 - Conservative fallback to the ordinary dense mask or full-context workspace when eligibility cannot be proven.
 
-All pinned KV, partial target/draft KV placement, phase-aware workspace, draft ubatch, and capped MTP recurrent-state controls come from `llama/main`. See [llama/main flags and 16 GB setup](Llama-Main-Flags-and-16GB-Setup) for those inherited options.
+All [pinned KV](Pinned-Host-KV), partial [target](Partial-Target-KV-Residency)/[draft](Independent-Draft-KV-Residency) placement, [phase-aware workspace](Phase-Aware-Workspace), [draft ubatch](Independent-Draft-Ubatch), and [capped MTP](Capped-MTP-Recurrent-Planes) controls come from `llama/main`. See [llama/main flags and 16 GB setup](Llama-Main-Flags-and-16GB-Setup) for their CLI surface.
 
 ## Compact causal masks
 
@@ -58,4 +58,4 @@ cmake --build build --config Release -j 20
 
 Continue with [llama/dev flags and 16 GB setup](Llama-Dev-Flags-and-16GB-Setup).
 
-[Back to Home](Home)
+[Hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Back to Home](Home)

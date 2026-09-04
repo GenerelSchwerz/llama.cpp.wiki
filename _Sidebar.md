@@ -1,6 +1,12 @@
 **GenerelSchwerz llama.cpp**
 
 - [Home](Home)
+- [Complete feature index](Feature-Index)
+- [Hardware setup guides](Hardware-Setup-Guides)
+  - [8 GB VRAM](8GB-VRAM-Setup)
+  - [12 GB VRAM](12GB-VRAM-Setup)
+  - [16 GB VRAM](16GB-VRAM-Setup)
+  - [Owner-verified evidence](Owner-Verified-Benchmark-Evidence)
 - [BeeLlama Main](BeeLlama-Main)
   - [Fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup)
 - [Llama Main](Llama-Main)
@@ -11,6 +17,13 @@
   - [Flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup)
 - [MoE Cache Drafting](MoE-Cache-Drafting)
   - [Flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup)
+
+**Feature groups**
+
+- [Memory placement and workspace](Feature-Index#memory-placement-and-workspace)
+- [Validation and diagnostics](Feature-Index#validation-and-diagnostics-added-to-beellama)
+- [CUDA MoE cache and helpers](Feature-Index#cuda-moe-cache-and-generic-helpers)
+- [Grouped MoE drafting](Feature-Index#grouped-moe-drafting)
 
 **Source branches**
 

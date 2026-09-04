@@ -9,15 +9,15 @@ Audited wiki baseline: `0c332d7146` on 2026-09-03.
 
 ## What it adds
 
-- A configurable per-tensor GPU LRU for routed MoE expert slabs.
-- Pinned-host cold expert storage where allocation permits, with ordinary host memory as the correctness fallback.
-- Direct use of memory-mapped expert sources and an optional pinned-host L2 for recently read mmap slabs.
-- Same-layer sibling prefetch, protected eviction, bounded overflow staging, and grouped transfers.
-- Cached prefill paths that retain the existing shape-selected MMQ or MMVQ consumer rather than forcing one kernel family.
-- A certified grouped target-decode path with device-side admission/remapping and CUDA graph capture/replay for supported graphs.
-- Parallel independent target rows when the complete routed group fits in the configured slots.
-- Generic graph execution certificates, explicit target/draft/MTP namespaces, and dense sampler penalty counts.
-- Aggregate cache, transfer, grouped-path, and residency diagnostics.
+- A configurable [CUDA GPU LRU](CUDA-MoE-Expert-Cache) for routed expert slabs.
+- [Loaded or mmap host sources with an optional pinned L2](MoE-Host-Sources-and-Pinned-L2).
+- [Sibling prefetch, protected eviction, and bounded overflow staging](MoE-Prefetch-and-Overflow-Staging).
+- [Cached prefill](Cached-MoE-Prefill) that preserves shape-selected MMQ/MMVQ behavior.
+- [Certified grouped target decode](Grouped-MoE-Decode) with [CUDA graph reuse](MoE-CUDA-Graph-Reuse).
+- [Typed candidate manifests](MoE-Candidate-Manifests), [graph execution certificates](Graph-Execution-Certificates), and a [draft context namespace](Draft-Context-Namespace).
+- [Backend-owned cache lifetime, parallel rows, and layer-split multi-GPU ownership](MoE-Cache-Ownership-and-Parallelism).
+- [Resident small auxiliary-bank policy](Resident-MoE-Auxiliary-Banks) and [parallel mapped-MMQ compilation](Parallel-Mapped-MMQ-Compilation).
+- [Dense sampler penalty counts](Dense-Penalty-Counts) and [aggregate diagnostics](MoE-Cache-Diagnostics).
 
 The cache does not change GGUF tensor layout. Shared experts, dense FFNs, and unrelated tensors retain their normal placement.
 
@@ -29,7 +29,7 @@ An MoE model can have far more total expert weights than any one token uses. Ord
 
 The public cache is one feature with two internal execution tiers:
 
-1. The grouped fast path handles certified target-model decode graphs whose tensor roles, quantization, row semantics, route count, and native CUDA kernels are supported.
+1. The [grouped fast path](Grouped-MoE-Decode) handles certified target-model decode graphs whose tensor roles, quantization, row semantics, route count, and native CUDA kernels are supported.
 2. The existing cached `mul_mat_id` path handles valid cache workloads that are not eligible for grouped execution.
 
 An unsupported grouped shape does not mean the model is unsupported. It means the request uses the established cached path. Set the cache size to `0` to disable all fork cache placement and return to baseline placement.
@@ -56,7 +56,7 @@ No universal speed ratio is claimed here. The branch has been exercised across m
 - Automatic `--fit` does not include expert-cache pools. Use `-fit off` and size the pool explicitly.
 - Parallel cache statistics are process-wide at the report/reset boundary, not strict per-request attribution.
 
-See [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup) before enabling the cache.
+See [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup) before enabling the cache, or browse the [complete feature index](Feature-Index#cuda-moe-cache-and-generic-helpers) for implementation-level details.
 
 ## Start here
 
@@ -68,4 +68,4 @@ cmake --build build --config Release -j 20
 ./build/bin/llama-server --help
 ```
 
-[Back to Home](Home)
+[8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Back to Home](Home)

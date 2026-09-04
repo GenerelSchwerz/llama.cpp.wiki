@@ -9,7 +9,7 @@ This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Se
 
 | Flag | Default | Meaning and constraints |
 | --- | --- | --- |
-| `--spec-draft-moe-expert-cache-size N` | Inherit `--moe-expert-cache-size` | Set expert slots per cached expert tensor for a separately loaded draft model. `0` disables caching only for that draft model; negative values are rejected. It does not change the target cache size. |
+| [Independent draft MoE cache](Independent-Draft-MoE-Cache): `--spec-draft-moe-expert-cache-size N` | Inherit `--moe-expert-cache-size` | Set expert slots per cached expert tensor for a separately loaded draft model. `0` disables caching only for that draft model; negative values are rejected. It does not change the target cache size. |
 
 <details>
 <summary>Environment-variable alias</summary>
@@ -19,6 +19,8 @@ This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Se
 </details>
 
 All other cache flags, including `--moe-expert-cache-size`, `--moe-expert-cache-l2-pinned-mb`, and `--experimental-logs`, are documented on the [MoE Cache flags page](MoE-Cache-Flags-and-16GB-Setup). Select the drafting algorithm and its normal parameters using the exact binary's `--help`.
+
+The automatic additions are documented separately: [grouped MoE drafting](Grouped-MoE-Drafting), [atomic verification](Atomic-Speculative-Verification), [per-sequence limits](Per-Sequence-Draft-Limits), [retained MTP state](Retained-MTP-State), and [speculative graph variants](Speculative-MoE-Graph-Variants).
 
 ## How the two cache sizes interact
 
@@ -94,4 +96,4 @@ Remove `--experimental-logs` for production and performance measurements.
 5. Increase draft depth or either cache size one setting at a time.
 6. Test multi-turn server reuse and clean slot release. Do not use slot save/restore while speculation is active.
 
-[Branch overview](MoE-Cache-Drafting) - [MoE Cache base flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)
+[Branch overview](MoE-Cache-Drafting) - [MoE Cache base flags](MoE-Cache-Flags-and-16GB-Setup) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Home](Home)

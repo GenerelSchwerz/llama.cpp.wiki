@@ -1,6 +1,6 @@
 # `llama/dev` flags and 16 GB setup
 
-`llama/dev` inherits every fork option from [`llama/main`](Llama-Main-Flags-and-16GB-Setup). This page documents only the additional user-facing control at audited commit `9dc93fd629`; ordinary llama.cpp options remain documented by [upstream](https://github.com/ggml-org/llama.cpp).
+`llama/dev` inherits every fork option from [`llama/main`](Llama-Main-Flags-and-16GB-Setup). This page documents only the additional user-facing control at audited commit `4d60222d6`; ordinary llama.cpp options remain documented by [upstream](https://github.com/ggml-org/llama.cpp).
 
 > [!NOTE]
 > **Backend requirement:** `--live-context-workspace` is not CUDA-only. Compact causal masks have CPU and CUDA implementations; other accelerator backends use the dense-mask path unless they add compatible support.
@@ -9,7 +9,7 @@
 
 | Flag | Default | Meaning and constraints |
 | --- | --- | --- |
-| `--live-context-workspace`, `--no-live-context-workspace` | Off | Size supported attention compute workspace from the padded live physical KV extent instead of reserving the complete configured context immediately. The reservation grows as the live context grows. Unsupported contexts retain full-context sizing. |
+| [Live-context workspace](Live-Context-Workspace): `--live-context-workspace`, `--no-live-context-workspace` | Off | Size supported attention compute workspace from the padded live physical KV extent instead of reserving the complete configured context immediately. The reservation grows as the live context grows. Unsupported contexts retain full-context sizing. |
 
 <details>
 <summary>Environment-variable alias</summary>
@@ -20,7 +20,7 @@
 
 ## Automatic compact masks
 
-Compact causal masks have no flag. With Flash Attention enabled, the runtime selects them only when an ordered single-stream causal prefix is sufficient and every participating backend supports the representation. It otherwise uses the normal dense mask.
+[Compact causal masks](Compact-Causal-Masks) have no flag. With Flash Attention enabled, the runtime selects them only when an ordered single-stream causal prefix is sufficient and every participating backend supports the representation. It otherwise uses the normal dense mask.
 
 Disabling `--live-context-workspace` does not disable compact masks. The two features reduce different parts of attention overhead.
 
@@ -81,4 +81,4 @@ Compact masks are an internal automatic path. Do not infer their use only from l
 4. Test a later prompt turn, which may require workspace regrowth.
 5. Repeat at the intended parallelism. A single-stream compact-mask result does not predict a multi-stream workload.
 
-[Branch overview](Llama-Dev) - [Inherited llama/main flags](Llama-Main-Flags-and-16GB-Setup) - [Home](Home)
+[Branch overview](Llama-Dev) - [Inherited llama/main flags](Llama-Main-Flags-and-16GB-Setup) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

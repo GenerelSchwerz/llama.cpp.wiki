@@ -21,14 +21,14 @@ For behavior matching this fork's exact BeeLlama base, use the [`v0.4.3` feature
 
 This fork adds memory-placement and workspace controls around the BeeLlama base:
 
-- Pinned host allocation for CPU-resident target KV.
-- Independent partial GPU residency for target and separate-draft KV layers.
-- Independent recurrent-state offload.
-- Phase-aware prompt and generation workspace sizing.
-- Live-context attention workspace sizing.
-- An independent physical ubatch size for a separate draft context.
-- A configurable cap on MTP recurrent-state rollback planes.
-- Accelerator-compatible quantization handling for host-resident KV used by these placement controls.
+- [Pinned host allocation](Pinned-Host-KV) for CPU-resident target KV.
+- Independent partial GPU residency for [target](Partial-Target-KV-Residency) and [separate-draft](Independent-Draft-KV-Residency) KV layers.
+- [Independent recurrent-state placement](Recurrent-State-Placement).
+- [Phase-aware](Phase-Aware-Workspace) and [live-context](Live-Context-Workspace) workspace sizing.
+- An [independent physical ubatch](Independent-Draft-Ubatch) for a separate draft context.
+- [Capped MTP recurrent-state planes](Capped-MTP-Recurrent-Planes) and [sparse recurrent snapshots](Sparse-Recurrent-Snapshots).
+- [Canonical accelerator quantization](Canonical-Host-KV-Quantization) for supported host-resident standard KV.
+- A [feature/performance validation toolkit](Feature-Performance-Validation), [CUDA VMM allocation telemetry](CUDA-VMM-Allocation-Telemetry), and a [perplexity output-capacity fix](Perplexity-Full-Batch-Capacity).
 
 The fork-only CLI surface and 16 GB guidance are documented on [BeeLlama fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup).
 
@@ -68,4 +68,4 @@ cmake --build build --config Release -j 20
 
 Add BeeLlama-specific build switches, such as KVarN support, according to the normal BeeLlama documentation.
 
-[Fork-only flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup) - [Home](Home)
+[Fork-only flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup) - [Hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

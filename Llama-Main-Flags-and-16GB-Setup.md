@@ -1,6 +1,6 @@
 # `llama/main` flags and 16 GB setup
 
-This page lists the user-facing CLI additions carried by audited `llama/main` commit `bb3da59904` relative to the upstream commit merged at that tip. Ordinary llama.cpp options are documented by [upstream](https://github.com/ggml-org/llama.cpp).
+This page lists the user-facing CLI additions carried by audited `llama/main` commit `5903044bc` relative to the upstream commit merged into this fork. Ordinary llama.cpp options are documented by [upstream](https://github.com/ggml-org/llama.cpp). Follow a feature name for its complete behavior, implementation links, backend scope, and PR history.
 
 > [!NOTE]
 > **Backend requirement:** These flags are not CUDA-only. Accelerator placement and pinned-host effects depend on the selected backend and memory layout. Do not assume a GPU-specific placement option is supported merely because the flag parses.
@@ -9,13 +9,13 @@ This page lists the user-facing CLI additions carried by audited `llama/main` co
 
 | Flag | Default | Meaning and constraints |
 | --- | --- | --- |
-| `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | Off | Use pinned host buffers for CPU-resident KV when available. Combine with `--no-kv-offload`; supported attention work can still execute on the accelerator while reading host KV. |
-| `--recurrent-state-offload`, `--no-recurrent-state-offload` | Off | Place fixed recurrent R/S state independently from attention KV. Under `--no-kv-offload`, enabling this keeps supported recurrent state on the accelerator. |
-| `--kv-gpu-layers N` | `0` | With `--no-kv-offload`, keep the first `N` independently owned attention-KV layers on the GPU. `N` must be non-negative. Unsupported specialized caches ignore the option. |
-| `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | Inherit target | Override KV residency for a separately owned draft context. Shared KV follows its actual owner. `N` must be non-negative. |
-| `--phase-aware-workspace`, `--no-phase-aware-workspace` | Off | Resize supported compute workspaces between prompt and generation phases. A later prompt regrows the prompt reservation. |
-| `--spec-mtp-rs-planes N` | `0` | Set total target recurrent-state planes for `draft-mtp`, including current state. `0` allocates `--spec-draft-n-max + 1`; an explicit cap must be in `2..draft-max + 1`. A deep rejection can trigger deterministic GPU replay. |
-| `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | `0` | Set the physical ubatch for a separate draft context. `0` inherits the target. MTP requires `0` or the exact effective target ubatch; a negative value is rejected. |
+| [Pinned host KV](Pinned-Host-KV): `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | Off | Use pinned host buffers for CPU-resident KV when available. Combine with `--no-kv-offload`; supported attention work can still execute on the accelerator while reading host KV. |
+| [Recurrent-state placement](Recurrent-State-Placement): `--recurrent-state-offload`, `--no-recurrent-state-offload` | Off | Place fixed recurrent R/S state independently from attention KV. Under `--no-kv-offload`, enabling this keeps supported recurrent state on the accelerator. |
+| [Partial target KV residency](Partial-Target-KV-Residency): `--kv-gpu-layers N` | `0` | With `--no-kv-offload`, keep the first `N` independently owned attention-KV layers on the GPU. `N` must be non-negative. Unsupported specialized caches ignore the option. |
+| [Independent draft KV residency](Independent-Draft-KV-Residency): `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | Inherit target | Override KV residency for a separately owned draft context. Shared KV follows its actual owner. `N` must be non-negative. |
+| [Phase-aware workspace](Phase-Aware-Workspace): `--phase-aware-workspace`, `--no-phase-aware-workspace` | Off | Resize supported compute workspaces between prompt and generation phases. A later prompt regrows the prompt reservation. |
+| [Capped MTP recurrent planes](Capped-MTP-Recurrent-Planes): `--spec-mtp-rs-planes N` | `0` | Set total target recurrent-state planes for `draft-mtp`, including current state. `0` allocates `--spec-draft-n-max + 1`; an explicit cap must be in `2..draft-max + 1`. A deep rejection can trigger deterministic replay. |
+| [Independent draft ubatch](Independent-Draft-Ubatch): `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | `0` | Set the physical ubatch for a separate draft context. `0` inherits the target. MTP requires `0` or the exact effective target ubatch; a negative value is rejected. |
 
 <details>
 <summary>Environment-variable aliases</summary>
@@ -31,6 +31,8 @@ This page lists the user-facing CLI additions carried by audited `llama/main` co
 </details>
 
 Source: [`common/arg.cpp` on `llama/main`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/common/arg.cpp) and the [MTP replay contract](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/docs/speculative.md#capped-mtp-recurrent-planes).
+
+[Canonical host-KV quantization](Canonical-Host-KV-Quantization) and [sparse recurrent snapshots](Sparse-Recurrent-Snapshots) are automatic supporting features without separate CLI switches.
 
 ## Important inherited controls
 
@@ -123,4 +125,4 @@ This may save VRAM but can make the draft too slow to be profitable. Measure acc
 5. Raise `--kv-gpu-layers` only while measured VRAM headroom remains.
 6. Add speculative decoding last, then compare end-to-end throughput rather than raw draft acceptance.
 
-[Branch overview](Llama-Main) - [Home](Home)
+[Branch overview](Llama-Main) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

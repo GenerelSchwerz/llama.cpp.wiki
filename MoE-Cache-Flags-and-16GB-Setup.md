@@ -9,9 +9,9 @@
 
 | Flag | Default | Meaning and constraints |
 | --- | --- | --- |
-| `--moe-expert-cache-size N` | `0` | Keep `N` routed expert slabs per cached expert tensor on its owning CUDA device, with LRU eviction. `0` disables the cache; negative values are rejected. This is not a process-wide slot count. |
-| `--moe-expert-cache-l2-pinned-mb N` | `0` MiB | Set the total pinned-host L2 budget for memory-mapped expert sources. It requires the main cache. The budget is divided among eligible banks and disables itself if pinned allocation fails. |
-| `--experimental-logs` | Off | Emit detailed cache, grouped-path, transfer, matrix-dispatch, L2, and page-residency diagnostics. Omit it in ordinary production use. Basic cache summaries remain available. |
+| [CUDA MoE expert cache](CUDA-MoE-Expert-Cache): `--moe-expert-cache-size N` | `0` | Keep `N` routed expert slabs per cached expert tensor on its owning CUDA device, with LRU eviction. `0` disables the cache; negative values are rejected. This is not a process-wide slot count. |
+| [Pinned mmap L2](MoE-Host-Sources-and-Pinned-L2): `--moe-expert-cache-l2-pinned-mb N` | `0` MiB | Set the total pinned-host L2 budget for memory-mapped expert sources. It requires the main cache. The budget is divided among eligible banks and disables itself if pinned allocation fails. |
+| [MoE cache diagnostics](MoE-Cache-Diagnostics): `--experimental-logs` | Off | Emit detailed cache, grouped-path, transfer, matrix-dispatch, L2, and page-residency diagnostics. Omit it in ordinary production use. Basic cache summaries remain available. |
 
 <details>
 <summary>Environment-variable aliases</summary>
@@ -23,6 +23,8 @@
 </details>
 
 Library users can set `llama_model_params::moe_expert_cache_slots` instead of the first flag. Low-level APIs and candidate-manifest details are documented in the branch [feature guide](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/README.md#generelschwerz-fork-feature-guide).
+
+Automatic cache features have individual pages for [prefetch and overflow staging](MoE-Prefetch-and-Overflow-Staging), [cached prefill](Cached-MoE-Prefill), [grouped decode](Grouped-MoE-Decode), [candidate manifests](MoE-Candidate-Manifests), [CUDA graph reuse](MoE-CUDA-Graph-Reuse), [ownership/parallelism](MoE-Cache-Ownership-and-Parallelism), [resident auxiliaries](Resident-MoE-Auxiliary-Banks), and [parallel MMQ compilation](Parallel-Mapped-MMQ-Compilation). The generic helper pages cover [execution certificates](Graph-Execution-Certificates), [draft context namespacing](Draft-Context-Namespace), and [dense penalty counts](Dense-Penalty-Counts).
 
 ## Inherited options commonly used with the cache
 
@@ -122,4 +124,4 @@ Remove `--experimental-logs` after diagnosis.
 4. Measure prompt processing, decode, loaded VRAM, peak VRAM, and cache traffic separately.
 5. Repeat at the intended parallelism. A strong `-np 1` result does not prove `-np 4` or higher.
 
-[Branch overview](MoE-Cache) - [Home](Home)
+[Branch overview](MoE-Cache) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Home](Home)

@@ -18,14 +18,14 @@ The current BeeLlama documentation can be newer than this fork. The checked-out 
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | Off | Use pinned host buffers for CPU-resident target KV. This is useful with `--no-kv-offload`, but can add transfer cost. |
-| `--recurrent-state-offload`, `--no-recurrent-state-offload` | Off | Keep supported recurrent state on the accelerator independently of host-resident attention KV. |
-| `--kv-gpu-layers N` | `0` | With host target KV, keep the first `N` independently owned attention-KV layers on the accelerator. `N` must be nonnegative. |
-| `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | Inherit target | Set GPU-resident KV layers independently for a separate draft context. `N` must be nonnegative. |
-| `--phase-aware-workspace`, `--no-phase-aware-workspace` | Off | Resize supported prompt and generation compute workspaces and share compatible sequential target/MTP backing. |
-| `--live-context-workspace`, `--no-live-context-workspace` | Off | Grow supported attention workspace with the padded live KV extent instead of reserving full-context execution space immediately. |
-| `--spec-mtp-rs-planes N` | `0` | Cap total MTP target recurrent planes. `0` means draft maximum plus one. An explicit value must be from 2 through draft maximum plus one; smaller caps can replay deep rejections. |
-| `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | Inherit target | Set the physical ubatch for a separate draft context. MTP requires this to be omitted, `0`, or equal to the target ubatch. |
+| [Pinned host KV](Pinned-Host-KV): `--kv-cpu-pinned`, `--no-kv-cpu-pinned` | Off | Use pinned host buffers for CPU-resident target KV. This is useful with `--no-kv-offload`, but can add transfer cost. |
+| [Recurrent-state placement](Recurrent-State-Placement): `--recurrent-state-offload`, `--no-recurrent-state-offload` | Off | Keep supported recurrent state on the accelerator independently of host-resident attention KV. |
+| [Partial target KV residency](Partial-Target-KV-Residency): `--kv-gpu-layers N` | `0` | With host target KV, keep the first `N` independently owned attention-KV layers on the accelerator. `N` must be nonnegative. |
+| [Independent draft KV residency](Independent-Draft-KV-Residency): `--spec-draft-kv-gpu-layers N`, `--kv-gpu-layers-draft N` | Inherit target | Set GPU-resident KV layers independently for a separate draft context. `N` must be nonnegative. |
+| [Phase-aware workspace](Phase-Aware-Workspace): `--phase-aware-workspace`, `--no-phase-aware-workspace` | Off | Resize supported prompt and generation compute workspaces and share compatible sequential target/MTP backing. |
+| [Live-context workspace](Live-Context-Workspace): `--live-context-workspace`, `--no-live-context-workspace` | Off | Grow supported attention workspace with the padded live KV extent instead of reserving full-context execution space immediately. |
+| [Capped MTP recurrent planes](Capped-MTP-Recurrent-Planes): `--spec-mtp-rs-planes N` | `0` | Cap total MTP target recurrent planes. `0` means draft maximum plus one. An explicit value must be from 2 through draft maximum plus one; smaller caps can replay deep rejections. |
+| [Independent draft ubatch](Independent-Draft-Ubatch): `--spec-draft-ubatch-size N`, `--ubatch-size-draft N`, `-ubd N` | Inherit target | Set the physical ubatch for a separate draft context. MTP requires this to be omitted, `0`, or equal to the target ubatch. |
 
 <details>
 <summary>Environment-variable aliases</summary>
@@ -40,6 +40,8 @@ The current BeeLlama documentation can be newer than this fork. The checked-out 
 - `--spec-draft-ubatch-size`: `LLAMA_ARG_SPEC_DRAFT_UBATCH`
 
 </details>
+
+[Canonical host-KV quantization](Canonical-Host-KV-Quantization) and [sparse recurrent snapshots](Sparse-Recurrent-Snapshots) are automatic supporting features. Developer-only additions are documented at [Feature/performance validation](Feature-Performance-Validation), [CUDA VMM telemetry](CUDA-VMM-Allocation-Telemetry), and [Perplexity full-batch capacity](Perplexity-Full-Batch-Capacity).
 
 ## How these fit normal BeeLlama usage
 
@@ -109,4 +111,4 @@ A smaller cap can cause replay after deeper rejection. For MTP, omit `--spec-dra
 4. Configure a separate draft context or MTP only after the target-only run is understood.
 5. Check output, peak VRAM, prompt speed, and generation speed at the intended context depth.
 
-[Branch overview](BeeLlama-Main) - [Home](Home)
+[Branch overview](BeeLlama-Main) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

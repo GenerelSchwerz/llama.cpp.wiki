@@ -9,16 +9,14 @@ Audited wiki baseline: `e3371bf74d` on 2026-09-03. It is a direct descendant of 
 
 ## What it adds
 
-- Grouped cached execution for certified draft and MTP graphs with independent or sequential rows.
-- Grouped target-model verification of speculative token spans.
-- A host-staged grouped strategy when a speculative batch routes more expert rows than fit directly in the configured GPU slots.
-- Separate target, draft, and MTP execution namespaces so plans and cache state cannot be reused across the wrong context.
-- Retention of multiple speculative CUDA graph variants instead of invalidating a useful graph whenever the active shape changes.
-- Atomic target-verification spans across microbatch splitting.
-- Per-sequence and zero draft-depth handling.
-- Retained one-step MTP state and batched accepted-suffix updates to avoid redundant MTP replay work.
-- Cleanup of deferred MTP state when a server slot is released.
-- Independent expert-cache sizing for a separately loaded MoE draft model.
+- [Grouped cached execution](Grouped-MoE-Drafting) for certified draft, MTP, and target-verification graphs.
+- A host-staged grouped strategy for speculative batches wider than direct slot capacity.
+- Separate target, [draft](Draft-Context-Namespace), and MTP namespaces.
+- [Multiple retained speculative CUDA graph variants](Speculative-MoE-Graph-Variants).
+- [Atomic target-verification spans](Atomic-Speculative-Verification) across microbatch splitting.
+- [Per-sequence and zero draft-depth handling](Per-Sequence-Draft-Limits).
+- [Retained one-step MTP state](Retained-MTP-State), batched accepted-suffix updates, and release cleanup.
+- [Independent expert-cache sizing](Independent-Draft-MoE-Cache) for a separately loaded MoE draft model.
 
 The branch does not add a new drafting algorithm. It adapts the existing [`llama/dev`](Llama-Dev) speculative methods to the MoE cache execution model.
 
@@ -70,6 +68,6 @@ cmake --build build --config Release -j 20
 ./build/bin/llama-server --help
 ```
 
-Configure and validate the target-only cache first using [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup), then add speculation using [MoE Cache Drafting flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup).
+Configure and validate the target-only cache first using [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup), then add speculation using [MoE Cache Drafting flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup). The [feature index](Feature-Index#grouped-moe-drafting) links each implementation separately.
 
-[Back to Home](Home)
+[8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Back to Home](Home)
