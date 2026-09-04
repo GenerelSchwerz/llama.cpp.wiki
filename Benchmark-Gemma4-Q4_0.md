@@ -73,7 +73,16 @@ Valid Nsight artifacts are preserved under the local A, B, and C paths above. Fo
 
 ## FreeToken contextual results
 
-Historical fan-out and FreeToken results remain `FreeToken contextual`; packaging, precision, and policy do not match this aligned run. MTP status and acceptance remain separate. **TBD.**
+All rows below are `FreeToken contextual`, not direct stock/fork comparisons. The llama run used source `b6168db` (75 commits behind current `0c`), exact ggml-org GGUF SHA `d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03`, F16 KV, cache48, and ub4096. FreeToken used the `9db` model with Google QAT GGUF SHA `3eca...`, BF16, naive KV, offload, cache1440, and different prompt lengths. Empty-summary `ub8192` and `ub4096` rows are excluded.
+
+| Fixture | llama.cpp context | FreeToken context |
+| --- | --- | --- |
+| NP1 | `ub4096`; 63247 + 1024; TTFT 15.812 s; decode 104.48 tok/s; peak 10291 MiB | `pf4096`; 63000 + 1024; TTFT 88.613 s; decode 105.65 tok/s; peak 11263 MiB; decode about 1.01x, but much worse TTFT |
+| NP4 | aggregate 132.00 tok/s; peak 13429 MiB | aggregate 34.63 tok/s; peak 14295 MiB |
+| NP8 | aggregate 122.54 tok/s; peak 13673 MiB | aggregate 48.46 tok/s; peak 14439 MiB |
+| NP16 | aggregate 175.56 tok/s; peak 14997 MiB | aggregate 66.91 tok/s; peak 15803 MiB |
+
+Parallel differences and the NP1 decode comparison are contextual only: packaging, precision, prompts, offload, and scheduling differ. The old current-fork rows are superseded for stock/fork claims by the exact current NP1/NP4 controls above, but remain useful as FreeToken context. MTP status and acceptance remain separate.
 
 ## Rejected calibrations
 
