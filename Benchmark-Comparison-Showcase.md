@@ -25,8 +25,8 @@ This is the public index for reproducible MoE cache measurements on one RTX 5070
 > Decode speed is only a fair headline comparison when peak VRAM is close. This wiki uses the following labels:
 >
 > - **Close:** within 5% peak VRAM. Suitable for direct speed comparison.
-> - **Directional:** 5-10% apart. Useful, but the memory difference matters.
-> - **Capacity tradeoff:** more than 10% apart. The raw result is retained, but it is not presented as a fair speed win or loss.
+> - **Near match:** 5-10% apart. Useful for a failed-leg diagnosis, but not a headline speed ratio.
+> - **Unmatched:** more than 10% apart. Kept only as historical context, never as a direct speed claim.
 
 The cache-enabled rows intentionally change expert placement. Output differences between CPU and GPU expert computation are expected numerical-path differences. Same-placement or fully GPU-resident stock/fork controls must match exactly.
 
@@ -37,43 +37,53 @@ The cache-enabled rows intentionally change expert placement. Output differences
 | Qwen3.6 35B NP1 | 42.793 tok/s | 111.620 tok/s | +160.84% | 15,240 MiB | 14,758 MiB | -3.16% | **Close** |
 | Qwen3.6 35B NP4 | 96.919 tok/s | 220.725 tok/s | +127.74% | 13,634 MiB | 14,204 MiB | +4.18% | **Close** |
 | Gemma 4 NP1 | 34.218 tok/s | 102.164 tok/s | +198.57% | 10,282 MiB | 10,630 MiB | +3.38% | **Close** |
+| Qwen3.6 28B REAP NP1 | 55.816 tok/s | 139.511 tok/s | +149.95% | 14,082 MiB | 14,070 MiB | -0.09% | **Close** |
+| Gemma 4 NP4 | 75.035 tok/s | 124.105 tok/s | +65.39% | 13,304 MiB | 13,756 MiB | +3.40% | **Close** |
+| GPT-OSS NP1 | 143.901 tok/s | 134.614 tok/s | -6.45% | 13,558 MiB | 13,674 MiB | +0.86% | **Close** |
+| GPT-OSS NP4 | 383.875 tok/s | 365.838 tok/s | -4.70% | 13,526 MiB | 13,900 MiB | +2.77% | **Close** |
+| DeepSeek NP1 | 6.320 tok/s | 7.072 tok/s | +11.89% | 9,560 MiB | 9,206 MiB | -3.70% | **Close** |
+| DeepSeek NP4 | 15.676 tok/s | 16.054 tok/s | +2.41% | 9,564 MiB | 9,210 MiB | -3.70% | **Close** |
+| LFM Q5 NP1 | 274.188 tok/s | 247.200 tok/s | -9.84% | 7,852 MiB | 7,728 MiB | -1.58% | **Close** |
+| LFM Q3 NP1 | 281.553 tok/s | 257.264 tok/s | -8.63% | 6,020 MiB | 6,094 MiB | +1.23% | **Close** |
+| Ornith NP1 | 35.244 tok/s | 97.411 tok/s | +176.39% | 9,836 MiB | 9,610 MiB | -2.30% | **Close** |
+| Ornith NP4 | 72.777 tok/s | 164.402 tok/s | +125.90% | 8,164 MiB | 8,036 MiB | -1.57% | **Close** |
 
 ```mermaid
 xychart-beta
-    title "Close-VRAM decode speed (stock/cache pairs)"
-    x-axis ["Q35 N1 S", "Q35 N1 C", "Q35 N4 S", "Q35 N4 C", "Gemma S", "Gemma C"]
-    y-axis "tokens/s" 0 --> 240
-    bar [42.793, 111.620, 96.919, 220.725, 34.218, 102.164]
+    title "NP1 decode: larger-model stock/cache pairs"
+    x-axis ["Q35 S", "Q35 C", "Gemma S", "Gemma C", "Q28 S", "Q28 C", "GPT S", "GPT C", "Deep S", "Deep C", "Orn S", "Orn C"]
+    y-axis "tokens/s" 0 --> 160
+    bar [42.793, 111.620, 34.218, 102.164, 55.816, 139.511, 143.901, 134.614, 6.320, 7.072, 35.244, 97.411]
 ```
 
 ```mermaid
 xychart-beta
-    title "Close-VRAM peak allocation (stock/cache pairs)"
-    x-axis ["Q35 N1 S", "Q35 N1 C", "Q35 N4 S", "Q35 N4 C", "Gemma S", "Gemma C"]
-    y-axis "MiB" 0 --> 16000
-    bar [15240, 14758, 13634, 14204, 10282, 10630]
+    title "NP1 decode: LFM stock/cache pairs"
+    x-axis ["Q5 S", "Q5 C", "Q3 S", "Q3 C"]
+    y-axis "tokens/s" 0 --> 300
+    bar [274.188, 247.200, 281.553, 257.264]
 ```
 
 `S` means stock and `C` means cache-enabled.
 
-## Directional and capacity-tradeoff results
+```mermaid
+xychart-beta
+    title "NP4 aggregate decode: stock/cache pairs"
+    x-axis ["Q35 S", "Q35 C", "Gem S", "Gem C", "GPT S", "GPT C", "Deep S", "Deep C", "Orn S", "Orn C"]
+    y-axis "tokens/s" 0 --> 400
+    bar [96.919, 220.725, 75.035, 124.105, 383.875, 365.838, 15.676, 16.054, 72.777, 164.402]
+```
 
-These are real measurements, but the VRAM envelopes are not close enough for an unqualified speed claim.
+All speed values are tokens/second and all VRAM values are MiB. See the model pages for TTFT, prefill, wall time, exact launch settings, and output notes.
 
-| Model / workload | Stock decode | Cache decode | Change | Stock peak | Cache peak | VRAM delta | Classification |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Qwen3.6 28B REAP NP1 | 58.849 | 137.903 | +134.33% | 14,082 | 13,270 | -5.77% | Directional |
-| Gemma 4 NP4 | 73.955 | 140.927 | +90.56% | 12,898 | 13,756 | +6.65% | Directional |
-| GPT-OSS NP1 | 143.716 | 135.792 | -5.51% | 13,558 | 11,216 | -17.27% | Capacity tradeoff |
-| GPT-OSS NP4 | 386.070 | 284.072 | -26.42% | 13,526 | 11,442 | -15.41% | Capacity tradeoff |
-| DeepSeek NP1 | 6.097 | 7.036 | +15.40% | 8,222 | 9,206 | +11.97% | Capacity tradeoff |
-| DeepSeek NP4 | 15.159 | 15.772 | +4.04% | 8,224 | 9,208 | +11.96% | Capacity tradeoff |
-| LFM Q5 NP1 | 273.787 | 150.198 | -45.14% | 7,852 | 4,288 | -45.39% | Capacity tradeoff |
-| LFM Q3 NP1 | 290.445 | 170.600 | -41.26% | 6,020 | 3,516 | -41.59% | Capacity tradeoff |
-| Ornith NP1 | 35.964 | 86.877 | +141.57% | 9,836 | 7,810 | -20.60% | Capacity tradeoff |
-| Ornith NP4 | 78.617 | 150.011 | +90.81% | 8,168 | 7,256 | -11.17% | Capacity tradeoff |
+## Matched-memory failures
 
-All speed values are tokens/second and all VRAM values are MiB. See the model pages for TTFT, prefill, wall time, exact launch settings, and failure notes.
+| Model / workload | Stock result | Positive-cache result | Stock peak | Cache peak | VRAM delta | Ruling |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| LFM Q5 NP4 | 598.174 tok/s | Failed grouped certificate | 7,468 MiB | 7,856 MiB | +5.20% | No cache ratio |
+| Nemotron NP1 | 57.042 tok/s | Failed grouped certificate | 15,712 MiB | 15,724 MiB | +0.08% | No cache ratio |
+
+Both failures stopped without legacy fallback. The close or near-close memory envelopes rule out mismatched VRAM as their explanation.
 
 ## Model reports
 

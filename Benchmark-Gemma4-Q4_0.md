@@ -16,15 +16,16 @@ MODEL=/path/to/gemma-4-26B-A4B-it-Q4_0.gguf
 NP1 used `NP=1`, `TOKENS=1024`, and a 63,247-token prompt. NP4 used `NP=4`, `TOKENS=512`, and four 7,796-7,798-token prompts. Both used `UB=4096`.
 
 ```bash
-# Choose NP1 or NP4.
+# Choose NP1 or NP4. For the matched NP4 stock leg, set NCMOE=19.
 NP=1
 TOKENS=1024
+NCMOE=20
 
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n "$TOKENS" \
   --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
-  --fit off --jinja -ngl all --n-cpu-moe 20 \
+  --fit off --jinja -ngl all --n-cpu-moe "$NCMOE" \
   --cache-ram 0 --spec-type none --log-colors off
 ```
 
@@ -80,24 +81,24 @@ Workload: four 7,796-7,798-token prompts + 512 generated tokens each.
 
 | Variant | Effective prefill | Aggregate decode | Shared decode window | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Stock A | 4,983.27 tok/s | 73.955 tok/s | 27.692 s | 12,898 MiB | - | Semantic pass |
-| Fork B, cache0 | 4,968.36 tok/s | 74.661 tok/s | 27.431 s | 12,898 MiB | 0.00% | Exact match to A; semantic pass |
-| Fork C, cache48 | 5,204.81 tok/s | 140.927 tok/s | 14.532 s | 13,756 MiB | +6.65% | Coherent and task-relevant |
+| Stock A, `-ncmoe 19` | 5,167.43 tok/s | 75.035 tok/s | 27.294 s | 13,304 MiB | - | Semantic/accounting pass |
+| Fork C, `-ncmoe 20`, cache48 | 5,072.79 tok/s | 124.105 tok/s | 16.502 s | 13,756 MiB | +3.40% | Semantic/accounting pass |
 
-**Fairness:** directional. Cache48 used 858 MiB more peak VRAM. The +90.56% aggregate decode result is useful, but it is not a close-memory comparison.
+**Fairness:** close. Cache48 used 452 MiB more peak VRAM and delivered 65.39% higher aggregate decode. Both legs produced exactly 2,048 output tokens and retained valid Nsight Systems CUDA traces.
 
 ```mermaid
 xychart-beta
     title "Gemma 4 NP4 aggregate decode"
     x-axis ["Stock", "Cache48"]
     y-axis "tokens/s" 0 --> 150
-    bar [73.955, 140.927]
+    bar [75.035, 124.105]
 ```
 
 ## Validation notes
 
 - The original cache48 NP1 profile launch failed before the request. The identical retry above completed normally and is the accepted result.
-- Same-placement stock/cache0 output matched exactly.
+- The fresh NP4 pair changes permanent expert placement by one layer to match peak VRAM; exact token equality is therefore not required. Every response passed semantic and accounting checks.
+- Same-placement stock/cache0 output matched exactly in the retained control pair.
 - Cache48 changes CPU/GPU expert placement. Its different token sequence was coherent and is treated as expected numerical-path divergence.
 
 ## Historical FreeToken context

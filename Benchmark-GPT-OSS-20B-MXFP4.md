@@ -3,7 +3,7 @@
 Model: [gpt-oss-20b MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf)
 GGUF SHA-256: `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901`
 
-This model already fits entirely on the tested 16 GB GPU. The positive-cache results are therefore memory-saving tradeoffs, not a demonstration of accelerating a CPU-resident MoE.
+This model already fits entirely on the tested 16 GB GPU. The matched-memory cache32 results did not improve performance or reduce peak VRAM, so the full-GPU stock result remains the reference for this model.
 
 Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock and fork revisions are listed on the [benchmark index](Benchmark-Comparison-Showcase).
 
@@ -37,11 +37,11 @@ CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
   --fit off --jinja -ngl all --moe-expert-cache-size 0 \
   --cache-ram 0 --spec-type none --log-colors off
 
-# Fork C: measured cache24 variant
+# Fork C: matched-VRAM cache32 variant
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 2048 -np "$NP" -n "$TOKENS" \
   --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
-  --fit off --jinja -ngl all --moe-expert-cache-size 24 \
+  --fit off --jinja -ngl all --moe-expert-cache-size 32 \
   --cache-ram 0 --spec-type none --log-colors off
 ```
 
@@ -53,26 +53,26 @@ Workload: 64,000 prompt + 1,024 generated tokens.
 
 | Variant | Prefill | TTFT | Decode | Wall time | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Stock A | 7,235.85 tok/s | 8,960.6 ms | 143.716 tok/s | 16.080 s | 13,558 MiB | - | Reference |
+| Stock A | 7,199.21 tok/s | 9,003.7 ms | 143.901 tok/s | 16.114 s | 13,558 MiB | - | Reference; length-capped |
 | Fork B, cache0 | 7,150.43 tok/s | 9,067.7 ms | 140.767 tok/s | 16.336 s | 13,300 MiB | -1.90% | Exact match to A |
-| Fork C, cache24 | 5,577.37 tok/s | 11,595.6 ms | 135.792 tok/s | 19.131 s | 11,216 MiB | -17.27% | Exact match to A |
+| Fork C, cache32 | 5,750.07 tok/s | 11,245.8 ms | 134.614 tok/s | 18.847 s | 13,674 MiB | +0.86% | Coherent; length-capped |
 
-**Fairness:** capacity tradeoff. Cache24 saved 2,342 MiB but decoded 5.51% slower. Do not treat this as a matched-memory regression.
+**Fairness:** close. Cache32 used 116 MiB more peak VRAM and decoded 6.45% slower. Prefill was 20.13% slower. Both legs produced exactly 1,024 output tokens and retained valid Nsight Systems CUDA traces.
 
 ```mermaid
 xychart-beta
     title "GPT-OSS NP1 decode"
-    x-axis ["Stock", "Cache24"]
+    x-axis ["Stock", "Cache32"]
     y-axis "tokens/s" 0 --> 160
-    bar [143.716, 135.792]
+    bar [143.901, 134.614]
 ```
 
 ```mermaid
 xychart-beta
     title "GPT-OSS NP1 peak VRAM"
-    x-axis ["Stock", "Cache24"]
+    x-axis ["Stock", "Cache32"]
     y-axis "MiB" 0 --> 15000
-    bar [13558, 11216]
+    bar [13558, 13674]
 ```
 
 ## NP4 raw results
@@ -81,11 +81,11 @@ Workload: four 6,958-6,959-token prompts + 512 generated tokens each.
 
 | Variant | Effective prefill | Aggregate decode | Shared decode window | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Stock A | 11,167.55 tok/s | 386.070 tok/s | 5.305 s | 13,526 MiB | - | Task-directed; three requests hit the length cap |
+| Stock A | 11,058.79 tok/s | 383.875 tok/s | 5.335 s | 13,526 MiB | - | Four exact-length completions |
 | Fork B, cache0 | 11,308.99 tok/s | 392.536 tok/s | 5.217 s | 13,526 MiB | 0.00% | One run repeated text in request 1; other responses were directed |
-| Fork C, cache24 | 6,543.86 tok/s | 284.072 tok/s | 7.209 s | 11,442 MiB | -15.41% | Coherent and task-directed; length-capped |
+| Fork C, cache32 | 7,366.08 tok/s | 365.838 tok/s | 5.598 s | 13,900 MiB | +2.77% | Four coherent exact-length completions |
 
-**Fairness:** capacity tradeoff. Cache24 saved 2,084 MiB and delivered 26.42% less aggregate decode.
+**Fairness:** close. Cache32 used 374 MiB more peak VRAM and delivered 4.70% less aggregate decode. Effective prefill was 33.39% slower. Both legs retained valid Nsight Systems CUDA traces.
 
 ## Current-stock check
 
@@ -93,7 +93,7 @@ The same NP1 workload was also run on stock commit [`4cbe8b070`](https://github.
 
 | Stock revision | TTFT | Decode | Wall | Peak VRAM | Output |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Aligned `733905474` | 8,960.6 ms | 143.716 tok/s | 16.080 s | 13,558 MiB | Reference hash |
+| Aligned `733905474` | 9,003.7 ms | 143.901 tok/s | 16.114 s | 13,558 MiB | Fresh matched-matrix reference |
 | Current `4cbe8b070` | 8,995.7 ms | 142.434 tok/s | 16.179 s | 13,558 MiB | Exact match |
 
 This confirms that the aligned stock revision is representative for this fixture.
@@ -108,6 +108,6 @@ The retained FreeToken run used HF BF16 weights, a different runtime/cache polic
 
 ## Validation notes
 
-- All NP1 stock, cache0, and cache24 outputs matched exactly.
-- The model fits on the GPU without expert caching. Cache24 is useful only when reclaiming about 2.3 GiB is worth the throughput cost.
+- The matched NP1/NP4 cache32 outputs were coherent and complete. Their hashes differed from stock because cache admission changes expert placement.
+- The model fits on the GPU without expert caching. At matched VRAM, cache32 did not outperform full-GPU stock on these workloads.
 - NP4 output order is scheduler-sensitive. Aggregate speed and completion quality were recorded separately.

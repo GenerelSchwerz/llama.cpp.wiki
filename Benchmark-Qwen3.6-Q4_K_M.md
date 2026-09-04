@@ -118,12 +118,12 @@ CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
   --fit off --jinja -ngl all --n-cpu-moe 12 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
-# Fork C: measured cache132 variant.
+# Fork C: matched-VRAM cache144 variant.
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
   --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 12 \
-  --moe-expert-cache-size 132 --cache-ram 0 --spec-type none --log-colors off
+  --moe-expert-cache-size 144 --cache-ram 0 --spec-type none --log-colors off
 ```
 
 ## Qwen3.6 28B REAP.i1 raw results
@@ -132,15 +132,14 @@ Workload: 7,288 prompt + 512 generated tokens, NP1.
 
 | Variant | Prefill | TTFT | Decode | Wall time | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Stock A | 5,196.64 tok/s | 1,417.4 ms | 58.849 tok/s | 10.101 s | 14,082 MiB | - | Coherent but off-task |
-| Fork B, cache0 | 5,306.75 tok/s | 1,388.6 ms | 56.031 tok/s | 10.509 s | 13,682 MiB | -2.84% | Exact match to A |
-| Fork C, cache132 | 4,651.80 tok/s | 1,581.8 ms | 137.903 tok/s | 5.288 s | 13,270 MiB | -5.77% | Coherent and task-directed; truncated |
+| Stock A | 5,261.94 tok/s | 1,398.2 ms | 55.816 tok/s | 10.553 s | 14,082 MiB | - | Coherent; length-capped |
+| Fork C, cache144 | 4,741.07 tok/s | 1,552.3 ms | 139.511 tok/s | 5.215 s | 14,070 MiB | -0.09% | Coherent; length-capped |
 
-**Fairness:** directional. The 812 MiB VRAM difference is larger than the close-match threshold. The raw +134.33% decode result should not be presented as a perfectly matched-memory speedup.
+**Fairness:** close. Cache144 used 12 MiB less peak VRAM and decoded 149.95% faster. Both legs completed exactly 512 output tokens and retained valid Nsight Systems CUDA traces.
 
 ## Validation notes
 
-- Same-placement/full-GPU controls require exact output equality. The accepted cache0 controls meet that rule.
+- Same-placement/full-GPU controls require exact output equality. The retained cache0 controls meet that rule.
 - Positive-cache runs change CPU/GPU expert placement. Their token differences are expected numerical-path differences; the outputs were checked for coherence.
 - A stock `--n-cpu-moe 18` 35B attempt was rejected after CUDA OOM near the 15.5 GiB safety ceiling.
 - A cache256 35B attempt was rejected after CUDA allocation failure.

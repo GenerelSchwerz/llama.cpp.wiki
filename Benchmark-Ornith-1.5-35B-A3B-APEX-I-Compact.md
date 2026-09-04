@@ -15,12 +15,13 @@ CACHE_SERVER=/path/to/GenerelSchwerz-llama.cpp/build/bin/llama-server
 MODEL=/path/to/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf
 ```
 
-NP1 used `NP=1`, `UB=8192`, and a 64,895-token prompt. NP4 used `NP=4`, `UB=4096`, and four 7,288-token prompts. Both generated 512 tokens per request.
+NP1 used `NP=1`, `UB=8192`, and a 64,895-token prompt. NP4 used `NP=4`, `UB=4096`, and four 7,288-token prompts. Both generated 512 tokens per request. The matched cache size is 80 for NP1 and 64 for NP4.
 
 ```bash
 # Choose NP1 or NP4.
 NP=1
 UB=8192
+CACHE_SLOTS=80
 
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
@@ -38,12 +39,12 @@ CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
   --fit off --jinja -ngl all --n-cpu-moe 30 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
-# Fork C: measured cache48 variant
+# Fork C: matched-VRAM positive-cache variant
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
   --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 30 \
-  --moe-expert-cache-size 48 --cache-ram 0 --spec-type none --log-colors off
+  --moe-expert-cache-size "$CACHE_SLOTS" --cache-ram 0 --spec-type none --log-colors off
 ```
 
 Request sampling: temperature 0, top-p 1, min-p 0, seed 12345.
@@ -54,26 +55,25 @@ Workload: 64,895 prompt + 512 generated tokens.
 
 | Variant | Prefill | TTFT | Decode | Wall | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Stock A | 4,137.34 tok/s | 15,731.3 ms | 35.964 tok/s | 29.941 s | 9,836 MiB | - | Coherent; length-capped |
-| Fork B, cache0 | 4,290.54 tok/s | 15,171.7 ms | 35.128 tok/s | 29.719 s | 8,706 MiB | -11.49% | Exact match to A |
-| Fork C, cache48 | 4,438.56 tok/s | 14,667.9 ms | 86.877 tok/s | 20.551 s | 7,810 MiB | -20.60% | Coherent; CPU/GPU path differs |
+| Stock A | 4,133.61 tok/s | 15,751.4 ms | 35.244 tok/s | 30.251 s | 9,836 MiB | - | Coherent; length-capped |
+| Fork C, cache80 | 4,425.80 tok/s | 14,717.0 ms | 97.411 tok/s | 19.964 s | 9,610 MiB | -2.30% | Coherent; length-capped |
 
-**Fairness:** capacity tradeoff. Cache48 used 2,026 MiB less peak VRAM and decoded 141.57% faster, but this is not a close-memory comparison.
+**Fairness:** close. Cache80 used 226 MiB less peak VRAM and decoded 176.39% faster. Prefill was 7.07% faster. Both legs produced exactly 512 output tokens and retained valid Nsight Systems CUDA traces.
 
 ```mermaid
 xychart-beta
     title "Ornith NP1 decode"
-    x-axis ["Stock", "Cache48"]
+    x-axis ["Stock", "Cache80"]
     y-axis "tokens/s" 0 --> 100
-    bar [35.964, 86.877]
+    bar [35.244, 97.411]
 ```
 
 ```mermaid
 xychart-beta
     title "Ornith NP1 peak VRAM"
-    x-axis ["Stock", "Cache48"]
+    x-axis ["Stock", "Cache80"]
     y-axis "MiB" 0 --> 11000
-    bar [9836, 7810]
+    bar [9836, 9610]
 ```
 
 ## NP4 raw results
@@ -82,11 +82,10 @@ Workload: four 7,288-token prompts + 512 generated tokens each.
 
 | Variant | Effective prefill | Aggregate decode | Shared decode window | Peak VRAM | VRAM vs stock | Output |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Stock A | 4,099.50 tok/s | 78.617 tok/s | 26.050 s | 8,168 MiB | - | Semantic pass |
-| Fork B, cache0 | 4,155.51 tok/s | 78.561 tok/s | 26.069 s | 8,168 MiB | 0.00% | Semantic pass |
-| Fork C, cache48 | 4,218.70 tok/s | 150.011 tok/s | 13.652 s | 7,256 MiB | -11.17% | Semantic pass |
+| Stock A | 3,667.53 tok/s | 72.777 tok/s | 28.141 s | 8,164 MiB | - | Four coherent exact-length completions |
+| Fork C, cache64 | 4,204.35 tok/s | 164.402 tok/s | 12.457 s | 8,036 MiB | -1.57% | Four coherent exact-length completions |
 
-**Fairness:** capacity tradeoff. Cache48 used 912 MiB less peak VRAM and delivered 90.81% higher aggregate decode.
+**Fairness:** close. Cache64 used 128 MiB less peak VRAM and delivered 125.90% higher aggregate decode. Effective prefill was 14.64% faster. Both legs retained valid Nsight Systems CUDA traces.
 
 ## MTP context
 
@@ -99,7 +98,7 @@ The retained MTP measurement used another build/workload and is not mixed into t
 
 ## Validation notes
 
-- Target-only stock/cache0 outputs matched exactly.
-- Cache48 changes CPU/GPU expert placement; its output was coherent.
-- All NP4 rows passed the semantic and accounting checks.
+- Every fresh target-only response passed semantic and exact-accounting checks.
+- Positive-cache output hashes differ from stock because cache admission changes expert placement.
+- All fresh legs used the grouped path without fallback and passed trace and teardown checks.
 - MTP results need their own launch settings, acceptance data, and matched build before they can be treated as a direct comparison.
