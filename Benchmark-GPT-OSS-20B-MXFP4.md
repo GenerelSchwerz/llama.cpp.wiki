@@ -1,6 +1,6 @@
 # GPT-OSS 20B MXFP4 report
 
-Status: iterative and incomplete. The aligned NP1 controls and cache24 tradeoff are recorded below; parallel and other workload coverage remains pending. Model source: [GPT-OSS-20B MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf).
+Status: iterative and incomplete. The aligned NP1 and NP4 controls and cache24 tradeoff are recorded below; other workload coverage remains pending. Model source: [GPT-OSS-20B MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf).
 
 ## Provenance
 

@@ -14,7 +14,7 @@ Status: iterative and incomplete. Aligned NP1 controls and cache evidence are re
 | GPU / driver / CUDA | RTX5070Ti; driver `610.57.04`; CUDA toolkit `13.3 V13.3.73` |
 | System RAM | `65160504 kB` (about 62 GiB) |
 | Ceiling check | 15.5 GiB process VRAM maximum; no full-RAM runs |
-| Evidence links | [Owner ledger](Owner-Verified-Benchmark-Evidence); artifacts TBD |
+| Evidence links | [Owner ledger](Owner-Verified-Benchmark-Evidence); local artifact paths are recorded per result |
 
 ## Stock same-placement
 

@@ -47,7 +47,7 @@ C is 984 MiB (12.0%) above stock A. The same output SHA as rejected cache4, desp
 | --- | --- | --- | --- | --- | --- |
 | Stock | c16384 aligned NP1 geometry; see control A | Not captured | 6.097 tok/s | 8222 MiB | Direct control, valid |
 | Fork cache0 | c16384 aligned NP1 geometry; see control B | Not captured | 6.054 tok/s | 8222 MiB | Direct control, valid |
-| Fork cache enabled | TBD | TBD | TBD | TBD | Direct, pending |
+| Fork cache24 | c16384; see NP1 cache24 evidence | Not captured | 7.036 tok/s | 9206 MiB | Heterogeneous cache evidence, valid |
 
 TTFT is independent metadata and cannot stand in for prefill.
 

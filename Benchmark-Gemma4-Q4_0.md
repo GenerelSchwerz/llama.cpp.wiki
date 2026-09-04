@@ -1,6 +1,6 @@
 # Gemma4 Q4_0 report
 
-Status: iterative and incomplete. Aligned NP1 controls and cache evidence are recorded below; parallel and other workload coverage remains pending. Model source: [Gemma-4-26B-A4B-it Q4_0](https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf).
+Status: iterative and incomplete. Aligned NP1 and NP4 controls and cache evidence are recorded below; other workload coverage remains pending. Model source: [Gemma-4-26B-A4B-it Q4_0](https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf).
 
 ## Provenance
 

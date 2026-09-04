@@ -33,11 +33,39 @@ Each model page has narrow sections rather than one mega-table. Fill rows only a
 | [Gemma4 Q4_0](Benchmark-Gemma4-Q4_0) | Q4_0 | MoE cache, NP1/parallel |
 | [GPT-OSS 20B MXFP4](Benchmark-GPT-OSS-20B-MXFP4) | MXFP4 | MoE cache, NP1/parallel |
 | [DeepSeek Coder V2 Lite Q4_K_M](Benchmark-DeepSeek-Coder-V2-Lite-Q4_K_M) | Q4_K_M | MoE cache, NP1/parallel |
-| [LFM2.5 8B A1B Q5_K_M](Benchmark-LFM2.5-8B-A1B-Q5_K_M) | Q5_K_M | NP1 complete; parallel/Q3/FreeToken pending |
+| [LFM2.5 8B A1B Q5_K_M](Benchmark-LFM2.5-8B-A1B-Q5_K_M) | Q5_K_M | NP1 Q3/Q5 complete; Q5 NP4 A/B complete, cache12 fails; Q3 parallel/FreeToken pending |
 | [Nemotron 3.5 Lightning 30B A3B Q4_K_M](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) | Q4_K_M | NP1 controls; cache48 compatibility gap; parallel/FreeToken pending |
 | [Ornith 1.5 35B A3B APEX I-Compact](Benchmark-Ornith-1.5-35B-A3B-APEX-I-Compact) | I-Compact | Target-only NP1/NP4; historical MTP contextual |
 
 Future coverage is tracked in [Future model coverage](Benchmark-Future-Coverage) for other not-yet-started models.
+
+## Current-build positive-cache scorecard
+
+These are direct stock-to-positive-cache rows already documented on the model pages. Ratios are heterogeneous-placement comparisons, not kernel-isolated wins. A failed cache leg has no ratio.
+
+| Model / workload | Decode stock -> cache | Peak VRAM stock -> cache |
+| --- | ---: | ---: |
+| Qwen35 NP1 | 42.793 -> 111.620 tok/s (+160.84%) | 15240 -> 14758 MiB (-3.16%) |
+| Qwen35 NP4 | 96.919 -> 220.724529 tok/s (+127.74%) | 13634 -> 14204 MiB (+4.18%) |
+| Qwen28 REAP NP1 | 58.849 -> 137.903 tok/s (+134.33%) | 14082 -> 13270 MiB (-5.77%) |
+| Gemma NP1 | 34.218 -> 102.164 tok/s (+198.57%) | 10282 -> 10630 MiB (+3.38%) |
+| Gemma NP4 | 73.955 -> 140.927 tok/s (+90.56%) | 12898 -> 13756 MiB (+6.65%) |
+
+| Model / workload | Decode stock -> cache | Peak VRAM stock -> cache |
+| --- | ---: | ---: |
+| GPT-OSS NP1 | 143.716 -> 135.792 tok/s (-5.51%) | 13558 -> 11216 MiB (-17.27%) |
+| GPT-OSS NP4 | 386.070 -> 284.072 tok/s (-26.42%) | 13526 -> 11442 MiB (-15.41%) |
+| DeepSeek NP1 | 6.097 -> 7.036 tok/s (+15.40%) | 8222 -> 9206 MiB (+11.97%) |
+| DeepSeek NP4 | 15.159 -> 15.772 tok/s (+4.04%) | 8224 -> 9208 MiB (+11.96%) |
+| LFM Q5 NP1 | 273.787 -> 150.198 tok/s (-45.14%) | 7852 -> 4288 MiB (-45.39%) |
+| LFM Q3 NP1 | 290.445 -> 170.600 tok/s (-41.26%) | 6020 -> 3516 MiB (-41.59%) |
+
+| Model / workload | Decode stock -> cache | Peak VRAM stock -> cache |
+| --- | ---: | ---: |
+| Ornith NP1 | 35.964 -> 86.877 tok/s (+141.57%) | 9836 -> 7810 MiB (-20.60%) |
+| Ornith NP4 | 78.617 -> 150.011 tok/s (+90.81%) | 8168 -> 7256 MiB (-11.17%) |
+| Nemotron NP1 | Cache48 failed closed | No ratio |
+| LFM Q5 NP4 | Cache12 failed closed | No ratio |
 
 ## Required report sections
 
