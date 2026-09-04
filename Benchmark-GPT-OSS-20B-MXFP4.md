@@ -49,6 +49,8 @@ The cache24 run is valid evidence for a lower-VRAM tradeoff, not a matched-VRAM 
 
 TTFT is reported only as TTFT; it is not a prefill proxy.
 
+NP1 server-reported prompt eval: stock 7235.85 tok/s, fork cache0 7150.43 tok/s, cache24 5577.37 tok/s.
+
 ## Parallel results
 
 NP4 geometry for all rows: four Qwen task fixtures tokenized to 6958-6959 tokens plus 512 completion, `c65536`, `b8192`, `ub2048`, F16 KV, full GPU, Nsight both.
@@ -60,6 +62,8 @@ NP4 geometry for all rows: four Qwen task fixtures tokenized to 6958-6959 tokens
 | C fork cache24: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gptoss-moe733-cache24-np4-c64k-b8192-ub2048-n512-nsys-both` | 3630.5-4253.5 ms | 71.09-77.58 tok/s | 284.072 tok/s | 7.209 s | 11442 MiB | 474781 rows; coherent/task-directed, truncated |
 
 A req1 has a substantive final; req2-4 are coherent reasoning but length-truncated at 512. C is a lower-VRAM tradeoff, 2084 MiB (15.4%) below A, with 26.4% lower aggregate decode; it is not matched-placement evidence.
+
+NP4 TTFT-inclusive effective prefill: stock 11167.55 tok/s, fork cache0 11308.99 tok/s, cache24 6543.86 tok/s. This includes scheduling and is not prompt-kernel throughput.
 
 ## Correctness and execution path
 

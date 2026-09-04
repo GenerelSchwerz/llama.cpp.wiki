@@ -47,6 +47,8 @@ Report prefill and decode separately. Include prompt tokens, output tokens, cont
 
 Exact output equality is required for same-placement or full-GPU controls. When cache-enabled execution intentionally changes CPU/GPU expert placement, token divergence is an expected numerical-path difference; judge coherent and sensible output rather than treating that divergence as a cache correctness defect. Genuine runtime errors, fail-closed refusals, fallback failures, and incoherent output remain defects or rejected evidence.
 
+Prefill labels: `NP1 server-reported prompt eval` is the server's prompt-eval rate and is not TTFT. `NP4 TTFT-inclusive effective prefill` is sum of actual prompt tokens divided by the maximum request TTFT; it includes wall/scheduling effects and is not prompt-kernel throughput. Do not invent either metric when the required timing is absent.
+
 ## FreeToken and MTP labels
 
 FreeToken results are contextual unless the exact model, prompt, placement, build, and measurement protocol form a direct pair. Label `FreeToken direct` or `FreeToken contextual` explicitly. MTP/speculative results are a separate path: compare MTP to non-MTP only when acceptance, draft settings, extra VRAM, and output accounting are recorded. Do not combine MTP scores with ordinary decode rates without that label.

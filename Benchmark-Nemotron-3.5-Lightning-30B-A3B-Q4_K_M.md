@@ -45,6 +45,8 @@ The run loaded at 10916 MiB and peaked at 11716 MiB. It produced one output even
 
 TTFT is separate metadata and is not converted into a prefill rate.
 
+NP1 server-reported prompt eval: stock 5584.48 tok/s, fork cache0 5649.90 tok/s. Cache-enabled prompt eval is not reported because cache48 failed closed.
+
 ## Parallel results
 
 Parallel coverage: **TBD.**

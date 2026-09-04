@@ -51,6 +51,8 @@ C is 984 MiB (12.0%) above stock A. The same output SHA as rejected cache4, desp
 
 TTFT is independent metadata and cannot stand in for prefill.
 
+NP1 server-reported prompt eval: stock 377.12 tok/s, fork cache0 385.55 tok/s, cache24 376.40 tok/s.
+
 ## Parallel results
 
 NP4 systems evidence uses four 2278-2281 + 512 prompts, `c16384`, `b8192`, `ub512`, F16, `ncmoe20`.
@@ -62,6 +64,8 @@ NP4 systems evidence uses four 2278-2281 + 512 prompts, `c16384`, `b8192`, `ub51
 | Fork cache24: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-deepseek-moe733-ncmoe20-cache24-np4-c16k` | 15.772 tok/s (+4.0%) | 129.846 s | 9208 MiB (+984 MiB) | 519748 rows |
 
 These NP4 rates are systems-only. Stock req3 was off-task; cache0 was task-directed but truncated/padded; cache24 req2 drifted and req3 was off-task. Do not treat this fixture as a quality pass or cache-specific semantic conclusion.
+
+NP4 TTFT-inclusive effective prefill: stock 744.84 tok/s, fork cache0 750.94 tok/s, cache24 695.68 tok/s. This uses actual prompt-token sum divided by maximum request TTFT and is not prompt-kernel throughput.
 
 ## Correctness and execution path
 

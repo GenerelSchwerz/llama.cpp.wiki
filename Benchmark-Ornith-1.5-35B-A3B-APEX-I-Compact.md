@@ -46,6 +46,8 @@ C uses heterogeneous placement, so any token difference is expected numerical-pa
 
 TTFT is separate metadata and is not converted into a prefill rate.
 
+NP1 server-reported prompt eval: stock 4137.34 tok/s, fork cache0 4290.54 tok/s, cache48 4438.56 tok/s.
+
 ## Parallel results
 
 NP4 geometry: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`, target-only.
@@ -59,6 +61,8 @@ NP4 geometry: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`, target-only.
 ## Correctness and execution path
 
 Current target-only A/B/C runs are coherent, and NP4 rows pass the semantic audit. Cache results remain heterogeneous CPU/GPU placement evidence. Historical MTP is separate evidence below and must not be merged into these direct ratios.
+
+NP4 TTFT-inclusive effective prefill: stock 4099.50 tok/s, fork cache0 4155.51 tok/s, cache48 4218.70 tok/s. This is wall/TTFT-inclusive capacity, not prompt-kernel throughput.
 
 ## Nsight
 

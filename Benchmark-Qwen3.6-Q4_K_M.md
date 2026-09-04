@@ -52,6 +52,8 @@ C is 482 MiB (3.2%) below A, so this is a close memory envelope, not a claim of 
 
 TTFT may be recorded separately. Do not derive prefill from TTFT.
 
+NP1 server-reported prompt eval: stock 4420.26 tok/s, fork cache0 4562.88 tok/s, cache132 4499.21 tok/s.
+
 ## Parallel results
 
 NP4 geometry for all rows: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`, F16 KV, `ncmoe20`, deterministic, Nsight both.
@@ -65,6 +67,8 @@ NP4 geometry for all rows: four 7288 + 512 prompts, `c65536`, `b8192`, `ub4096`,
 | Fork C cache132: `/home/gencoolpc/moe-cache-tests/results/ab-diagnostic-qwen36-moe733-ncmoe20-cache132-np4-c64k` | 4665.9-6618.355 ms | 220.724529 tok/s | 9.278534 s | 13884 / 14204 MiB loaded/peak | Valid; 993794 rows; clean |
 
 C is 570 MiB (4.2%) above stock A and reports 2.28x (+127.7%) aggregate decode versus A (2.29x versus the stock repro). The four prompts sum to 29152 tokens; TTFT-inclusive effective prefill is 4404.72 tok/s. Its differing output is expected numerical-path divergence from heterogeneous CPU/GPU placement, not a cache correctness defect.
+
+NP4 TTFT-inclusive effective prefill: stock first 4671.98 tok/s, stock repro 4659.56 tok/s, fork cache0 first 4246.55 tok/s, cache132 4404.72 tok/s. This is wall/TTFT-inclusive capacity, not prompt-kernel throughput.
 
 ## Correctness and execution path
 
@@ -103,6 +107,8 @@ Common geometry: 7288 + 512, `c32768`, `b8192`, `ub4096`, F16 KV, `ncmoe12`, NP1
 | C fork cache132 | `/home/gencoolpc/moe-cache-tests/results/ab-semantic-qwen36reap-moe733-ncmoe12-cache132-c32k-corrected` | 1581.8 ms | 137.903 tok/s (+134.3% vs A) | 5.288 s | 13270 MiB (-812 MiB, -5.8%) | 959350 rows; coherent/task-relevant; `bbe9...`; no path errors |
 
 Speed evidence is valid. A and B are coherent but leak/repeat dossier text and miss the task; C is coherent and task-relevant but truncated at 512. These quality differences do not show a cache regression; the task-completion gate is incomplete.
+
+REAP.i1 NP1 server-reported prompt eval: stock 5196.64 tok/s, fork cache0 5306.75 tok/s, cache132 4651.80 tok/s.
 
 ### Rejected REAP.i1 runner
 

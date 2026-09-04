@@ -51,6 +51,8 @@ C is 348 MiB (3.4%) above A: a near-matched-memory heterogeneous-placement/cache
 
 TTFT is separate metadata; never turn it into prefill.
 
+NP1 server-reported prompt eval: stock 3999.28 tok/s, fork cache0 4165.83 tok/s, cache48 4243.24 tok/s.
+
 ## Parallel results
 
 Good-fixture NP4 geometry: four prompts tokenized to 7796-7798 tokens plus 512 completion, `c65536`, `b8192`, `ub4096`, F16 KV, `ncmoe20`, Nsight both.
@@ -62,6 +64,8 @@ Good-fixture NP4 geometry: four prompts tokenized to 7796-7798 tokens plus 512 c
 | C fork cache48: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-gemma-moe733-ncmoe20-cache48-np4-8kfixture` | 4158.7-5992.1 ms | 140.927 tok/s | 14.532 s | 13756 MiB | Valid; all coherent/task-relevant; 728441 rows |
 
 C is 858 MiB (6.7%) above A and reports 90.6% higher aggregate decode. Cache overrides CPU placement, so C is heterogeneous cache evidence; any token difference is expected numerical-path divergence rather than a cache correctness defect.
+
+NP4 TTFT-inclusive effective prefill: stock 4983.27 tok/s, fork cache0 4968.36 tok/s, cache48 5204.81 tok/s. This is a wall/TTFT-inclusive capacity metric, not prompt-kernel throughput.
 
 ## Correctness and execution path
 

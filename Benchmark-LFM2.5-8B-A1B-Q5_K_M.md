@@ -50,6 +50,8 @@ The model already fits on the full GPU. Cache12 is therefore a VRAM/speed tradeo
 
 TTFT is separate metadata and is not converted into a prefill rate.
 
+Q5 NP1 server-reported prompt eval: stock 15282.83 tok/s, fork cache0 17038.64 tok/s, cache12 13858.37 tok/s.
+
 ## Parallel results
 
 Q5 NP4 geometry: four 8K task prompts plus 512 completion, `c65536`, `b8192`, `ub4096`, F16 KV, full GPU, Nsight both.
@@ -59,6 +61,8 @@ Q5 NP4 geometry: four 8K task prompts plus 512 completion, `c65536`, `b8192`, `u
 | A stock: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-stock733-np4-c64k` | 599.225 tok/s | 3.418 s | 7468 MiB | Semantic/accounting pass; 286370 rows |
 | B fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-moe733-cache0-np4-c64k` | 603.819 tok/s | 3.392 s | 7468 MiB | Semantic pass; hashes order-sensitive; 286384 rows |
 | C fork cache12: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-lfm25q5-moe733-cache12-np4-c64k` | Not reported | Not reported | 4414 MiB (loaded 4188 MiB) | All requests failed before completion; partial profile only |
+
+Q5 NP4 TTFT-inclusive effective prefill: stock 20294.98 tok/s, fork cache0 20207.87 tok/s. Cache12 failed, so no effective-prefill value is reported. This is wall/TTFT-inclusive capacity, not prompt-kernel throughput.
 
 ## Correctness and execution path
 
@@ -96,3 +100,5 @@ Common workload: 64420 + 512, `c65536`, `b8192`, `ub4096`, F16 KV, NP1, full GPU
 | C fork cache12 | `/home/gencoolpc/moe-cache-tests/results/ab-sanity-lfm25q3-moe733-cache12-np1-c64k` | 3516 MiB (-2504 MiB, -41.6%) | 4547.5 ms | 170.600 tok/s (-41.3%) | 7.545 s | Valid; 295576 rows; same output as A |
 
 All Q3 legs completed cleanly with exact matching output SHA. An idle-slots/cache-RAM warning is unrelated to these results; execution remained clean. Cache12 is a VRAM/speed tradeoff, not a speed win. Q3 parallel, Q3 prefill, and Q3 FreeToken measurements remain pending.
+
+Q3 NP1 server-reported prompt eval: stock 14592.23 tok/s, fork cache0 16203.74 tok/s, cache12 14282.61 tok/s.
