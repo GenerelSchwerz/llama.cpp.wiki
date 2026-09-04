@@ -1,6 +1,6 @@
 # DeepSeek Coder V2 Lite Q4_K_M report
 
-Status: iterative and incomplete. Controls A and B are accepted; cache-enabled, parallel, and contextual coverage remains pending. Model source: [DeepSeek-Coder-V2-Lite-Instruct Q4_K_M](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf).
+Status: iterative and incomplete. NP1 and NP4 cache evidence is recorded below; broader coverage remains pending. Model source: [DeepSeek-Coder-V2-Lite-Instruct Q4_K_M](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf).
 
 ## Provenance
 
@@ -33,7 +33,13 @@ Control B is a valid aligned fork `cache0` placement/correctness control. Local 
 
 ## Matched-VRAM cache-enabled
 
-Record cache slots, peak VRAM/headroom, cache diagnostics, source mode, and selected path. **Result: TBD.**
+NP1 cache24 local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-deepseek-moe733-cache24-np1-c16k`.
+
+| Variant | Geometry | TTFT | Decode | Wall | Peak VRAM | Output / profile |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| C: fork cache24 | 8099 + 512; `c16384`, `b8192`, `ub512`, F16, `ncmoe20` | 21541.3 ms | 7.036 tok/s (+15.4% vs A) | 94.169 s | 9206 MiB | Coherent `f6cd451d...`; valid profile, 444479 rows; clean teardown |
+
+C is 984 MiB (12.0%) above stock A. The same output SHA as rejected cache4, despite different capacity, supports placement/backend drift rather than slot-capacity drift, but does not prove it.
 
 ## NP1 prefill and decode
 
@@ -47,15 +53,23 @@ TTFT is independent metadata and cannot stand in for prefill.
 
 ## Parallel results
 
-Add one narrow entry per fan-out. Include aggregate and per-request decode, tail TTFT, exact geometry, and peak VRAM. **TBD.**
+NP4 systems evidence uses four 2278-2281 + 512 prompts, `c16384`, `b8192`, `ub512`, F16, `ncmoe20`.
+
+| Run | Aggregate decode | Shared window | Peak VRAM | Profile |
+| --- | ---: | ---: | ---: | --- |
+| Stock: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-deepseek-stock733-ncmoe20-np4-c16k` | 15.159 tok/s | 135.097 s | 8224 MiB | 453897 rows |
+| Fork cache0: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-deepseek-moe733-ncmoe20-cache0-np4-c16k` | 14.990 tok/s | 136.622 s | 8224 MiB | 453922 rows |
+| Fork cache24: `/home/gencoolpc/moe-cache-tests/results/ab-semantic-deepseek-moe733-ncmoe20-cache24-np4-c16k` | 15.772 tok/s (+4.0%) | 129.846 s | 9208 MiB (+984 MiB) | 519748 rows |
+
+These NP4 rates are systems-only. Stock req3 was off-task; cache0 was task-directed but truncated/padded; cache24 req2 drifted and req3 was off-task. Do not treat this fixture as a quality pass or cache-specific semantic conclusion.
 
 ## Correctness and execution path
 
-Record exact output and stop reason, semantic comparison, grouped/cache fallback, and any refusal. **TBD.**
+NP1 C is coherent but not exact-output/same-backend evidence. NP4 is systems-only because of the semantic audit above; path and cache diagnostics remain pending.
 
 ## Nsight
 
-Controls A and B each have valid `capture.nsys-rep` and `capture.sqlite` artifacts in their linked immutable result directories. Detailed kernel, transfer, staging, and graph interpretation remains pending. The cache-enabled leg is not accepted yet.
+Controls A and B and NP1 C have valid Nsight artifacts in their local result directories; NP1 C reports 444479 rows. NP4 profiles are preserved at the local paths in the Parallel results table and report 453897, 453922, and 519748 rows. Detailed transfer, staging, and graph interpretation remains pending.
 
 ## FreeToken contextual results
 
@@ -70,4 +84,4 @@ Use `FreeToken direct` only for a matched pair; otherwise use `FreeToken context
 
 ## Conclusions
 
-Pending cache-enabled and parallel direct measurements. No result is inferred from another DeepSeek model.
+NP1 cache24 and NP4 systems evidence are recorded, while broader direct coverage and semantic-quality comparisons remain pending. No result is inferred from another DeepSeek model.
