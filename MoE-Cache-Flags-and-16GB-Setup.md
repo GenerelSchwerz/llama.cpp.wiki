@@ -124,4 +124,4 @@ Remove `--experimental-logs` after diagnosis.
 4. Measure prompt processing, decode, loaded VRAM, peak VRAM, and cache traffic separately.
 5. Repeat at the intended parallelism. A strong `-np 1` result does not prove `-np 4` or higher.
 
-[Branch overview](MoE-Cache) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Home](Home)
+[Branch overview](MoE-Cache) - [4/8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Home](Home)

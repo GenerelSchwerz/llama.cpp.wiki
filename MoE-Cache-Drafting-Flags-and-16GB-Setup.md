@@ -96,4 +96,4 @@ Remove `--experimental-logs` for production and performance measurements.
 5. Increase draft depth or either cache size one setting at a time.
 6. Test multi-turn server reuse and clean slot release. Do not use slot save/restore while speculation is active.
 
-[Branch overview](MoE-Cache-Drafting) - [MoE Cache base flags](MoE-Cache-Flags-and-16GB-Setup) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Home](Home)
+[Branch overview](MoE-Cache-Drafting) - [MoE Cache base flags](MoE-Cache-Flags-and-16GB-Setup) - [4/8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Home](Home)

@@ -1,6 +1,6 @@
 # Owner-verified benchmark evidence
 
-This page is the evidence ledger behind the [8 GB](8GB-VRAM-Setup), [12 GB](12GB-VRAM-Setup), and [16 GB](16GB-VRAM-Setup) setup guides. It preserves workload geometry beside every prefill and decode number so a memory fit is not mistaken for a universal speed claim. The listed runs were recorded in August and September 2026.
+This page is the evidence ledger behind the [4 GiB](4GB-VRAM-Setup), [8 GB](8GB-VRAM-Setup), [12 GB](12GB-VRAM-Setup), and [16 GB](16GB-VRAM-Setup) setup guides. It preserves workload geometry beside every prefill and decode number so a memory fit is not mistaken for a universal speed claim. The listed runs were recorded in August and September 2026.
 
 ## Acceptance rules
 
@@ -16,7 +16,7 @@ Semantic qualifications remain visible. Exact token accounting does not prove a 
 
 ## Test hardware and metric definitions
 
-All rows ran on one NVIDIA GeForce RTX 5070 Ti with 16,303 MiB reported VRAM and 62.1 GiB system RAM. An 8 GB or 12 GB label means observed process peak below that numerical ceiling, not physical-card validation.
+All rows ran on one NVIDIA GeForce RTX 5070 Ti with 16,303 MiB reported VRAM and 62.1 GiB system RAM. A 4, 8, or 12 GB label means observed process peak below that numerical ceiling, not physical-card validation.
 
 - **Server prefill** is the phase timing printed by `llama-server`.
 - **Effective prefill** is total prompt tokens divided by the latest first output in a simultaneous fan-out.
@@ -24,6 +24,46 @@ All rows ran on one NVIDIA GeForce RTX 5070 Ti with 16,303 MiB reported VRAM and
 - **Aggregate decode** is total completion tokens divided by the shared output window.
 
 Effective prefill and aggregate decode include scheduler behavior. They are not isolated CUDA-kernel rates.
+
+## 4 GiB target matrix at `71bc85d0e`
+
+These NP1 runs used `-c 4096 -b 2048 -ub 512`, Q8_0 K/V, non-mmap loading, no warmup, no speculation, deterministic sampling, and a 256-token completion. Every listed row has exact accounting, a length stop, no runtime error, clean teardown, and a valid full-request Nsight Systems profile. See the [4 GiB setup guide](4GB-VRAM-Setup) for exact model links, launch commands, non-fit boundaries, and interpretation.
+
+### Throughput
+
+| Model | Configuration | Prompt | Prefill | Decode |
+| --- | --- | ---: | ---: | ---: |
+| Qwen3.6 Q4_K_M | cache0, `-ncmoe 40` | 2,048 | 1,246.62 tok/s | 27.46 tok/s |
+| Qwen3.6 Q4_K_M | cache12, `-ncmoe 20` | 2,048 | 1,408.92 tok/s | 77.63 tok/s |
+| Ornith I-Compact | cache0, `-ncmoe 40` | 2,048 | 1,232.83 tok/s | 38.24 tok/s |
+| Ornith I-Compact | cache24, `-ncmoe 20` | 2,048 | 1,424.92 tok/s | 92.00 tok/s |
+| Gemma 4 Q4_0 | cache0, `-ncmoe 40` | 2,181 | 1,396.12 tok/s | 25.44 tok/s |
+| Gemma 4 Q4_0 | cache12, `-ncmoe 40` | 2,181 | 1,606.10 tok/s | 67.54 tok/s |
+| GPT-OSS MXFP4 | cache0, `-ncmoe 24` | 1,883 | 1,593.90 tok/s | 21.38 tok/s |
+| GPT-OSS MXFP4 | cache4, `-ncmoe 24` | 1,883 | 2,027.56 tok/s | 51.47 tok/s |
+| LFM2.5 Q3_K_M | cache0, `-ncmoe 32` | 1,983 | 4,068.00 tok/s | 57.14 tok/s |
+| LFM2.5 Q3_K_M | cache24, `-ncmoe 32` | 1,983 | 6,065.22 tok/s | 320.18 tok/s |
+| Nemotron Q4_K_M | cache0, `-ncmoe 999` | 2,070 | 910.32 tok/s | 29.48 tok/s |
+| Nemotron Q4_K_M | cache4, `-ncmoe 999` | 2,070 | 969.89 tok/s | 42.90 tok/s |
+
+### Latency, memory, and path
+
+| Model | Configuration | TTFT | Wall | Loaded / peak MiB | Path |
+| --- | --- | ---: | ---: | ---: | --- |
+| Qwen3.6 | cache0 | 1,651.19 ms | 10.937 s | 2,566 / 2,688 | CPU MoE control |
+| Qwen3.6 | cache12 | 1,460.65 ms | 4.746 s | 3,480 / 3,724 | Grouped |
+| Ornith | cache0 | 1,669.51 ms | 8.338 s | 1,918 / 2,040 | CPU MoE control |
+| Ornith | cache24 | 1,445.65 ms | 4.218 s | 3,364 / 3,616 | Grouped |
+| Gemma 4 | cache0 | 1,571.42 ms | 11.594 s | 2,510 / 2,626 | CPU MoE control |
+| Gemma 4 | cache12 | 1,366.15 ms | 5.142 s | 3,598 / 3,946 | Grouped |
+| GPT-OSS | cache0 | 1,191.19 ms | 13.117 s | 1,816 / 1,924 | CPU MoE control |
+| GPT-OSS | cache4 | 938.59 ms | 5.893 s | 3,100 / 3,302 | Grouped |
+| LFM2.5 | cache0 | 494.70 ms | 4.958 s | 838 / 946 | CPU MoE control |
+| LFM2.5 | cache24 | 334.29 ms | 1.131 s | 3,550 / 3,716 | Grouped |
+| Nemotron | cache0 | 2,281.53 ms | 10.932 s | 3,014 / 3,146 | CPU MoE control |
+| Nemotron | cache4 | 2,140.53 ms | 8.085 s | 2,814 / 3,510 | Established cached tier |
+
+The selected grouped profiles contain 10,200 Qwen planner launches, 10,200 Ornith launches, 7,650 Gemma launches, 6,120 GPT-OSS launches, and 5,610 LFM launches. Nemotron cache4 contains no grouped planner launch because the cache has fewer slots than its routed group width.
 
 ## Exact public GGUF evidence
 
@@ -66,7 +106,7 @@ These rows used source revision `b6168db836` and a local mixed Q8-dense/NVFP4-ex
 
 - All rates include Nsight Systems tracing overhead. Use them for evidence and relative shape, not as an unprofiled maximum.
 - The historical Qwen and Ornith rows predate the publication checkpoint. Their source revisions are recorded so they are not presented as fresh tip-of-branch results.
-- The lower-tier labels are application-process peaks on a larger GPU. An 8 GB display card can have much less than 8,192 MiB available to the process.
+- The lower-tier labels are application-process peaks on a larger GPU. A physical display card can expose less usable memory than its nominal capacity.
 - Cache slots are per cached tensor. The same number can consume very different VRAM on another architecture or quantization.
 - Non-mmap source data must remain in host memory. Published GGUF size is not total peak process RSS.
 - A strong single-stream rate does not prove parallel behavior. Use aggregate decode and tail TTFT for fan-out.
@@ -76,4 +116,4 @@ These rows used source revision `b6168db836` and a local mixed Q8-dense/NVFP4-ex
 
 Community results belong on the matching hardware page, not in the owner-verified tables. A useful report includes the exact model link, file or quant, branch commit, complete command, GPU and system RAM, prompt and output token counts, parallelism, prefill and decode rates, loaded and peak VRAM, correctness notes, and a log or profile link.
 
-[All hardware guides](Hardware-Setup-Guides) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Home](Home)
+[All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Home](Home)

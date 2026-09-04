@@ -51,12 +51,13 @@ For the staged stock-versus-fork performance study, see the [benchmark compariso
 
 Use the [hardware setup guides](Hardware-Setup-Guides) for cross-branch starting points and measured MoE evidence:
 
+- [4 GiB VRAM](4GB-VRAM-Setup)
 - [8 GB VRAM](8GB-VRAM-Setup)
 - [12 GB VRAM](12GB-VRAM-Setup)
 - [16 GB VRAM](16GB-VRAM-Setup)
 - [Owner-verified benchmark evidence](Owner-Verified-Benchmark-Evidence), including prompt depth, output length, prefill, decode, and loaded/peak VRAM
 
-The 8 GB and 12 GB entries are measured memory fits on the owner's 16 GB GPU, not physical-card validations. Community reports are kept in a separate section on each hardware page.
+The 4, 8, and 12 GB entries are measured memory fits on the owner's 16 GB GPU, not physical-card validations. Community reports are kept in a separate section on each hardware page.
 
 ## Browse by feature
 

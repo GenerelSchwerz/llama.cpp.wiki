@@ -70,4 +70,4 @@ cmake --build build --config Release -j 20
 
 Configure and validate the target-only cache first using [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup), then add speculation using [MoE Cache Drafting flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup). The [feature index](Feature-Index#grouped-moe-drafting) links each implementation separately.
 
-[8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Back to Home](Home)
+[4/8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Owner-verified benchmarks](Owner-Verified-Benchmark-Evidence) - [Feature index](Feature-Index) - [Back to Home](Home)

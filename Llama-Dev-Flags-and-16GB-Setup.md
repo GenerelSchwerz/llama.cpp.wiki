@@ -81,4 +81,4 @@ Compact masks are an internal automatic path. Do not infer their use only from l
 4. Test a later prompt turn, which may require workspace regrowth.
 5. Repeat at the intended parallelism. A single-stream compact-mask result does not predict a multi-stream workload.
 
-[Branch overview](Llama-Dev) - [Inherited llama/main flags](Llama-Main-Flags-and-16GB-Setup) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)
+[Branch overview](Llama-Dev) - [Inherited llama/main flags](Llama-Main-Flags-and-16GB-Setup) - [4/8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

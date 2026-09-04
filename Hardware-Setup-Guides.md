@@ -3,12 +3,13 @@
 These guides turn the fork's recorded measurements into starting configurations for common NVIDIA VRAM sizes. They cover ordinary llama.cpp placement and the CUDA-only MoE cache, but the detailed evidence is concentrated on MoE because that is where VRAM and system RAM interact most strongly.
 
 > [!IMPORTANT]
-> The 8 GB and 12 GB entries are fits measured on a 16 GB GPU, not tests on physical 8 GB or 12 GB cards. Driver reservations, display use, and allocator behavior can leave less usable memory on a smaller card. Start below the measured boundary and increase one setting at a time.
+> The 4, 8, and 12 GB entries are fits measured on a 16 GB GPU, not tests on physical lower-capacity cards. Driver reservations, display use, and allocator behavior can leave less usable memory on a smaller card. Start below the measured boundary when the application cannot use the full nominal capacity.
 
 ## Pick a guide
 
 | GPU VRAM | Conservative use | Evidence-backed MoE examples | Guide |
 | ---: | --- | --- | --- |
+| 4 GiB | One request, 4K context, Q8 KV, `ub=512`, model-specific cache | Qwen cache12 at 3,724 MiB; Gemma cache12 at 3,946 MiB; GPT-OSS cache4 at 3,302 MiB | [4 GiB VRAM setup](4GB-VRAM-Setup) |
 | 8 GB | One request, Q8 KV, small physical batch, modest expert cache | Qwen 3.6 Q4_K_M at 7,539 MiB peak; Ornith at 7,296 MiB peak | [8 GB VRAM setup](8GB-VRAM-Setup) |
 | 12 GB | Long single-stream context, larger cache or MTP depth one | GPT-OSS at 11,475 MiB; Gemma 4 at 10,291 MiB; Ornith MTP at 9,246 MiB | [12 GB VRAM setup](12GB-VRAM-Setup) |
 | 16 GB | Larger caches and measured NP4/NP8/NP16 fan-out | Qwen 3.6 Q4_K_M up to 14,675 MiB; Gemma 4 up to 14,997 MiB | [16 GB VRAM setup](16GB-VRAM-Setup) |
@@ -48,10 +49,12 @@ The GPU cache does not eliminate the host copy of cold expert weights. With `--l
 
 | Published model file | File size | Practical non-mmap RAM target |
 | --- | ---: | ---: |
+| [LFM2.5-8B-A1B Q3_K_M](https://huggingface.co/AtomicChat/LFM2.5-8B-A1B-GGUF/blob/main/lfm25-8b-a1b-Q3_K_M.gguf) | 4.1 GB | 8 GB minimum; 16 GB preferred |
 | [Qwen3.6-35B-A3B Q4_K_M](https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/blob/main/Qwen3.6-35B-A3B-Q4_K_M.gguf) | 20.4 GB | 32 GB minimum; more for parallel services |
 | [Ornith-1.5-35B-A3B APEX MTP I-Compact](https://huggingface.co/mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF/blob/main/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf) | 17.4 GB | 32 GB |
 | [Gemma-4-26B-A4B-it Q4_0](https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf) | 14.6 GB | 24 GB minimum; 32 GB preferred |
 | [GPT-OSS-20B MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf) | 12.1 GB | 24 GB minimum; 32 GB preferred |
+| [NVIDIA Nemotron 3.5 Lightning 30B-A3B Q4_K_M](https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/blob/main/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf) | 25.0 GB | 32 GB minimum; 48 GB preferred |
 
 These RAM targets are planning margins, not measured peak-RSS claims. The preserved benchmark harness did not record trustworthy process RSS for every run.
 
@@ -79,4 +82,4 @@ Increase context, parallel slots, and batch size only after checking loaded and 
 5. Raise the cache before raising `-ub` when decode misses dominate. Raise `-ub` only when prefill is the target and the request still fits.
 6. Add MTP or another drafter only after the target-only run is correct and stable.
 
-[8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Home](Home)
+[4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Home](Home)

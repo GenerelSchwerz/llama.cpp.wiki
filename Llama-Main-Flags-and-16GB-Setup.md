@@ -125,4 +125,4 @@ This may save VRAM but can make the draft too slow to be profitable. Measure acc
 5. Raise `--kv-gpu-layers` only while measured VRAM headroom remains.
 6. Add speculative decoding last, then compare end-to-end throughput rather than raw draft acceptance.
 
-[Branch overview](Llama-Main) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)
+[Branch overview](Llama-Main) - [4/8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

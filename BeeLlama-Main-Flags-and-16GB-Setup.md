@@ -111,4 +111,4 @@ A smaller cap can cause replay after deeper rejection. For MTP, omit `--spec-dra
 4. Configure a separate draft context or MTP only after the target-only run is understood.
 5. Check output, peak VRAM, prompt speed, and generation speed at the intended context depth.
 
-[Branch overview](BeeLlama-Main) - [8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)
+[Branch overview](BeeLlama-Main) - [4/8/12/16 GB hardware guides](Hardware-Setup-Guides) - [Feature index](Feature-Index) - [Home](Home)

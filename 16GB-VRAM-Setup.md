@@ -83,4 +83,4 @@ Each report should include:
 - loaded and peak VRAM;
 - correctness notes and a log or profile link.
 
-[All hardware guides](Hardware-Setup-Guides) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)
+[All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)

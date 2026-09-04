@@ -80,4 +80,4 @@ Each report should include:
 - loaded and peak VRAM;
 - correctness notes and a log or profile link.
 
-[All hardware guides](Hardware-Setup-Guides) - [8 GB](8GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Home](Home)
+[All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Home](Home)

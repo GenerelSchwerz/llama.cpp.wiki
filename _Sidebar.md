@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Complete feature index](Feature-Index)
 - [Hardware setup guides](Hardware-Setup-Guides)
+  - [4 GiB VRAM](4GB-VRAM-Setup)
   - [8 GB VRAM](8GB-VRAM-Setup)
   - [12 GB VRAM](12GB-VRAM-Setup)
   - [16 GB VRAM](16GB-VRAM-Setup)
