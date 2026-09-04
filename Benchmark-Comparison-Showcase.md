@@ -35,8 +35,9 @@ Each model page has narrow sections rather than one mega-table. Fill rows only a
 | [DeepSeek Coder V2 Lite Q4_K_M](Benchmark-DeepSeek-Coder-V2-Lite-Q4_K_M) | Q4_K_M | MoE cache, NP1/parallel |
 | [LFM2.5 8B A1B Q5_K_M](Benchmark-LFM2.5-8B-A1B-Q5_K_M) | Q5_K_M | NP1 complete; parallel/Q3/FreeToken pending |
 | [Nemotron 3.5 Lightning 30B A3B Q4_K_M](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) | Q4_K_M | NP1 controls; cache48 compatibility gap; parallel/FreeToken pending |
+| [Ornith 1.5 35B A3B APEX I-Compact](Benchmark-Ornith-1.5-35B-A3B-APEX-I-Compact) | I-Compact | Target-only NP1/NP4; historical MTP contextual |
 
-Future coverage is tracked in [Future model coverage](Benchmark-Future-Coverage) for Ornith and other not-yet-started models.
+Future coverage is tracked in [Future model coverage](Benchmark-Future-Coverage) for other not-yet-started models.
 
 ## Required report sections
 
