@@ -8,6 +8,7 @@ This is the public index for reproducible MoE cache measurements on one RTX 5070
 | --- | --- |
 | Stock comparator | [`ggml-org/llama.cpp` `733905474`](https://github.com/ggml-org/llama.cpp/commit/7339054744f109c4cd89b75689dbb8a2c154d60e) |
 | MoE cache fork | [`GenerelSchwerz/llama.cpp` `0c332d714`](https://github.com/GenerelSchwerz/llama.cpp/commit/0c332d7146296ab6d3192e727c35f9c0be486cd9) |
+| Nemotron ungated-layout fix | [`GenerelSchwerz/llama.cpp` `71bc85d0e`](https://github.com/GenerelSchwerz/llama.cpp/commit/71bc85d0e) |
 | Current-stock check | [`ggml-org/llama.cpp` `4cbe8b070`](https://github.com/ggml-org/llama.cpp/commit/4cbe8b070bb040f3b95845408f100fbf5fb746f1) produced the same GPT-OSS output and nearly the same speed as the aligned stock comparator |
 
 | Test system | Value |
@@ -45,15 +46,16 @@ The cache-enabled rows intentionally change expert placement. Output differences
 | DeepSeek NP4 | 15.676 tok/s | 16.054 tok/s | +2.41% | 9,564 MiB | 9,210 MiB | -3.70% | **Close** |
 | LFM Q5 NP1 | 274.188 tok/s | 247.200 tok/s | -9.84% | 7,852 MiB | 7,728 MiB | -1.58% | **Close** |
 | LFM Q3 NP1 | 281.553 tok/s | 257.264 tok/s | -8.63% | 6,020 MiB | 6,094 MiB | +1.23% | **Close** |
+| Nemotron NP1 | 57.042 tok/s | 114.873 tok/s | +101.40% | 15,712 MiB | 15,726 MiB | +0.09% | **Close** |
 | Ornith NP1 | 35.244 tok/s | 97.411 tok/s | +176.39% | 9,836 MiB | 9,610 MiB | -2.30% | **Close** |
 | Ornith NP4 | 72.777 tok/s | 164.402 tok/s | +125.90% | 8,164 MiB | 8,036 MiB | -1.57% | **Close** |
 
 ```mermaid
 xychart-beta
     title "NP1 decode: larger-model stock/cache pairs"
-    x-axis ["Q35 S", "Q35 C", "Gemma S", "Gemma C", "Q28 S", "Q28 C", "GPT S", "GPT C", "Deep S", "Deep C", "Orn S", "Orn C"]
+    x-axis ["Q35 S", "Q35 C", "Gemma S", "Gemma C", "Q28 S", "Q28 C", "GPT S", "GPT C", "Deep S", "Deep C", "Nemo S", "Nemo C", "Orn S", "Orn C"]
     y-axis "tokens/s" 0 --> 160
-    bar [42.793, 111.620, 34.218, 102.164, 55.816, 139.511, 143.901, 134.614, 6.320, 7.072, 35.244, 97.411]
+    bar [42.793, 111.620, 34.218, 102.164, 55.816, 139.511, 143.901, 134.614, 6.320, 7.072, 57.042, 114.873, 35.244, 97.411]
 ```
 
 ```mermaid
@@ -76,14 +78,13 @@ xychart-beta
 
 All speed values are tokens/second and all VRAM values are MiB. See the model pages for TTFT, prefill, wall time, exact launch settings, and output notes.
 
-## Matched-memory failures
+## Outstanding matched-memory failure
 
 | Model / workload | Stock result | Positive-cache result | Stock peak | Cache peak | VRAM delta | Ruling |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | LFM Q5 NP4 | 598.174 tok/s | Failed grouped certificate | 7,468 MiB | 7,856 MiB | +5.20% | No cache ratio |
-| Nemotron NP1 | 57.042 tok/s | Failed grouped certificate | 15,712 MiB | 15,724 MiB | +0.08% | No cache ratio |
 
-Both failures stopped without legacy fallback. The close or near-close memory envelopes rule out mismatched VRAM as their explanation.
+The LFM run stopped without legacy fallback. Its near-close memory envelope rules out mismatched VRAM as the explanation.
 
 ## Model reports
 
@@ -94,7 +95,7 @@ Both failures stopped without legacy fallback. The close or near-close memory en
 | [GPT-OSS 20B MXFP4](Benchmark-GPT-OSS-20B-MXFP4) | MXFP4 | NP1 and NP4 |
 | [DeepSeek Coder V2 Lite Q4_K_M](Benchmark-DeepSeek-Coder-V2-Lite-Q4_K_M) | Q4_K_M | NP1 and NP4 |
 | [LFM2.5 8B A1B Q5/Q3](Benchmark-LFM2.5-8B-A1B-Q5_K_M) | Q5_K_M / Q3_K_M | NP1, plus Q5 NP4 controls |
-| [Nemotron 3.5 Lightning 30B A3B](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) | Q4_K_M | NP1 controls; cache path fails closed |
+| [Nemotron 3.5 Lightning 30B A3B](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) | Q4_K_M, ungated up/down | NP1 stock/cache0/cache72; grouped path validated |
 | [Ornith 1.5 35B A3B APEX](Benchmark-Ornith-1.5-35B-A3B-APEX-I-Compact) | I-Compact | Target-only NP1 and NP4 |
 
 ## Metric definitions

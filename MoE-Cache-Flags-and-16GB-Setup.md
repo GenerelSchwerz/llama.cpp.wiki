@@ -1,6 +1,6 @@
 # `moe-cache` flags and 16 GB setup
 
-`moe-cache` inherits all options from [`llama/dev`](Llama-Dev-Flags-and-16GB-Setup), which includes the [`llama/main` fork controls](Llama-Main-Flags-and-16GB-Setup), compact causal masks, and `--live-context-workspace`. This page documents the additional MoE-cache surface at audited commit `0c332d7146`.
+`moe-cache` inherits all options from [`llama/dev`](Llama-Dev-Flags-and-16GB-Setup), which includes the [`llama/main` fork controls](Llama-Main-Flags-and-16GB-Setup), compact causal masks, and `--live-context-workspace`. This page documents the additional MoE-cache surface at audited commit `71bc85d0e`.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** Every MoE-cache flag on this page is for an NVIDIA CUDA build. Do not use these cache flags with ROCm/HIP, Vulkan, Metal, SYCL, CPU-only, or another non-CUDA backend; they do not provide the documented cache path there.

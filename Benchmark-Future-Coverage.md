@@ -8,7 +8,7 @@ The current public results are indexed on [MoE cache benchmarks](Benchmark-Compa
 | Qwen NVFP4 with large block-scale banks | Tests slot-bound auxiliary banks | 32K or 64K prompt plus 512 decode |
 | BF16 MoE weights | Separates quantized-kernel behavior from cache-control behavior | NP1 prefill/decode and NP4 aggregate decode |
 | LFM Q5 positive-cache NP4 | Current build fails closed | Repeat only after grouped-layout support changes |
-| Nemotron positive-cache execution | Matched-memory cache72 run fails closed | NP1 correctness first, then NP4 |
+| Nemotron parallel grouped execution | NP1 ungated grouped execution now passes | NP4 stock/cache0/cache72 with close VRAM |
 | Multi-GPU | Validates per-device cache ownership and transfer behavior | Same model and prompt on one GPU and two GPUs |
 | Lower-VRAM GPUs | The 16 GB results do not predict 4/8/12 GB behavior | Record exact placement, cache slots, prefill, decode, and peak VRAM |
 | MTP and other drafting modes | Target-only results do not measure draft acceptance or extra state | Target-only vs drafting with acceptance and peak VRAM |

@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The grouped MoE drafting, MTP, and target-verification cache paths require an NVIDIA GPU and a build made with `-DGGML_CUDA=ON`. Do not use this branch for MoE-cache acceleration on a non-CUDA backend. Ordinary speculative decoding remains available through `llama/dev` without these cache paths.
 
-Audited wiki baseline: `e3371bf74d` on 2026-09-03. It is a direct descendant of `moe-cache` commit `0c332d7146`.
+Audited wiki baseline: `a9ab8bdff` on 2026-09-04. It includes the ungated grouped-layout compatibility fix published on `moe-cache` as commit `71bc85d0e`.
 
 ## What it adds
 

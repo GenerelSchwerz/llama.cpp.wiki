@@ -8,7 +8,7 @@ A manifest identifies each logical expert group, its routed expert count, tensor
 
 The CUDA backend validates the entire group before granting grouped authority. Unknown roles, missing banks, contradictory geometry, stale tensor identities, unsupported block scales, or incomplete group coverage make the candidate ineligible. This fail-closed boundary is what keeps the grouped planner model-agnostic without pretending every GGUF layout is already supported.
 
-V2 manifests add the broader typed bank descriptions needed for separate and fused projections, BF16, Q4 families, NVFP4, large block-scale banks, and eligible auxiliary tensors. The feature does not change GGUF tensor layout.
+V2 manifests add the broader typed bank descriptions needed for separate gate/up/down, fused gate-up/down, and ungated up/down projections, BF16, Q4 families, NVFP4, large block-scale banks, and eligible auxiliary tensors. The feature does not change GGUF tensor layout.
 
 > [!IMPORTANT]
 > The manifest ABI is generic metadata, but its only shipped consumer in these branches is the CUDA MoE cache.

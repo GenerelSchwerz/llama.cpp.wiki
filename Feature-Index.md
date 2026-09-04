@@ -9,8 +9,8 @@ Published tips audited for this index:
 | [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) | `4b86269fdf` |
 | [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main) | `5903044bc` |
 | [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev) | `4d60222d6` |
-| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | `0c332d7146` |
-| [`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting) | `e3371bf74d` |
+| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | `71bc85d0e` |
+| [`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting) | `a9ab8bdff` |
 
 ## Memory placement and workspace
 

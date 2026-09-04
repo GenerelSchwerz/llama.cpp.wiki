@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The MoE expert cache, sparse expert transfers, cached MoE kernels, and grouped execution require an NVIDIA GPU and a build made with `-DGGML_CUDA=ON`. Do not enable `--moe-expert-cache-size` on a non-CUDA backend. Use `llama/dev` or ordinary model placement instead.
 
-Audited wiki baseline: `0c332d7146` on 2026-09-03.
+Audited architecture baseline: `0c332d7146` on 2026-09-03. Current compatibility fix: `71bc85d0e` on 2026-09-04.
 
 ## What it adds
 
@@ -14,6 +14,7 @@ Audited wiki baseline: `0c332d7146` on 2026-09-03.
 - [Sibling prefetch, protected eviction, and bounded overflow staging](MoE-Prefetch-and-Overflow-Staging).
 - [Cached prefill](Cached-MoE-Prefill) that preserves shape-selected MMQ/MMVQ behavior.
 - [Certified grouped target decode](Grouped-MoE-Decode) with [CUDA graph reuse](MoE-CUDA-Graph-Reuse).
+- Layout-driven grouped support for separate gate/up/down, fused gate-up/down, and ungated up/down routed FFNs.
 - [Typed candidate manifests](MoE-Candidate-Manifests), [graph execution certificates](Graph-Execution-Certificates), and a [draft context namespace](Draft-Context-Namespace).
 - [Backend-owned cache lifetime, parallel rows, and layer-split multi-GPU ownership](MoE-Cache-Ownership-and-Parallelism).
 - [Resident small auxiliary-bank policy](Resident-MoE-Auxiliary-Banks) and [parallel mapped-MMQ compilation](Parallel-Mapped-MMQ-Compilation).
