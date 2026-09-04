@@ -1,6 +1,6 @@
-# LFM2.5 8B A1B Q5_K_M report
+# LFM2.5 8B A1B Q5_K_M and Q3_K_M report
 
-Status: iterative and incomplete. NP1 evidence is recorded below; parallel, Q3, and FreeToken coverage remains pending. Model source: [LFM2.5-8B-A1B Q5_K_M](https://huggingface.co/AtomicChat/LFM2.5-8B-A1B-GGUF/blob/main/lfm25-8b-a1b-Q5_K_M.gguf).
+Status: iterative and incomplete. Q5 and Q3 NP1 evidence is recorded below; parallel and FreeToken coverage remains pending. Model source: [LFM2.5-8B-A1B Q5_K_M](https://huggingface.co/AtomicChat/LFM2.5-8B-A1B-GGUF/blob/main/lfm25-8b-a1b-Q5_K_M.gguf).
 
 ## Provenance
 
@@ -74,4 +74,18 @@ No FreeToken result is entered. Any future result must be labelled `FreeToken di
 
 ## Conclusions
 
-NP1 A/B/C are valid direct evidence. Cache12 trades substantial VRAM reduction for lower speed on a model that already fits the full GPU. Parallel, Q3, and FreeToken coverage remain incomplete.
+NP1 A/B/C are valid direct evidence. Cache12 trades substantial VRAM reduction for lower speed on a model that already fits the full GPU. Parallel and FreeToken coverage remain incomplete; Q3 NP1 evidence is documented in the companion section.
+
+## Q3_K_M companion
+
+Status: NP1 complete; parallel and FreeToken coverage remains pending. Model source: [LFM2.5-8B-A1B Q3_K_M](https://huggingface.co/AtomicChat/LFM2.5-8B-A1B-GGUF/blob/main/lfm25-8b-a1b-Q3_K_M.gguf); GGUF SHA-256: `593b211efe50169e13f4ec81a0889956d9024e61bd3a162d7635928665d2bf38`.
+
+Common workload: 64420 + 512, `c65536`, `b8192`, `ub4096`, F16 KV, NP1, full GPU. Local artifacts are preserved as code paths.
+
+| Variant | Local artifact path | Peak VRAM | TTFT | Decode | Wall | Profile / output |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| A stock733 | `/home/gencoolpc/moe-cache-tests/results/ab-sanity-lfm25q3-stock733-np1-c64k` | 6020 MiB | 4452.6 ms | 290.445 tok/s | 6.214 s | Valid; 273004 rows; `a1b464...` |
+| B fork cache0 | `/home/gencoolpc/moe-cache-tests/results/ab-sanity-lfm25q3-moe733-cache0-np1-c64k` | 5508 MiB | 4014.2 ms | 286.105 tok/s | 5.802 s | Valid; 273004 rows; same output as A |
+| C fork cache12 | `/home/gencoolpc/moe-cache-tests/results/ab-sanity-lfm25q3-moe733-cache12-np1-c64k` | 3516 MiB (-2504 MiB, -41.6%) | 4547.5 ms | 170.600 tok/s (-41.3%) | 7.545 s | Valid; 295576 rows; same output as A |
+
+All Q3 legs completed cleanly with exact matching output SHA. An idle-slots/cache-RAM warning is unrelated to these results; execution remained clean. Cache12 is a VRAM/speed tradeoff, not a speed win. Q3 parallel, Q3 prefill, and Q3 FreeToken measurements remain pending.
