@@ -1,36 +1,53 @@
 # Gemma4 Q4_0 report
 
-Status: iterative and incomplete. Model source: [Gemma-4-26B-A4B-it Q4_0](https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf).
+Status: iterative and incomplete. Aligned NP1 controls and cache evidence are recorded below; parallel and other workload coverage remains pending. Model source: [Gemma-4-26B-A4B-it Q4_0](https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf).
 
 ## Provenance
 
 | Item | Value |
 | --- | --- |
-| Stock and fork commits / binaries | TBD |
-| GGUF hash and tokenizer | TBD |
-| GPU, driver, CUDA, system RAM | TBD |
+| Stock commit / binary | `stock733`; binary `ab99...55d7` |
+| Fork commit / binary | `fork0c`; binary `29af...e81a2` |
+| GGUF SHA-256 | `d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03` |
+| Frozen prompt SHA-256 | `0599e5b7...` |
+| GPU / driver / CUDA / RAM | RTX5070Ti; `610.57.04`; CUDA `13.3`; about 62 GiB |
+| Workload | `c65536`, `b8192`, `ub4096`, F16 KV, NP1, `ncmoe20`, 63247 + 1024, deterministic, Nsight both |
 | Ceiling check | 15.5 GiB process VRAM maximum; no full-RAM runs |
-| Existing evidence | [Historical Gemma fan-out matrix](Owner-Verified-Benchmark-Evidence#published-gemma-4-fan-out-matrix); direct pair TBD |
+| Existing evidence | [Historical Gemma fan-out matrix](Owner-Verified-Benchmark-Evidence#published-gemma-4-fan-out-matrix); aligned controls A/B and cache48 control C below |
 
 ## Stock same-placement
 
-Record the exact stock command and same-placement geometry. **Result: TBD.**
+Control A is the aligned stock placement and correctness control. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-stock733-ncmoe20-c64k-b8192-ub4096-np1-n1024-nsys-both`.
+
+| Control | TTFT | Decode | Wall | Peak VRAM | Output SHA | Profile |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| A: stock733 | 15905.3 ms | 34.218 tok/s | 45.803 s | 10282 MiB | `6011af48...` | Valid; 123839 kernel rows |
 
 ## Fork cache0 same-placement
 
-Run the fork with cache size zero, with every other setting held constant. **Result: TBD.**
+Control B is the aligned fork cache0 placement and correctness control. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-moe733-ncmoe20-cache0-c64k-b8192-ub4096-np1-n1024-nsys-both`.
+
+| Control | TTFT | Decode | Wall | Peak VRAM | Output SHA | Profile |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| B: fork0c cache0 | 15270.7 ms | 33.562 tok/s | 45.754 s | 9728 MiB | Same as A | Valid; 123839 kernel rows |
 
 ## Matched-VRAM cache-enabled
 
-Record cache slots, peak VRAM, headroom, cache diagnostics, and path. **Result: TBD.**
+Control C is the successful cache48 retry. Local artifacts: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-moe733-ncmoe20-cache48-c64k-b8192-ub4096-np1-n1024-nsys-both`.
+
+| Variant | TTFT | Decode | Wall | Peak VRAM | Output SHA | Profile |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| C: fork0c cache48 retry | 14997.0 ms | 102.164 tok/s (+198.6% vs A) | 25.020 s | 10630 MiB | `d8d7d26c...` | Valid; 1400361 kernel rows |
+
+C is 348 MiB (3.4%) above A: a near-matched-memory heterogeneous-placement/cache result, not perfect memory matching. Cache overrides `ncmoe` and moves routed experts from CPU to GPU. Its nonempty output is coherent and valid feature evidence, but not exact-output or same-backend evidence.
 
 ## NP1 prefill and decode
 
 | Variant | Geometry and memory | Prefill | Decode | Correctness | Status |
 | --- | --- | --- | --- | --- | --- |
-| Stock | TBD | TBD | TBD | TBD | Direct, pending |
-| Fork cache0 | TBD | TBD | TBD | TBD | Direct, pending |
-| Fork cache enabled | TBD | TBD | TBD | TBD | Direct, pending |
+| Stock | 63247 + 1024; see A | TBD | 34.218 tok/s | 10282 MiB | Direct control, valid |
+| Fork cache0 | 63247 + 1024; see B | TBD | 33.562 tok/s | 9728 MiB | Direct control, valid |
+| Fork cache48 | 63247 + 1024; see C | TBD | 102.164 tok/s | 10630 MiB | Valid heterogeneous cache evidence; output diverges |
 
 TTFT is separate metadata; never turn it into prefill.
 
@@ -40,22 +57,22 @@ Add separate narrow entries for each planned fan-out. Report aggregate decode, p
 
 ## Correctness and execution path
 
-Record exact token/stop accounting, semantic status, grouped versus cached path, and refusals. **TBD.**
+Controls A, B, and C have valid completion evidence and profiles. A and B match exactly. C is coherent but differs because cache mode overrides `ncmoe` and uses GPU routed-expert computation; it is not exact-output or same-backend evidence. Grouped/cache counters remain pending.
 
 ## Nsight
 
-Record profile paths, CUDA rows, transfer/staging activity, and graph status. **TBD.**
+Valid Nsight artifacts are preserved under the local A, B, and C paths above. A and B each report 123839 kernel rows; C reports 1400361. Transfer, staging, and graph interpretation remain pending.
 
 ## FreeToken contextual results
 
-Use explicit `FreeToken direct` or `FreeToken contextual` labels. Record MTP status and acceptance separately. **TBD.**
+Historical fan-out and FreeToken results remain `FreeToken contextual`; packaging, precision, and policy do not match this aligned run. MTP status and acceptance remain separate. **TBD.**
 
 ## Rejected calibrations
 
 | Attempt | Rejection reason | Action |
 | --- | --- | --- |
-| TBD | Ceiling, mismatch, correctness, or missing evidence | Rerun only if repaired |
+| First fork cache48 attempt: `/home/gencoolpc/moe-cache-tests/results/ab-aligned-gemma-moe733-ncmoe20-cache48-c64k-nsys-both` | Nsight registration timeout before request; no output or profile. Teardown was clean. | Rejected; identical retry succeeded in the linked cache48 result |
 
 ## Conclusions
 
-Pending direct pair and full required coverage. Historical throughput is not a direct fork comparison.
+Controls A and B are aligned correctness/placement evidence. C is coherent heterogeneous-placement/cache evidence near A's memory envelope, but not exact-output or same-backend evidence. Parallel and other required coverage remain pending; historical throughput remains contextual.
