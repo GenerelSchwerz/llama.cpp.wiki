@@ -1,5 +1,13 @@
 # GenerelSchwerz llama.cpp fork wiki
 
+<p align="center">
+  <a href="https://discord.gg/ZWD8TbHXxs"><img src="images/OptLlama-Community.png" alt="OptLlama - Local LLMs. Higher potential." width="560"></a>
+</p>
+
+<h2 align="center"><a href="https://discord.gg/ZWD8TbHXxs">Join the OptLlama Discord</a></h2>
+
+<p align="center">Get setup help, share results, and discuss local LLM performance with the community.</p>
+
 This repository carries five maintained user-facing branches. They serve different goals and do not all share the same lineage. The [fork feature index](Feature-Index) gives every GenerelSchwerz addition its own page with backend scope, implementation links, and available design or review PRs.
 
 > [!IMPORTANT]
@@ -46,6 +54,8 @@ BeeLlama lineage
 The upstream llama.cpp documentation remains the reference for ordinary options and supported model architectures: [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp).
 
 For the staged stock-versus-fork performance study, see the [benchmark comparison showcase](Benchmark-Comparison-Showcase). It defines the direct/contextual evidence labels, the 15.5 GiB process ceiling, and the per-model report structure.
+
+For tuned headline results, see [Notable runs](Notable-Runs). The first spotlight shows Qwen3.8 Flash Next at about 53.4 tok/s on the owner's 16 GB GPU, including the exact shallow-context server configuration. These showcase results are separate from the realistic starting points and broader evidence in the hardware guides.
 
 ## Choose by hardware
 

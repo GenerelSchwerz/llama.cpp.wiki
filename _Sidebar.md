@@ -1,6 +1,7 @@
 **GenerelSchwerz llama.cpp**
 
 - [Home](Home)
+- [Discord community](https://discord.gg/ZWD8TbHXxs)
 - [Complete feature index](Feature-Index)
 - [Hardware setup guides](Hardware-Setup-Guides)
   - [4 GiB VRAM](4GB-VRAM-Setup)
@@ -8,6 +9,7 @@
   - [12 GB VRAM](12GB-VRAM-Setup)
   - [16 GB VRAM](16GB-VRAM-Setup)
 - [Owner-verified evidence](Owner-Verified-Benchmark-Evidence)
+- [Notable runs](Notable-Runs)
 - [Benchmark comparison showcase](Benchmark-Comparison-Showcase)
 - [BeeLlama Main](BeeLlama-Main)
   - [Fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup)

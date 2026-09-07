@@ -4,6 +4,8 @@ This page targets one NVIDIA GPU with about 16 GB VRAM. Unlike the lower-tier pa
 
 The MoE sections require a CUDA build of [`moe-cache`](MoE-Cache) or [`moe-cache-drafting`](MoE-Cache-Drafting).
 
+For tuned showcase configurations, see [Notable runs](Notable-Runs), including Qwen3.8 Flash Next at about 53.4 tok/s near zero populated context. This page keeps the broader verified runs and conservative setup guidance so expected performance remains realistic.
+
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** Do not use the expert-cache flags on Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend. Use the ordinary branch placement controls instead.
 
@@ -83,4 +85,4 @@ Each report should include:
 - loaded and peak VRAM;
 - correctness notes and a log or profile link.
 
-[All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)
+[All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Notable runs](Notable-Runs) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)
