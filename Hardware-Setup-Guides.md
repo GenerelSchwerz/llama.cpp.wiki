@@ -18,7 +18,7 @@ The complete measurements, including prompt depth, output length, prefill and de
 
 ## Evidence labels
 
-- **Verified by GenerelSchwerz** means the run has a preserved local command and result, exact completion accounting, clean teardown, and an Nsight Systems profile with CUDA kernel rows.
+- **Verified by GenerelSchwerz** means the run has a preserved command and result, exact completion accounting, and clean teardown. Each result states whether it used profiling; the public-build [Flash Next showcase](Notable-Runs) deliberately measures unprofiled throughput. Do not assume every verified row has an Nsight capture.
 - **Measured under the tier ceiling** means the process peak was below the named VRAM size on the 16 GB test GPU. It does not prove the same binary will have identical allocator behavior on a smaller GPU.
 - **Recommended start** is a deliberately more conservative configuration derived from those runs. It is not a separately measured benchmark.
 - **Community report** means a result supplied by another user. Community reports are kept separate from owner-verified results.
@@ -45,7 +45,9 @@ TTFT is listed separately where useful. It is never converted into a made-up pre
 
 ## System RAM for MoE caching
 
-The GPU cache does not eliminate the host copy of cold expert weights. With `--load-mode none`, plan system RAM for the full GGUF plus runtime buffers, the operating system, and other applications. With mmap, file pages appear in the operating system's page cache and can be reclaimed; low anonymous `Used` memory does not mean the model is resident or free from page faults.
+The GPU cache does not eliminate the host copy of cold expert weights. With `--load-mode none`, budget the complete cold expert source, other host-resident tensors, runtime buffers, the operating system, and applications. File size provides a conservative starting estimate, but GPU placement and supported lazy tensors change the breakdown. For example, [Flash Next](Notable-Runs#ram-and-vram-budget) uses `--load-mode none --lazy-mode on` to leave its large PLE table file-backed while loading ordinary weights. With whole-model mmap, file pages appear in the operating system's page cache and can be reclaimed; low anonymous `Used` memory does not mean the model is resident or free from page faults.
+
+For performance tuning, use `--load-mode none` whenever the complete cold expert source fits. It keeps grouped decode available. Use mmap only when RAM limits require it: mmap falls back to the slower established cached decode implementation, and the optional pinned L2 mitigates repeat source misses without restoring grouped decode. See [MoE cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup) before tuning cache or load flags.
 
 | Published model file | File size | Practical non-mmap RAM target |
 | --- | ---: | ---: |
@@ -76,10 +78,11 @@ Increase context, parallel slots, and batch size only after checking loaded and 
 ## MoE tuning order
 
 1. Use a CUDA build and confirm the model loads with cache size `0`.
-2. If system RAM permits, establish a `--load-mode none` baseline.
+2. Set `--load-mode none` explicitly so grouped decode remains available. Use mmap only if the complete cold expert source cannot fit in system RAM.
 3. Set `-fit off`, choose a conservative cache size, and keep 1 to 2 GiB of VRAM headroom.
 4. Measure prompt processing and generation separately at the intended context and `-np`.
 5. Raise the cache before raising `-ub` when decode misses dominate. Raise `-ub` only when prefill is the target and the request still fits.
-6. Add MTP or another drafter only after the target-only run is correct and stable.
+6. If mmap is unavoidable, measure its miss behavior before adding the pinned L2. L2 does not restore grouped decode.
+7. Add MTP or another drafter only after the target-only run is correct and stable.
 
 [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Home](Home)

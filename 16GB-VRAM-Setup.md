@@ -4,7 +4,7 @@ This page targets one NVIDIA GPU with about 16 GB VRAM. Unlike the lower-tier pa
 
 The MoE sections require a CUDA build of [`moe-cache`](MoE-Cache) or [`moe-cache-drafting`](MoE-Cache-Drafting).
 
-For tuned showcase configurations, see [Notable runs](Notable-Runs), including Qwen3.8 Flash Next at about 53.4 tok/s near zero populated context. This page keeps the broader verified runs and conservative setup guidance so expected performance remains realistic.
+For a reproducible showcase configuration, see [Notable runs](Notable-Runs): Qwen3.8 Flash Next at 47.00 tok/s on public moe-cache, with a 158-token prompt and 1,024 generated tokens. The page includes the exact launch, request, and hardware. This guide keeps the broader verified runs and conservative setup guidance so expected performance remains realistic.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** Do not use the expert-cache flags on Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend. Use the ordinary branch placement controls instead.
@@ -69,7 +69,7 @@ These are setup recommendations, not measured rows. The tables above show the ex
 
 For the verified 12.1 to 20.4 GB files, 32 GB is a practical non-mmap minimum for one server. The 62.1 GiB test system provides much more room for operating-system cache, profiling artifacts, separate draft models, and parallel applications. Larger MoE GGUFs may require 64 GB or more even when the active GPU set stays under 16 GB.
 
-Use `--load-mode mmap` only when that tradeoff is intentional. It changes page residency and can expose storage latency; it is not the same as pinning all model bytes in anonymous RAM.
+Use `--load-mode none` whenever the complete cold expert source fits in system RAM. It keeps grouped decode available and is the recommended tuning setup. Use mmap only when RAM limits require it: mmap uses the slower established cached decode implementation, and its optional pinned L2 cannot restore the grouped speedup. See the [MoE cache flags page](MoE-Cache-Flags-and-16GB-Setup) before changing either setting.
 
 ## Community reports
 

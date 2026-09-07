@@ -19,6 +19,7 @@
   - [Flags and 16 GB setup](Llama-Dev-Flags-and-16GB-Setup)
 - [MoE Cache](MoE-Cache)
   - [Flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup)
+  - [Host sources and pinned L2](MoE-Host-Sources-and-Pinned-L2)
 - [MoE Cache Drafting](MoE-Cache-Drafting)
   - [Flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup)
 

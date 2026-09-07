@@ -15,6 +15,14 @@ The ungated two-bank path has exact legacy-vs-grouped direct, capture, replay, a
 
 `moe-cache-drafting` can mark speculative work as required-grouped, in which case an unsupported plan fails closed rather than silently changing execution tier.
 
+## Replacement policy
+
+Grouped decode defaults to decaying frequency counts with LRU tie-breaking. It retains frequently reused experts, ages the history every 16 group planning steps, and resets history with the cache resource. It does not change the model's routed expert IDs or arithmetic. Prefill and the established cached path keep their existing replacement behavior.
+
+Leave `GGML_CUDA_MOE_FREQUENCY` unset or set it to `1` for the default. Set it to `0` before context creation for an LRU control. The control retains the newer planner optimizations and frequency metadata; it is not the exact historical binary. More slots and frequency-aware replacement can reduce transfers, but neither removes GPU math or lazy PLE access.
+
+Read the [public implementation commit](https://github.com/GenerelSchwerz/llama.cpp/commit/63f5edacb346b21f8237a2d140df2adefedee536) and the [Flash Next reproduction](Notable-Runs) for a measured use of the default policy.
+
 ## Branch implementations
 
 | Branch | Planning and resources | Dispatch |

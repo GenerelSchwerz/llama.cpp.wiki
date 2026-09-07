@@ -20,6 +20,8 @@ This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Se
 
 All other cache flags, including `--moe-expert-cache-size`, `--moe-expert-cache-l2-pinned-mb`, and `--experimental-logs`, are documented on the [MoE Cache flags page](MoE-Cache-Flags-and-16GB-Setup). Select the drafting algorithm and its normal parameters using the exact binary's `--help`.
 
+Before tuning target or draft cache sizes, follow the base page's source-mode rule: use `--load-mode none` so grouped decode remains available. Use mmap and its optional pinned L2 only when the complete cold expert source cannot fit in system RAM; that path uses the slower established cached decode implementation, and L2 does not restore grouped decode.
+
 The automatic additions are documented separately: [grouped MoE drafting](Grouped-MoE-Drafting), [atomic verification](Atomic-Speculative-Verification), [per-sequence limits](Per-Sequence-Draft-Limits), [retained MTP state](Retained-MTP-State), and [speculative graph variants](Speculative-MoE-Graph-Variants).
 
 ## How the two cache sizes interact

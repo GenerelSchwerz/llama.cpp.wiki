@@ -16,9 +16,10 @@ GenerelSchwerz llama.cpp extends llama.cpp with practical memory controls, CUDA 
 | --- | --- |
 | Choose the right code line | Compare the [five maintained branches](#choose-a-branch). |
 | Fit a model to your GPU | Open the [hardware setup guides](Hardware-Setup-Guides) for 4, 8, 12, and 16 GB configurations. |
+| Tune MoE cache or load flags | Read the [MoE cache flags and setup guide](MoE-Cache-Flags-and-16GB-Setup) first, including the grouped-decode tradeoff between `--load-mode none` and mmap. |
 | Check a performance claim | Review the [owner-verified evidence ledger](Owner-Verified-Benchmark-Evidence) with workload, memory, and profiling details. |
 | Compare stock and fork behavior | Use the [benchmark comparison showcase](Benchmark-Comparison-Showcase). |
-| See tuned headline results | Visit [Notable runs](Notable-Runs), starting with Qwen3.8 Flash Next at about 53.4 tok/s on a 16 GB GPU. |
+| Reproduce a public-build result | Visit [Notable runs](Notable-Runs): Qwen3.8 Flash Next at 47.00 tok/s, with the exact prompt, launch commands, and hardware. |
 | Find a specific capability | Browse the [complete feature index](Feature-Index). |
 
 > [!IMPORTANT]
@@ -60,6 +61,7 @@ Do not move commits, state files, binaries, or feature assumptions between `beel
 
 ## Tune with evidence
 
+- Use `--load-mode none` when tuning the CUDA MoE cache so grouped decode remains available. Choose mmap and its optional pinned L2 only when system RAM cannot hold the complete cold expert source; mmap uses the slower cached decode path, and L2 does not restore grouped execution.
 - Check the branch's llama.cpp base before assuming GGUF or backend compatibility. Fork-only cache layouts and experimental CUDA paths may support a narrower matrix.
 - Budget model weights, KV cache, compute workspace, recurrent state, draft models, and MoE expert pools separately. A model that fits in system RAM may still exceed VRAM.
 - Establish deterministic output before tuning performance. Change one memory or execution control at a time.

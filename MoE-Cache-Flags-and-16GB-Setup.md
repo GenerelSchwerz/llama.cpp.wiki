@@ -5,12 +5,15 @@
 > [!IMPORTANT]
 > **CUDA REQUIRED:** Every MoE-cache flag on this page is for an NVIDIA CUDA build. Do not use these cache flags with ROCm/HIP, Vulkan, Metal, SYCL, CPU-only, or another non-CUDA backend; they do not provide the documented cache path there.
 
+> [!IMPORTANT]
+> **USE `--load-mode none` FOR PERFORMANCE TUNING:** This is the recommended MoE-cache setup because it preserves grouped decode and its speedup. Use mmap only when the complete cold expert source cannot fit in system RAM. mmap falls back to the slower established cached decode implementation. The pinned L2 can reduce repeated mmap misses, but it does not restore grouped decode.
+
 ## MoE-cache flags
 
 | Flag | Default | Meaning and constraints |
 | --- | --- | --- |
-| [CUDA MoE expert cache](CUDA-MoE-Expert-Cache): `--moe-expert-cache-size N` | `0` | Keep `N` routed expert slabs per cached expert tensor on its owning CUDA device, with LRU eviction. `0` disables the cache; negative values are rejected. This is not a process-wide slot count. |
-| [Pinned mmap L2](MoE-Host-Sources-and-Pinned-L2): `--moe-expert-cache-l2-pinned-mb N` | `0` MiB | Set the total pinned-host L2 budget for memory-mapped expert sources. It requires the main cache. The budget is divided among eligible banks and disables itself if pinned allocation fails. |
+| [CUDA MoE expert cache](CUDA-MoE-Expert-Cache): `--moe-expert-cache-size N` | `0` | Keep `N` routed expert slabs per cached expert tensor on its owning CUDA device. Grouped decode defaults to decaying frequency with LRU ties; prefill and the established cached path retain their existing replacement policy. `0` disables the cache; negative values are rejected. This is not a process-wide slot count. |
+| [Pinned mmap L2](MoE-Host-Sources-and-Pinned-L2): `--moe-expert-cache-l2-pinned-mb N` | `0` MiB | Set the total pinned-host L2 budget for memory-mapped expert sources. Use it only when mmap is required. It requires the main cache, divides the budget among eligible banks, and disables itself if pinned allocation fails. It does not enable grouped decode. |
 | [MoE cache diagnostics](MoE-Cache-Diagnostics): `--experimental-logs` | Off | Emit detailed cache, grouped-path, transfer, matrix-dispatch, L2, and page-residency diagnostics. Omit it in ordinary production use. Basic cache summaries remain available. |
 
 <details>
@@ -31,13 +34,16 @@ Automatic cache features have individual pages for [prefetch and overflow stagin
 | Option | Why it matters |
 | --- | --- |
 | `-fit off` | Required for manual cache sizing because automatic fit does not account for expert-cache pools. |
-| `--load-mode none` | Uses non-mmap model loading. Prefer it as the performance baseline when the complete cold expert source fits in system RAM. The older `--no-mmap` spelling is deprecated. |
-| `--load-mode mmap` | Keeps file-backed sources. It lowers committed anonymous RAM but can introduce page faults. Use the optional L2 only after measuring mmap misses. |
+| `--load-mode none` | Recommended. Uses non-mmap model loading and keeps grouped decode available when the graph and cache geometry qualify. The complete cold expert source must fit in system RAM. The older `--no-mmap` spelling is deprecated. |
+| `--load-mode mmap` | RAM-constrained fallback. Keeps file-backed sources, loses grouped decode, and uses the slower established cached decode implementation. It can also introduce page faults. Add the optional L2 only after measuring mmap misses. |
+| `--load-mode auto` | Usually selects mmap. Set `--load-mode none` explicitly when tuning grouped decode so the loader does not silently select the slower mmap path. |
 | [`--live-context-workspace`](Llama-Dev-Flags-and-16GB-Setup) | Inherited from `llama/dev`; grows supported attention workspace with live padded KV extent. It does not resize expert pools. |
 | `--phase-aware-workspace` | Inherited from `llama/main`; changes prompt/generation workspace lifetime, not expert cache size. |
 | `--cpu-moe`, `--n-cpu-moe` | The cache placement override wins for matching routed expert tensors whenever cache size is nonzero. Do not combine them expecting those same tensors to execute as ordinary CPU MoE. |
 
-`--lazy-mode on` requires mmap and applies only to tensors marked for on-demand disk reads. It is not a substitute for the MoE expert cache and should not be combined with `--load-mode none`.
+`--lazy-mode on` applies only to tensors that the model marks for on-demand reads. The current loader creates their file mappings even with `--load-mode none`: the ordinary cold expert source can remain loaded while a large PLE/ngram table stays lazy. This is not whole-model mmap, and it does not by itself disable grouped expert decode. See the [verified Flash Next launch](Notable-Runs#launch-the-server) and the [loader implementation](https://github.com/GenerelSchwerz/llama.cpp/blob/b46f7f7a436f990932d3da3ec53380e2b9effc89/src/llama-model-loader.cpp). Follow [upstream documentation](https://github.com/ggml-org/llama.cpp) for the normal lazy-loading option; not every tensor or model supports lazy reads.
+
+Grouped replacement defaults to frequency-aware eviction. Set `GGML_CUDA_MOE_FREQUENCY=0` before starting the server to select LRU; leave it unset or set it to `1` to use the default. This diagnostic control does not enable predictive prefetch and does not reconstruct every aspect of an older binary. See [grouped decode](Grouped-MoE-Decode#replacement-policy).
 
 ## How slot sizing works
 
@@ -93,9 +99,9 @@ For `-np 4`, reserve context for all slots and consider a larger cache:
 
 The context is divided among server slots. A 64K total context with four slots is about 16K per slot. Cache 48 is only a starting point; use lower values if the model's tensor strides leave insufficient VRAM.
 
-### Memory-mapped source
+### Memory-mapped fallback
 
-Use mmap only when system RAM pressure or load time requires it:
+Use mmap only when the complete cold expert source cannot fit in system RAM:
 
 ```text
 --load-mode mmap
@@ -103,7 +109,7 @@ Use mmap only when system RAM pressure or load time requires it:
 --moe-expert-cache-l2-pinned-mb 2048
 ```
 
-The L2 consumes pinned system memory, not free storage. Compare with L2 disabled first. An SSD benchmark alone cannot predict runtime because page residency, reuse distance, PCIe traffic, and per-bank division all matter.
+This configuration uses the slower established cached decode implementation instead of grouped decode. The L2 consumes pinned system memory, not free storage. It can reduce repeat access costs for mmap misses, but it cannot restore the grouped speedup or make cold storage latency disappear. Compare with L2 disabled first. An SSD benchmark alone cannot predict runtime because page residency, reuse distance, PCIe traffic, and per-bank division all matter.
 
 ## Confirm the selected path
 
