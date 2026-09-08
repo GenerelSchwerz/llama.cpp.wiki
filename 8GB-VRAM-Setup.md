@@ -46,7 +46,7 @@ Apply changes in this order:
 2. Keep `-ub 512`; do not raise it while diagnosing memory.
 3. Lower `-c`, or keep Q8 KV if F16 was selected.
 4. Close other GPU applications and check actual free VRAM before launch.
-5. Use mmap only if system RAM cannot hold the complete model. Expect page residency and storage behavior to become part of performance.
+5. If system RAM cannot hold the complete model, use a smaller model. mmap is an alternative only with speculation disabled (`--spec-type none`); MoE-cache drafting requires `--load-mode none` and cannot use mmap. Expect page residency and storage behavior to affect non-speculative mmap performance.
 
 Do not reduce the cache below the routed experts required by a grouped row and then assume the grouped path remains active. Add `--experimental-logs` for one diagnostic request and check `moe-grouped-decode` as described in the [MoE cache flag guide](MoE-Cache-Flags-and-16GB-Setup#confirm-the-selected-path).
 
@@ -54,7 +54,7 @@ Do not reduce the cache below the routed experts required by a grouped row and t
 
 | RAM | Practical interpretation |
 | ---: | --- |
-| 16 GB | Too small for the verified Qwen and Ornith files with non-mmap loading. Use a smaller GGUF or mmap and accept storage sensitivity. |
+| 16 GB | Too small for the verified Qwen and Ornith files with non-mmap loading. Use a smaller GGUF; mmap is an alternative only with `--spec-type none`, not MoE-cache drafting. |
 | 24 GB | Borderline for the 17.4 GB Ornith file after OS and runtime allocations; not recommended for the 20.4 GB Qwen file. |
 | 32 GB | Practical minimum for the two verified 35B-class files in a dedicated process. |
 | 64 GB | Better for parallel services, larger GGUFs, filesystem cache, and a separate draft model. |

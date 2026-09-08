@@ -5,6 +5,9 @@
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The grouped MoE adaptation requires the CUDA expert cache. Ordinary MTP, model-backed drafting, and n-gram drafting remain upstream features and can be used without this branch where their normal backend support allows it.
 
+> [!IMPORTANT]
+> **NON-MMAP LOADING REQUIRED FOR MOE-CACHE DRAFTING:** Speculative decoding with an enabled expert cache only works with a load mode that does not use mmap for the expert source. Set `--load-mode none` explicitly. Do not use `mmap`, `mmap+mlock`, or leave `auto` to select mmap. This applies to MTP, separate-model drafting, and n-gram target verification. Pinned L2 does not make mmap compatible with required grouped execution.
+
 ## Covered work
 
 - Integrated `draft-mtp` can execute MTP rows and target verification through grouped cached MoE plans.

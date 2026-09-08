@@ -5,6 +5,9 @@ This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Se
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The draft expert cache and grouped speculative MoE execution require an NVIDIA CUDA build. Do not use `--spec-draft-moe-expert-cache-size` or the inherited MoE-cache flags on a non-CUDA backend. Use the normal `llama/dev` drafting implementation instead.
 
+> [!IMPORTANT]
+> **NON-MMAP LOADING REQUIRED FOR MOE-CACHE DRAFTING:** Speculative decoding with an enabled expert cache only works with a load mode that does not use mmap for the expert source. Set `--load-mode none` explicitly. Do not use `mmap`, `mmap+mlock`, or leave `auto` to select mmap. This applies to MTP, separate-model drafting, and n-gram target verification. Pinned L2 does not make mmap compatible with required grouped execution.
+
 ## Added flag
 
 | Flag | Default | Meaning and constraints |
@@ -20,7 +23,7 @@ This branch inherits every option from [`moe-cache`](MoE-Cache-Flags-and-16GB-Se
 
 All other cache flags, including `--moe-expert-cache-size`, `--moe-expert-cache-l2-pinned-mb`, and `--experimental-logs`, are documented on the [MoE Cache flags page](MoE-Cache-Flags-and-16GB-Setup). Select the drafting algorithm and its normal parameters using the exact binary's `--help`.
 
-Before tuning target or draft cache sizes, follow the base page's source-mode rule: use `--load-mode none` so grouped decode remains available. Use mmap and its optional pinned L2 only when the complete cold expert source cannot fit in system RAM; that path uses the slower established cached decode implementation, and L2 does not restore grouped decode.
+Before tuning target or draft cache sizes, use `--load-mode none -fit off`. The complete cold expert source must fit in system RAM and provide CUDA-accessible pinned backing; non-mmap loading is necessary but does not override the other grouped-execution requirements. If the model does not fit in RAM, use a smaller model or disable speculation with `--spec-type none` before using the base cache's mmap fallback. Do not use mmap as a fallback while MoE-cache drafting is enabled.
 
 The automatic additions are documented separately: [grouped MoE drafting](Grouped-MoE-Drafting), [atomic verification](Atomic-Speculative-Verification), [per-sequence limits](Per-Sequence-Draft-Limits), [retained MTP state](Retained-MTP-State), and [speculative graph variants](Speculative-MoE-Graph-Variants).
 
@@ -46,6 +49,8 @@ Start with the [recommended `moe-cache` setup](MoE-Cache-Flags-and-16GB-Setup#re
 Use the normal MTP model or sidecar configuration reported by `--help`, then begin at draft depth one:
 
 ```text
+--load-mode none
+-fit off
 --spec-type draft-mtp
 --spec-draft-n-max 1
 ```
@@ -85,7 +90,7 @@ For one diagnostic request, add `--experimental-logs`. The `moe-grouped-decode` 
 - `plan_reuses > 0` shows a compiled grouped plan was reused.
 - `host_calls > 0` shows that at least one speculative shape used host staging because direct routed rows exceeded slot capacity.
 - `required_unsupported=0`, `prepare_error=0`, and `finish_error=0` are required for a clean run.
-- A required-grouped error in the server log means the enabled cache and current graph shape are not compatible. Do not interpret it as an ordinary legacy fallback.
+- A required-grouped error in the server log means the enabled cache cannot execute the required grouped work. If `grouped decode selected legacy` is followed by `required grouped execution failed: grouped plan unavailable`, first check that the actual model load reports `load_mode = none`. mmap expert backing cannot satisfy this requirement. Do not interpret the error as an ordinary legacy fallback.
 
 Remove `--experimental-logs` for production and performance measurements.
 

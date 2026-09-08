@@ -7,6 +7,9 @@
 
 Audited wiki baseline: `a9ab8bdff` on 2026-09-04. It includes the ungated grouped-layout compatibility fix published on `moe-cache` as commit `71bc85d0e`.
 
+> [!IMPORTANT]
+> **NON-MMAP LOADING REQUIRED FOR MOE-CACHE DRAFTING:** Speculative decoding with an enabled expert cache only works with a load mode that does not use mmap for the expert source. Set `--load-mode none` explicitly. Do not use `mmap`, `mmap+mlock`, or leave `auto` to select mmap. This applies to MTP, separate-model drafting, and n-gram target verification. Pinned L2 does not make mmap compatible with required grouped execution.
+
 ## What it adds
 
 - [Grouped cached execution](Grouped-MoE-Drafting) for certified draft, MTP, and target-verification graphs.
@@ -52,7 +55,8 @@ No universal speed ratio is claimed. Compare against the same target, drafter, p
 ## Compatibility and limits
 
 - CUDA only for the expert-cache paths. Other backends retain their normal execution.
-- It inherits all model-layout, quantization, multi-GPU, mmap, LoRA, and tensor-override limits documented for [`moe-cache`](MoE-Cache).
+- It inherits the model-layout, quantization, multi-GPU, LoRA, and tensor-override limits documented for [`moe-cache`](MoE-Cache).
+- Its cached speculative path requires non-mmap expert loading: use `--load-mode none`. The base cache's mmap fallback is available only with speculation disabled (`--spec-type none`), not for required grouped draft, MTP, or target-verification work.
 - Required grouped execution still needs complete expert manifests and supported native CUDA kernels for every cached expert bank in the graph.
 - Row- and tensor-split sharding of one cached expert tensor is not implemented. Normal layer-split ownership can use device-local caches.
 - Server slot save and restore are not supported while speculative decoding is enabled.

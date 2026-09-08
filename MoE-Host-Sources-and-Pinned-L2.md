@@ -8,6 +8,9 @@ Cold expert slabs can come from fully loaded host memory or directly from a memo
 > [!IMPORTANT]
 > **KEEP `--load-mode none` UNLESS MMAP IS REQUIRED:** Non-mmap sources keep grouped decode available. mmap sources use the slower established cached decode implementation. The pinned L2 is an mmap-only mitigation for repeated source misses; it does not restore grouped decode.
 
+> [!IMPORTANT]
+> **MOE-CACHE DRAFTING REQUIRES NON-MMAP SOURCES:** Set `--load-mode none` explicitly when using an expert cache with speculative decoding. The mmap fallback described here applies only with speculation disabled (`--spec-type none`). MTP, separate-model drafting, and n-gram target verification require grouped execution and cannot use that fallback. Pinned L2 does not change this requirement.
+
 ## Non-mmap and mmap sources
 
 With `--load-mode none`, cold experts are loaded into host memory. The cache requests pinned host allocation where possible and falls back to ordinary CPU memory if pinning fails or `GGML_CUDA_NO_PINNED` is set. This is the recommended setup when the complete source fits system RAM because grouped decode remains available when the graph and cache geometry qualify.

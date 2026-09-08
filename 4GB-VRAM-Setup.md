@@ -187,7 +187,7 @@ The commands below keep the measured performance and memory settings. `--jinja` 
 - Qwen, Ornith, Gemma, GPT-OSS, and LFM produced grouped planner kernels in the selected profiles. Nemotron cache4 did not: four slots are below the routed group width, so it used the established cached tier. Its cache was active and still improved decode, but this is not grouped-path evidence.
 - Cache0 and positive-cache output hashes differ because the expert computation moves from CPU to GPU. This is the established placement-dependent numerical path. Each accepted run still had exact accounting, a deterministic repeatable output within its placement, and no malformed-output or runtime error.
 - These are short-context NP1 measurements. They do not prove a 64K context or parallel request pool fits in 4 GiB. Increase `-c` or `-np` only after measuring the new peak.
-- Non-mmap loading keeps the cold model source in system RAM. If the complete GGUF does not fit in RAM, mmap changes storage residency and can sharply change throughput.
+- Non-mmap loading keeps the cold model source in system RAM. If the complete GGUF does not fit in RAM, use a smaller model or use mmap only with speculation disabled (`--spec-type none`). MoE-cache drafting requires non-mmap expert loading (`--load-mode none`); mmap changes storage residency and can sharply change non-speculative throughput.
 
 ## System RAM planning
 

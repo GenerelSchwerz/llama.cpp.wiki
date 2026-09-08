@@ -69,7 +69,7 @@ These are setup recommendations, not measured rows. The tables above show the ex
 
 For the verified 12.1 to 20.4 GB files, 32 GB is a practical non-mmap minimum for one server. The 62.1 GiB test system provides much more room for operating-system cache, profiling artifacts, separate draft models, and parallel applications. Larger MoE GGUFs may require 64 GB or more even when the active GPU set stays under 16 GB.
 
-Use `--load-mode none` whenever the complete cold expert source fits in system RAM. It keeps grouped decode available and is the recommended tuning setup. Use mmap only when RAM limits require it: mmap uses the slower established cached decode implementation, and its optional pinned L2 cannot restore the grouped speedup. See the [MoE cache flags page](MoE-Cache-Flags-and-16GB-Setup) before changing either setting.
+Use `--load-mode none` whenever the complete cold expert source fits in system RAM. It keeps grouped decode available and is the recommended tuning setup. Use mmap only when RAM limits require it and speculation is disabled (`--spec-type none`): mmap uses the slower established cached decode implementation, and its optional pinned L2 cannot restore the grouped speedup. MoE-cache drafting requires non-mmap expert loading; set `--load-mode none` explicitly for MTP, separate-model drafting, and n-gram verification. See the [MoE cache flags page](MoE-Cache-Flags-and-16GB-Setup) before changing either setting.
 
 ## Community reports
 

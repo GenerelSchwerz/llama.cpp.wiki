@@ -8,6 +8,9 @@
 > [!IMPORTANT]
 > **USE `--load-mode none` FOR PERFORMANCE TUNING:** This is the recommended MoE-cache setup because it preserves grouped decode and its speedup. Use mmap only when the complete cold expert source cannot fit in system RAM. mmap falls back to the slower established cached decode implementation. The pinned L2 can reduce repeated mmap misses, but it does not restore grouped decode.
 
+> [!IMPORTANT]
+> **DRAFTING EXCEPTION:** The mmap fallback below is only for non-speculative execution (`--spec-type none`). On `moe-cache-drafting`, an enabled expert cache with MTP, separate-model drafting, or n-gram verification requires non-mmap expert sources. Set `--load-mode none` explicitly; mmap and its pinned L2 cannot satisfy required grouped execution. See the [drafting guide](MoE-Cache-Drafting-Flags-and-16GB-Setup).
+
 ## MoE-cache flags
 
 | Flag | Default | Meaning and constraints |
@@ -101,9 +104,10 @@ The context is divided among server slots. A 64K total context with four slots i
 
 ### Memory-mapped fallback
 
-Use mmap only when the complete cold expert source cannot fit in system RAM:
+Use mmap only for non-speculative execution when the complete cold expert source cannot fit in system RAM. This is not a supported MoE-cache drafting configuration:
 
 ```text
+--spec-type none
 --load-mode mmap
 --moe-expert-cache-size 32
 --moe-expert-cache-l2-pinned-mb 2048

@@ -5,6 +5,8 @@ A separately loaded MoE draft model can use a different expert-cache slot count 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** Both target and draft expert caches are CUDA allocations.
 
+Cached target and separate draft expert sources must use non-mmap loading. Set `--load-mode none` explicitly and follow the [drafting source-mode requirement](MoE-Cache-Drafting-Flags-and-16GB-Setup). Integrated MTP has the same requirement.
+
 ## Control
 
 `--spec-draft-moe-expert-cache-size N` sets slots per cached expert tensor for the separate draft model. If omitted, the draft inherits `--moe-expert-cache-size`. An explicit zero disables caching for the draft only. Integrated MTP uses target weights and therefore uses the target cache rather than allocating this independent draft pool.
