@@ -2,6 +2,8 @@
 
 These guides turn the fork's recorded measurements into starting configurations for common NVIDIA VRAM sizes. They cover ordinary llama.cpp placement and the CUDA-only MoE cache, but the detailed evidence is concentrated on MoE because that is where VRAM and system RAM interact most strongly.
 
+For a containerized CUDA build with host-mounted model files, use [Docker Compose for large MoE models](Docker-Compose-for-Large-MoE-Models).
+
 > [!IMPORTANT]
 > The 4, 8, and 12 GB entries are fits measured on a 16 GB GPU, not tests on physical lower-capacity cards. Driver reservations, display use, and allocator behavior can leave less usable memory on a smaller card. Start below the measured boundary when the application cannot use the full nominal capacity.
 

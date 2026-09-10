@@ -16,6 +16,7 @@ GenerelSchwerz llama.cpp extends llama.cpp with practical memory controls, CUDA 
 | --- | --- |
 | Choose the right code line | Compare the [five maintained branches](#choose-a-branch). |
 | Fit a model to your GPU | Open the [hardware setup guides](Hardware-Setup-Guides) for 4, 8, 12, and 16 GB configurations. |
+| Run a large MoE model with Docker | Use the [Docker Compose large-model guide](Docker-Compose-for-Large-MoE-Models) to build the fork and mount GGUF shards from the host. |
 | Tune MoE cache or load flags | Read the [MoE cache flags and setup guide](MoE-Cache-Flags-and-16GB-Setup) first, including the grouped-decode tradeoff between `--load-mode none` and mmap. |
 | Check a performance claim | Review the [owner-verified evidence ledger](Owner-Verified-Benchmark-Evidence) with workload, memory, and profiling details. |
 | Compare stock and fork behavior | Use the [benchmark comparison showcase](Benchmark-Comparison-Showcase). |
