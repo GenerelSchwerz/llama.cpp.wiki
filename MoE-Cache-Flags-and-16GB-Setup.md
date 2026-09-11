@@ -32,6 +32,17 @@ Library users can set `llama_model_params::moe_expert_cache_slots` instead of th
 
 Automatic cache features have individual pages for [prefetch and overflow staging](MoE-Prefetch-and-Overflow-Staging), [cached prefill](Cached-MoE-Prefill), [grouped decode](Grouped-MoE-Decode), [candidate manifests](MoE-Candidate-Manifests), [CUDA graph reuse](MoE-CUDA-Graph-Reuse), [ownership/parallelism](MoE-Cache-Ownership-and-Parallelism), [resident auxiliaries](Resident-MoE-Auxiliary-Banks), and [parallel MMQ compilation](Parallel-Mapped-MMQ-Compilation). The generic helper pages cover [execution certificates](Graph-Execution-Certificates), [draft context namespacing](Draft-Context-Namespace), and [dense penalty counts](Dense-Penalty-Counts).
 
+## Experimental server flags
+
+The following additions were checked at `822725bfd`; the older cache-option audit above is unchanged. Both flags default to off and are inherited by `moe-cache-drafting` and `qwen4exp-mtp`.
+
+| Flag | Environment variable | Scope |
+| --- | --- | --- |
+| `--ple-prefetch` | `LLAMA_ARG_PLE_PREFETCH` | Generic lazy-backed CPU row advice; Linux measured, Windows experimental and native performance-unvalidated. Unlike the expert-cache flags, this does not require CUDA. |
+| `--decode-overlap` | `LLAMA_ARG_DECODE_OVERLAP` | Eligible CUDA backend-sampled decode; MTP overlap is added on drafting branches, and Flash Next staged host inputs on `qwen4exp-mtp`. |
+
+See [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) for prerequisites, costs, disable instructions and Windows testing. Neither flag changes loading or cache size; PLE prefetch does not require overlap.
+
 ## Inherited options commonly used with the cache
 
 | Option | Why it matters |

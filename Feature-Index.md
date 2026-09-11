@@ -28,6 +28,15 @@ Published tips audited for this index:
 | [Capped MTP recurrent planes](Capped-MTP-Recurrent-Planes) | All five | Requires the sparse snapshot contract below |
 | [Sparse recurrent snapshots](Sparse-Recurrent-Snapshots) | All five | Model- and backend-gated; CUDA on the audited BeeLlama tip, CPU/CUDA/Vulkan on current `llama/main` and `llama/dev`, and CPU/CUDA on the audited MoE tips |
 
+## Experimental row prefetch and server overlap
+
+This section was checked separately at `moe-cache` `822725bfd`, `moe-cache-drafting` `eb735ff16`, and `qwen4exp-mtp` `1ee69796d`; it does not extend the older whole-index audit above.
+
+| Feature | Branches | Scope |
+| --- | --- | --- |
+| [Lazy PLE row prefetch](PLE-Prefetch-and-Decode-Overlap#lazy-ple-row-prefetch): `--ple-prefetch` | All three named branches | Generic CPU gather advice; Linux measured, Windows experimental/performance-unvalidated; no CUDA requirement |
+| [Decode overlap](PLE-Prefetch-and-Decode-Overlap#decode-overlap): `--decode-overlap` | All three named branches | CUDA backend-sampled decode; first MTP draft-step overlap on drafting branches; Flash Next staged host inputs on `qwen4exp-mtp` |
+
 ## Validation and diagnostics added to BeeLlama
 
 | Feature | Branches | Scope |
