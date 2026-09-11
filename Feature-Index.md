@@ -30,12 +30,13 @@ Published tips audited for this index:
 
 ## Experimental row prefetch and server overlap
 
-This section was checked separately at `moe-cache` `822725bfd`, `moe-cache-drafting` `eb735ff16`, and `qwen4exp-mtp` `1ee69796d`; it does not extend the older whole-index audit above.
+This section was checked separately at `moe-cache` `9bae00957`, `moe-cache-drafting` `1c26c3c21`, and `qwen4exp-mtp` `5800ba48f`; it does not extend the older whole-index audit above.
 
 | Feature | Branches | Scope |
 | --- | --- | --- |
 | [Lazy PLE row prefetch](PLE-Prefetch-and-Decode-Overlap#lazy-ple-row-prefetch): `--ple-prefetch` | All three named branches | Generic CPU gather advice; Linux measured, Windows experimental/performance-unvalidated; no CUDA requirement |
 | [Decode overlap](PLE-Prefetch-and-Decode-Overlap#decode-overlap): `--decode-overlap` | All three named branches | CUDA backend-sampled decode; first MTP draft-step overlap on drafting branches; Flash Next staged host inputs on `qwen4exp-mtp` |
+| [Decode boundary overlap](PLE-Prefetch-and-Decode-Overlap#decode-boundary-overlap): `--decode-boundary-overlap` | All three named branches | Opt-in CUDA graph updates and eligible boundary preparation overlap; disabled by default |
 
 ## Validation and diagnostics added to BeeLlama
 

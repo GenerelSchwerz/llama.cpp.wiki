@@ -29,7 +29,7 @@ The automatic additions are documented separately: [grouped MoE drafting](Groupe
 
 ## Experimental overlap and PLE flags
 
-At `eb735ff16`, this branch inherits `--ple-prefetch` and `--decode-overlap`, both off by default. PLE prefetch is generic lazy-row advice, not expert prefetch, and does not require CUDA or speculation. Windows support is experimental and native performance-unvalidated.
+At `1c26c3c21`, this branch inherits `--ple-prefetch`, `--decode-overlap`, and `--decode-boundary-overlap`, all off by default. Use the boundary option alongside decode overlap; it requires a restart and does not establish MTP performance or output equivalence. PLE prefetch is generic lazy-row advice, not expert prefetch, and does not require CUDA or speculation. Windows support is experimental and native performance-unvalidated.
 
 With `--spec-type draft-mtp`, decode overlap can queue the first next-draft step while the CPU handles accepted output. It has separate eligibility and memory requirements; it does not change target verification or guarantee higher throughput. The Flash Next staged host-embedding target-only path is on `qwen4exp-mtp`, not this branch. See [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) for the branch matrix, restrictions and testing checklist.
 

@@ -34,14 +34,15 @@ Automatic cache features have individual pages for [prefetch and overflow stagin
 
 ## Experimental server flags
 
-The following additions were checked at `822725bfd`; the older cache-option audit above is unchanged. Both flags default to off and are inherited by `moe-cache-drafting` and `qwen4exp-mtp`.
+The following additions were checked at `9bae00957`; the older cache-option audit above is unchanged. All three flags default to off and are inherited by `moe-cache-drafting` and `qwen4exp-mtp`.
 
 | Flag | Environment variable | Scope |
 | --- | --- | --- |
 | `--ple-prefetch` | `LLAMA_ARG_PLE_PREFETCH` | Generic lazy-backed CPU row advice; Linux measured, Windows experimental and native performance-unvalidated. Unlike the expert-cache flags, this does not require CUDA. |
 | `--decode-overlap` | `LLAMA_ARG_DECODE_OVERLAP` | Eligible CUDA backend-sampled decode; MTP overlap is added on drafting branches, and Flash Next staged host inputs on `qwen4exp-mtp`. |
+| `--decode-boundary-overlap` | `LLAMA_ARG_DECODE_BOUNDARY_OVERLAP` | Opt into eligible CUDA graph updates and overlap boundary preparation; use with `--decode-overlap`. |
 
-See [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) for prerequisites, costs, disable instructions and Windows testing. Neither flag changes loading or cache size; PLE prefetch does not require overlap.
+See [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) for prerequisites, costs, disable instructions and Windows testing. These flags do not change loading or cache size; PLE prefetch does not require overlap.
 
 ## Inherited options commonly used with the cache
 
