@@ -35,6 +35,31 @@ On September 14, 2026, unified `moe-cache` commit [`925933801`](https://github.c
 
 The response used all 1,024 generated tokens in the model's reasoning channel and did not reach final content before the length limit. The reasoning was coherent deployment planning, but this run is published as a decode-throughput result rather than a completed-answer example. The earlier 47.00 tok/s run below remains the better output-quality reproduction because its reasoning budget forces a final answer.
 
+### Second benchmark: 7,382-token prefill
+
+The second cold launch kept the same source, model, full pinning, cache80, 64K Q8 context, and acceleration flags. It replaced the 158-token request with the established long-context documentation dossier and limited generation to 64 tokens so request time remained dominated by prompt processing.
+
+| Measurement | Result |
+| --- | ---: |
+| Prefill throughput, server timing | **442.35 tok/s** |
+| Prefill time | 16.688 s |
+| Decode throughput, server timing | 48.52 tok/s |
+| Decode time | 1.299 s |
+| Time to first generated text | 16.705 s |
+| Total request wall time | 18.009 s |
+| Input / generated / total tokens | 7,382 / 64 / 7,446 |
+| Context capacity / simultaneous requests | 65,536 / 1 |
+| Loaded / peak GPU memory | 14,681 / 15,571 MiB |
+| Tensor caches / grouped layers covered | 144 / 48 of 48 |
+| Decode overlap queued / discarded | 63 / 0 |
+| Grouped fallback / rollback / errors | 0 / 0 / 0 |
+| Cache hits / misses / evictions | 121,998 / 143,608 / 132,271 |
+| Completion | 64 tokens; `length` stop |
+
+The prompt is 27,609 bytes of real llama.cpp documentation followed by the same deployment-planning task, with SHA-256 `7b14ea48a1fbc13672693fb2606af5cfcca80de913c95f97580924c61dd5dcb4`. Runtime telemetry recorded 2,538 prefill cache operations, zero CPU packing, zero staging tiles, and zero upload errors. Backend-sampled overlap, Flash Next staged inputs, and staged PLE prefetch all activated after prefill.
+
+To reproduce this arm, use the exact unified launch below with `-n 64` and send the long fixture as one user message. The 7,382 tokens span multiple 512-token microbatches, so this is one observed prefill result rather than a deterministic average or a claim of exact output parity with another build. The 48.52 tok/s decode figure covers only 64 tokens at a deeper context and is secondary to the prefill measurement.
+
 ### Enabled feature composition
 
 The launch requested the complete applicable non-MTP composition:
