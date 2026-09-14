@@ -2,6 +2,98 @@
 
 This page records reproducible runs on GenerelSchwerz's hardware. Use the [hardware setup guides](Hardware-Setup-Guides) for broader recommendations and the [benchmark comparison showcase](Benchmark-Comparison-Showcase) for stock-versus-fork tests.
 
+## Qwen3.8 Flash Next: 55.54 tok/s with 64K Q8 context and full pinning
+
+On September 14, 2026, unified `moe-cache` commit [`925933801`](https://github.com/GenerelSchwerz/llama.cpp/commit/92593380102129b68a5c526d83cb59eb608a0b6d) generated **1,024 tokens at 55.54 tok/s** with a 65,536-token Q8 K/V context allocation. This was the first request after a `--no-warmup` launch. Its 158-token prompt fits within the 512-token microbatch, so the initial decode result does not depend on a multi-batch long prefill.
+
+> [!IMPORTANT]
+> **64K is the allocated context capacity, not the prompt depth.** This result measures initial decode after a 158-token prompt. It does not claim 55.54 tok/s at 64K of populated context.
+>
+> **This is a true full-pin run.** The launch omits `--moe-expert-cache-host-pinned-mb`, so the complete 53,237.50 MiB expert backing is pinned. It is suitable for a 64 GB-class Linux host that permits that allocation. It is not evidence that Windows WDDM will grant the same pin.
+
+### Unified-run results
+
+| Measurement | Result |
+| --- | ---: |
+| Prefill throughput, server timing | **115.86 tok/s** |
+| Prefill time | 1.364 s |
+| Decode throughput, server timing | **55.54 tok/s** |
+| Decode throughput, streamed client timing | **55.54 tok/s** |
+| Time to first generated text | 1.390 s |
+| Decode window | 18.419 s |
+| Total request wall time | 19.814 s |
+| Input / generated / total tokens | 158 / 1,024 / 1,182 |
+| Context capacity / simultaneous requests | 65,536 / 1 |
+| KV cache types | Q8_0 K / Q8_0 V |
+| Loaded / peak GPU memory | 14,681 / 15,145 MiB |
+| GPU cache slots per expert tensor | 80 |
+| Tensor caches / grouped layers covered | 144 / 48 of 48 |
+| Decode overlap queued / discarded | 1,023 / 0 |
+| Grouped fallback / rollback / errors | 0 / 0 / 0 |
+| Cache hits / misses / evictions | 30,957 / 20,847 / 9,510 |
+| Completion | 1,024 tokens; `length` stop |
+
+The response used all 1,024 generated tokens in the model's reasoning channel and did not reach final content before the length limit. The reasoning was coherent deployment planning, but this run is published as a decode-throughput result rather than a completed-answer example. The earlier 47.00 tok/s run below remains the better output-quality reproduction because its reasoning budget forces a final answer.
+
+### Enabled feature composition
+
+The launch requested the complete applicable non-MTP composition:
+
+- backend sampling;
+- decode overlap;
+- decode-boundary overlap;
+- Flash Next staged token and PLE inputs;
+- lazy PLE row prefetch;
+- phase-aware workspace;
+- live-context workspace;
+- the cache's grouped expert prefetch and cache80 policy.
+
+Runtime logs confirmed backend-sampled decode overlap, Flash Next staged inputs, staged PLE prefetch, 1,018 CUDA graph reuses, and grouped execution for all 49,104 routed group calls. Predictive host prepacking was requested with `GGML_CUDA_MOE_EARLY_ROUTER=1`, then correctly reported `disabled reason=no adjacent staged groups`: full pinning has no pageable expert groups to stage. MTP was disabled.
+
+### Exact unified launch
+
+Build commit `92593380102129b68a5c526d83cb59eb608a0b6d` as a Release CUDA build for the target GPU. The measured local binaries had these hashes:
+
+```text
+llama-server:     7c815c4e48383b935356e6d33fb7f784b464a6a508d1996fcbd58b0becdeefd0
+libggml-cuda.so:  04d343c676e9a38771208933285164edb8634f35aec9eadef6769fce4bcb8399
+libllama.so:      c4235c320f0d293d28d7fef8d337642372a7e0700c47cc798b28902b0f48d466
+```
+
+Use the same Q3_K_XL model revision and hardware described in [the earlier public run](#get-the-same-public-source-and-model) and [exact test machine](#exact-test-machine). Start the server without a warmup request:
+
+```sh
+env \
+  CUDA_VISIBLE_DEVICES=0 \
+  GGML_CUDA_MOE_EARLY_ROUTER=1 \
+  GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD=1 \
+  LD_LIBRARY_PATH="$PWD/build/bin" \
+./build/bin/llama-server \
+  --offline \
+  --model ./models/Qwen3.8-Flash-Next-GGUF/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf \
+  --spec-type none \
+  -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
+  -ngl all -fa on -fit off \
+  --load-mode none --lazy-mode on \
+  --moe-expert-cache-size 80 \
+  -ctk q8_0 -ctv q8_0 -kvo \
+  --cache-ram 0 --jinja --no-warmup \
+  --backend-sampling \
+  --decode-overlap \
+  --decode-boundary-overlap \
+  --ple-prefetch \
+  --phase-aware-workspace \
+  --live-context-workspace \
+  --experimental-logs \
+  -n 1024 \
+  --alias moe-cache-all-flags-fullpin-64k \
+  --host 127.0.0.1 --port 8080
+```
+
+Do not add `--reasoning-budget` to this exact benchmark. The reasoning-budget sampler is incompatible with backend sampling and would make the request fall back from decode overlap. Send the same one-message prompt shown in [the exact chat request below](#send-the-exact-chat-request), with `model` changed to `moe-cache-all-flags-fullpin-64k`. Keep temperature zero, seed 12345, `cache_prompt: false`, and `max_tokens: 1024`.
+
+This was one unprofiled run, not an average or a claim about populated 64K performance. The request completed with exact token accounting, the server reported no runtime errors, and the harness verified clean process, port, and GPU teardown.
+
 ## Qwen3.8 Flash Next: 47.00 tok/s on public moe-cache
 
 On September 7, 2026, a clean build of public `moe-cache` generated **1,024 tokens at 47.00 tok/s** from a 158-token deployment-planning chat. The model produced reasoning, a rollout checklist, and shell code. This run uses **no predictive expert prefetch and no speculative decoding**. It retains the branch's default frequency-aware cache replacement.
