@@ -1,6 +1,6 @@
 # MoE cache benchmarks: stock llama.cpp vs the fork
 
-This is the public index for reproducible MoE cache measurements on one RTX 5070 Ti 16 GB system. Each model page leads with the tested launch commands and raw measurements. Internal result-directory paths are intentionally omitted because readers outside the test machine cannot use them.
+Use this index to reproduce MoE cache measurements from one RTX 5070 Ti 16 GB system. Each model page starts with commands and raw results. It omits machine-local artifact paths.
 
 ## Tested builds
 
@@ -17,8 +17,8 @@ This is the public index for reproducible MoE cache measurements on one RTX 5070
 | Driver / CUDA toolkit | 610.57.04 / CUDA 13.3 |
 | CPU threads | 12 |
 | System RAM | About 62 GiB |
-| Common settings | CUDA, flash attention, F16 KV, `--no-mmap`, `--no-warmup`, temperature 0, seed 12345 |
-| Safety ceiling | 15,872 MiB process VRAM; runs at or above the ceiling were rejected |
+| Common settings | CUDA, flash attention, F16 KV, `--load-mode none`, `--no-warmup`, temperature 0, seed 12345 |
+| Safety ceiling | 15,872 MiB process VRAM; the harness rejected runs at or above it |
 
 ## How to read the results
 
@@ -109,6 +109,6 @@ The LFM run stopped without legacy fallback. Its near-close memory envelope rule
 | NP4 decode | Aggregate completion throughput across four concurrent requests |
 | Peak VRAM | Highest measured process VRAM during the run |
 
-The server launch blocks include every model and performance-affecting flag from the measured runs. Executable/model paths and arbitrary ports are made portable, while the provenance environment fields and `nsys profile` wrapper are omitted. Measurements were collected under Nsight Systems. Sampling was sent in the completion request: temperature 0, top-p 1, min-p 0, seed 12345, and the output limit shown on each page.
+The launch blocks include every model and performance flag from each run. They replace machine-local paths and ports and omit provenance variables and the `nsys profile` wrapper. Nsight Systems traced every measurement. Completion requests set temperature 0, top-p 1, min-p 0, seed 12345, and the listed output limit.
 
 See [Future model coverage](Benchmark-Future-Coverage) for missing architecture and quant coverage.

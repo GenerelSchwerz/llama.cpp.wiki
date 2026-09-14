@@ -6,7 +6,7 @@ Partial target residency keeps a selected number of independently owned attentio
 
 Use `--no-kv-offload --kv-gpu-layers N`. `N=0` leaves all supported attention-KV layers under the host policy. Raising `N` spends VRAM to reduce host traffic. The budget counts independently owned eligible layers; shared KV follows its real owner and is not double-counted.
 
-The placement plan is resolved once and reused by allocation, capability checks, store planning, and precision-tail handling. Specialized cache implementations that cannot represent the split must decline it rather than silently inventing a different layout.
+The runtime resolves one placement plan and reuses it for allocation, capability checks, store planning, and precision tails. Specialized caches must decline a split they cannot represent.
 
 > [!NOTE]
 > **Backend scope:** This is not CUDA-only. Actual device placement depends on the cache layout and backend buffer types. Verify the startup allocation report for the chosen model.

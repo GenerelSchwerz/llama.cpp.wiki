@@ -1,13 +1,13 @@
 # CUDA VMM allocation telemetry
 
-The BeeLlama validation line adds opt-in CUDA virtual-memory telemetry to `llama-bench`. It records live, mapped, and high-water CUDA VMM allocation state together with device, accelerator-host, and ordinary-host allocation classes. Its purpose is to distinguish a smaller logical reservation from memory that the CUDA driver has actually unmapped.
+BeeLlama's validation path can report live, mapped, and high-water CUDA VMM allocation from `llama-bench`. Use it to distinguish smaller logical reservations from pages the driver actually unmapped.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** These counters describe CUDA VMM behavior. They are not a portable allocator metric and have no meaning for a non-CUDA build.
 
 ## Behavior
 
-The telemetry remains dormant unless explicitly requested by the benchmark's `--kv-memory` reporting path. It does not change allocation, trimming, model arithmetic, or server behavior. Measurements should be taken at defined checkpoints because a reusable backend pool can retain mappings after one graph has released its logical allocation.
+Request it through `llama-bench --kv-memory`. It never changes allocation or arithmetic. Measure at defined checkpoints because backend pools can retain mappings after logical release.
 
 This is separate from [live-context workspace](Live-Context-Workspace): live-context sizing is a runtime allocation policy, while VMM telemetry is an observation tool used to prove whether physical device mappings followed the logical change.
 

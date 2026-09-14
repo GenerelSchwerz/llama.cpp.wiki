@@ -1,12 +1,12 @@
 # Phase-aware workspace
 
-Prompt processing and token generation usually need different compute-buffer shapes. Without phase-aware allocation, target and MTP schedulers can retain reservations sized for their largest observed prompt geometry even while later generation uses much smaller batches. This feature changes the lifetime of transient compute backing so compatible sequential contexts share the maximum active requirement instead of summing independent peaks.
+Prompt and decode need different compute-buffer shapes. Phase-aware allocation lets compatible sequential target and MTP contexts share the largest active requirement instead of retaining both peaks.
 
 ## Control and lifecycle
 
-Enable it with `--phase-aware-workspace`. The default is off. At a phase boundary, each participating scheduler publishes its exact per-buffer-type allocation plan. Growth happens immediately. Shrink waits until every active member has published for the new epoch, preventing one context from releasing storage still referenced by another. Generation changes invalidate captured addresses, and a later prompt regrows the prompt reservation.
+Enable `--phase-aware-workspace`; the default is off. Each scheduler publishes its buffer plan at a phase boundary. Growth happens immediately. Shrink waits for every active member, so one context cannot release storage still in use. A later prompt regrows the reservation.
 
-The feature does not change model weights, KV capacity, cache precision, recurrent-state size, sampling, or physical ubatch. It can be combined with [live-context workspace](Live-Context-Workspace): phase-aware sizing chooses the active token geometry, while live-context sizing bounds attention by the live KV extent.
+The flag changes transient workspace only. Combine it with [live-context workspace](Live-Context-Workspace): phase-aware sizing follows token geometry, while live-context sizing follows live KV extent.
 
 > [!NOTE]
 > **Backend scope:** The shared/resizable allocator contract is backend-generic. Actual physical memory return depends on the backend allocator. Do not equate a smaller logical reservation with an identical drop in driver-reported VRAM on every backend.

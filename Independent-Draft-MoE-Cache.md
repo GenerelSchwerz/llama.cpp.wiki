@@ -5,7 +5,7 @@ A separately loaded MoE draft model can use a different expert-cache slot count 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** Both target and draft expert caches are CUDA allocations.
 
-Cached target and separate draft expert sources must use non-mmap loading. Set `--load-mode none` explicitly and follow the [host-source requirement](MoE-Host-Sources-and-Pinned-L2). Integrated MTP has the same requirement.
+Use `--load-mode none` for the allocated-host performance baseline and follow the [host-source and partial-pinning guide](MoE-Host-Sources-and-Partial-Pinning). Integrated MTP uses the target model's cache rather than this independent draft cache.
 
 ## Control
 

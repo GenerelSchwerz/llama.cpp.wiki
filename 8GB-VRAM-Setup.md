@@ -1,12 +1,15 @@
 # 8 GB VRAM setup
 
-This page is a conservative starting point for one NVIDIA GPU with about 8 GB VRAM. The MoE cache sections require [`moe-cache`](MoE-Cache) built with CUDA.
+Use this conservative starting point for one NVIDIA GPU with about 8 GB VRAM. Build [`moe-cache`](MoE-Cache) with CUDA.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** Do not use `--moe-expert-cache-size` on Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend. The ordinary placement guidance remains available on other supported backends.
 
+> [!IMPORTANT]
+> **WINDOWS USERS:** Follow [Windows WDDM partial-pinning setup](Windows-WDDM-Partial-Pinning) before copying a MoE launch from this page.
+
 > [!WARNING]
-> The supporting runs were made on a 16 GB RTX 5070 Ti and measured below 8,192 MiB. They were not run on a physical 8 GB card. The Qwen result peaked at 7,539 MiB, which is too close to the nominal limit to copy unchanged onto a display GPU.
+> The owner measured these ceilings on a 16 GB RTX 5070 Ti, not a physical 8 GB card. The Qwen run peaked at 7,539 MiB; start lower on a display GPU.
 
 ## Recommended start
 
@@ -46,31 +49,17 @@ Apply changes in this order:
 2. Keep `-ub 512`; do not raise it while diagnosing memory.
 3. Lower `-c`, or keep Q8 KV if F16 was selected.
 4. Close other GPU applications and check actual free VRAM before launch.
-5. If system RAM cannot hold the complete model, use a smaller model. mmap is an alternative only with speculation disabled (`--spec-type none`); MoE-cache drafting requires `--load-mode none` and cannot use mmap. Expect page residency and storage behavior to affect non-speculative mmap performance.
+5. If system RAM cannot hold the allocated model, prefer a smaller model. An mmap deployment remains file-backed and can use the unified host budget, but page residency and storage behavior can dominate both target and speculative performance.
 
-Do not reduce the cache below the routed experts required by a grouped row and then assume the grouped path remains active. Add `--experimental-logs` for one diagnostic request and check `moe-grouped-decode` as described in the [MoE cache flag guide](MoE-Cache-Flags-and-16GB-Setup#confirm-the-selected-path).
+Do not reduce the cache below the routed experts required by a grouped row and then assume the grouped path remains active. Add `--experimental-logs` for one diagnostic request and check `moe-grouped-decode` as described in the [MoE cache flag guide](MoE-Cache-Flags-and-16GB-Setup#verify-the-path).
 
 ## System RAM choices
 
 | RAM | Practical interpretation |
 | ---: | --- |
-| 16 GB | Too small for the verified Qwen and Ornith files with non-mmap loading. Use a smaller GGUF; mmap is an alternative only with `--spec-type none`, not MoE-cache drafting. |
+| 16 GB | Too small for the verified Qwen and Ornith files with non-mmap loading. Use a smaller GGUF. A mapped source may fit, but page faults and staging can dominate and must be tested with the intended target or speculative workload. |
 | 24 GB | Borderline for the 17.4 GB Ornith file after OS and runtime allocations; not recommended for the 20.4 GB Qwen file. |
 | 32 GB | Practical minimum for the two verified 35B-class files in a dedicated process. |
 | 64 GB | Better for parallel services, larger GGUFs, filesystem cache, and a separate draft model. |
-
-## Community reports
-
-No community result has been accepted yet. Add reports separately from the owner-verified table.
-
-Each report should include:
-
-- reporter and date;
-- GPU, available VRAM, and system RAM;
-- exact model link, filename, and quant;
-- branch, commit, and full command;
-- prompt tokens, output tokens, parallelism, prefill rate, and decode rate;
-- loaded and peak VRAM;
-- correctness notes and a log or profile link.
 
 [All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)

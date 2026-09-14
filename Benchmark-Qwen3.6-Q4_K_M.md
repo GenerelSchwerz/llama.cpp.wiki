@@ -1,6 +1,6 @@
 # Qwen3.6 MoE Q4_K_M benchmarks
 
-Two Qwen3.6 MoE models were measured: the public 35B-A3B quant and the 28B REAP.i1 variant.
+The benchmark covers the public 35B-A3B quant and the 28B REAP.i1 variant.
 
 | Model | Download | SHA-256 |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock
 
 ## Qwen3.6 35B launch commands
 
-Set the paths first. The result collection used arbitrary high ports; port 8080 is used here for a directly usable command.
+Set the paths first. These portable commands use port 8080 instead of the high ports from the harness.
 
 ```bash
 STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server
@@ -30,7 +30,7 @@ TOKENS=512
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n "$TOKENS" \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 20 \
   --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -39,14 +39,14 @@ CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
 # Fork B: cache disabled
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n "$TOKENS" \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 20 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
 # Fork C: cache enabled. This is the measured cache132 variant.
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n "$TOKENS" \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 20 \
   --moe-expert-cache-size 132 --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -107,21 +107,21 @@ MODEL=/path/to/Qwen3.6-28B-REAP.i1-Q4_K_M.gguf
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 12 \
   --cache-ram 0 --spec-type none --log-colors off
 
 # Fork B: use the same command and CACHE_SERVER, plus cache size 0.
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 12 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
 # Fork C: matched-VRAM cache144 variant.
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 12 \
   --moe-expert-cache-size 144 --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -141,5 +141,5 @@ Workload: 7,288 prompt + 512 generated tokens, NP1.
 
 - Same-placement/full-GPU controls require exact output equality. The retained cache0 controls meet that rule.
 - Positive-cache runs change CPU/GPU expert placement. Their token differences are expected numerical-path differences; the outputs were checked for coherence.
-- A stock `--n-cpu-moe 18` 35B attempt was rejected after CUDA OOM near the 15.5 GiB safety ceiling.
-- A cache256 35B attempt was rejected after CUDA allocation failure.
+- The harness rejected stock `--n-cpu-moe 18` after CUDA OOM near the 15.5 GiB ceiling.
+- The harness rejected cache256 after CUDA allocation failure.

@@ -1,9 +1,12 @@
 # 12 GB VRAM setup
 
-This page targets one NVIDIA GPU with about 12 GB VRAM. It is most useful for long single-stream MoE workloads and conservative speculative decoding. The MoE cache features require CUDA.
+Use this guide for one NVIDIA GPU with about 12 GB VRAM, especially for long NP1 MoE workloads or conservative drafting.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** Do not use the expert-cache flags on a non-CUDA backend. These are fits measured on a 16 GB RTX 5070 Ti, not physical 12 GB GPU tests. The GPT-OSS run peaked at 11,475 MiB, only 813 MiB below a nominal 12 GiB boundary. Use its safer starting values before replaying the measured geometry.
+
+> [!IMPORTANT]
+> **WINDOWS USERS:** Follow [Windows WDDM partial-pinning setup](Windows-WDDM-Partial-Pinning) before copying a MoE launch from this page.
 
 ## Recommended target-only starts
 
@@ -64,20 +67,6 @@ For a first NP4 attempt:
 -ctk q8_0 -ctv q8_0
 ```
 
-This is a conservative starting geometry, not a benchmarked row. Confirm per-slot context, exact output accounting, aggregate decode, and peak VRAM.
-
-## Community reports
-
-No community result has been accepted yet.
-
-Each report should include:
-
-- reporter and date;
-- GPU, available VRAM, and system RAM;
-- exact model link, filename, and quant;
-- branch, commit, and full command;
-- prompt tokens, output tokens, parallelism, prefill rate, and decode rate;
-- loaded and peak VRAM;
-- correctness notes and a log or profile link.
+Treat this as a conservative starting geometry, not a benchmark. Confirm per-slot context, output accounting, aggregate decode, and peak VRAM.
 
 [All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Home](Home)

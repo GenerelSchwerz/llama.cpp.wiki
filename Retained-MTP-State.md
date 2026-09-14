@@ -4,7 +4,7 @@ One-layer integrated MTP normally computes a draft token and later needs the cor
 
 ## Eligibility and lifecycle
 
-Retention is enabled only when the MTP context is independently owned, has one MTP layer, and the observed positions, input token, draft token, row structure, and memory boundary match exactly. Shared-memory models and incompatible shapes use established behavior.
+The runtime retains state only for an independently owned, one-layer MTP context whose positions, tokens, row structure, and memory boundary match exactly. Shared-memory models and incompatible shapes keep the established path.
 
 After target verification, accepted suffix updates from multiple active sequences are gathered into one bounded finalization batch. Rejected or invalid retained states are removed, and deferred state is cleared when a server slot is released. Any mismatch declines retention rather than applying hidden state to the wrong sequence.
 

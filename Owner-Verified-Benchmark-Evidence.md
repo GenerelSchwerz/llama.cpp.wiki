@@ -1,10 +1,10 @@
 # Owner-verified benchmark evidence
 
-This page is the evidence ledger behind the [4 GiB](4GB-VRAM-Setup), [8 GB](8GB-VRAM-Setup), [12 GB](12GB-VRAM-Setup), and [16 GB](16GB-VRAM-Setup) setup guides. It preserves workload geometry beside every prefill and decode number so a memory fit is not mistaken for a universal speed claim. The listed runs were recorded in August and September 2026.
+Use this evidence ledger behind the [4 GiB](4GB-VRAM-Setup), [8 GB](8GB-VRAM-Setup), [12 GB](12GB-VRAM-Setup), and [16 GB](16GB-VRAM-Setup) guides. Every rate includes its workload geometry. The owner recorded these runs in August and September 2026.
 
 ## Acceptance rules
 
-A row is listed as verified by GenerelSchwerz only when the preserved local result shows:
+A verified row must show:
 
 - successful health and request completion;
 - the exact requested completion-token count and `length` stop;
@@ -114,6 +114,6 @@ These rows used source revision `b6168db836` and a local mixed Q8-dense/NVFP4-ex
 
 ## Community evidence policy
 
-Community results belong on the matching hardware page, not in the owner-verified tables. A useful report includes the exact model link, file or quant, branch commit, complete command, GPU and system RAM, prompt and output token counts, parallelism, prefill and decode rates, loaded and peak VRAM, correctness notes, and a log or profile link.
+Keep community results from this fork separate from owner-verified tables. Require the exact model, quant, commit, command, hardware, token counts, parallelism, rates, VRAM, correctness notes, and a durable log.
 
 [All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Home](Home)

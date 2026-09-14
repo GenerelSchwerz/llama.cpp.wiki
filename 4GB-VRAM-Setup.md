@@ -1,12 +1,15 @@
 # 4 GiB VRAM setup
 
-This page provides measured single-request starting points for the CUDA MoE cache on a 4 GiB VRAM budget. Every accepted row peaked at or below **4,096 MiB**.
+Use these measured NP1 configurations to target a 4 GiB process-VRAM ceiling. Every listed run peaked at or below **4,096 MiB**.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** These settings require [`moe-cache`](MoE-Cache), an NVIDIA GPU, and a CUDA build. Do not use `--moe-expert-cache-size` with Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend.
 
+> [!IMPORTANT]
+> **WINDOWS USERS:** Follow [Windows WDDM partial-pinning setup](Windows-WDDM-Partial-Pinning) before copying a MoE launch from this page.
+
 > [!WARNING]
-> The measurements were collected on a 16 GB RTX 5070 Ti and selected by their observed application peak against the 4,096 MiB tier. They are not tests on a physical 4 GB GPU. A display, another CUDA process, driver reservations, or a card exposing less than 4,096 MiB can make the closest fits fail. Gemma at 3,946 MiB has only 150 MiB of numerical headroom.
+> The owner measured these ceilings on a 16 GB RTX 5070 Ti, not a physical 4 GB card. Display use, driver reservations, and other CUDA processes reduce usable VRAM. Gemma leaves only 150 MiB below the 4,096 MiB ceiling.
 
 ## Measured contract
 
@@ -187,7 +190,7 @@ The commands below keep the measured performance and memory settings. `--jinja` 
 - Qwen, Ornith, Gemma, GPT-OSS, and LFM produced grouped planner kernels in the selected profiles. Nemotron cache4 did not: four slots are below the routed group width, so it used the established cached tier. Its cache was active and still improved decode, but this is not grouped-path evidence.
 - Cache0 and positive-cache output hashes differ because the expert computation moves from CPU to GPU. This is the established placement-dependent numerical path. Each accepted run still had exact accounting, a deterministic repeatable output within its placement, and no malformed-output or runtime error.
 - These are short-context NP1 measurements. They do not prove a 64K context or parallel request pool fits in 4 GiB. Increase `-c` or `-np` only after measuring the new peak.
-- Non-mmap loading keeps the cold model source in system RAM. If the complete GGUF does not fit in RAM, use a smaller model or use mmap only with speculation disabled (`--spec-type none`). MoE-cache drafting requires non-mmap expert loading (`--load-mode none`); mmap changes storage residency and can sharply change non-speculative throughput.
+- Non-mmap loading keeps the cold model source in system RAM. If the complete GGUF does not fit, prefer a smaller model. A mapped source can use the unified host budget, but page faults and staging can sharply change both target and speculative throughput.
 
 ## System RAM planning
 
@@ -199,9 +202,5 @@ The commands below keep the measured performance and memory settings. `--jinja` 
 | Ornith I-Compact | 17.4 GB | 32 GB |
 | Qwen3.6 Q4_K_M | 20.4 GB | 32 GB minimum |
 | Nemotron Q4_K_M | 25.0 GB | 32 GB minimum; 48 GB preferred |
-
-## Community reports
-
-No physical 4 GB community result has been accepted yet. A useful report includes the GPU and free VRAM, system RAM, exact model link and quant, branch commit, complete command, prompt/output token counts, prefill, decode, loaded/peak VRAM, output notes, and whether grouped execution was observed.
 
 [All hardware guides](Hardware-Setup-Guides) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [16 GB](16GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)

@@ -5,6 +5,7 @@
 - [Complete feature index](Feature-Index)
 - [Hardware setup guides](Hardware-Setup-Guides)
   - [Docker Compose for large MoE models](Docker-Compose-for-Large-MoE-Models)
+  - [Windows WDDM partial pinning](Windows-WDDM-Partial-Pinning)
   - [4 GiB VRAM](4GB-VRAM-Setup)
   - [8 GB VRAM](8GB-VRAM-Setup)
   - [12 GB VRAM](12GB-VRAM-Setup)
@@ -19,8 +20,8 @@
 - [Llama Dev](Llama-Dev)
   - [Flags and 16 GB setup](Llama-Dev-Flags-and-16GB-Setup)
 - [MoE Cache](MoE-Cache)
-  - [Flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup)
-  - [Host sources and pinned L2](MoE-Host-Sources-and-Pinned-L2)
+  - [Flags and setup](MoE-Cache-Flags-and-16GB-Setup)
+  - [Host sources and partial pinning](MoE-Host-Sources-and-Partial-Pinning)
   - [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap)
 
 **Feature groups**

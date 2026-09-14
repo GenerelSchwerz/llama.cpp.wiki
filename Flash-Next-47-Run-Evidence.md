@@ -1,6 +1,6 @@
 # Flash Next 47 tok/s: published run evidence
 
-This appendix publishes the generated text and exact measurements from the September 7, 2026 public-build verification. Follow [Notable runs](Notable-Runs) for the hardware, pinned source/model revisions, full launch, exact request, memory budget, and tuning guidance.
+This appendix preserves the generated text and exact measurements from the September 7, 2026 public-build verification. See [Notable runs](Notable-Runs) for the current headline results.
 
 ## Measurement record
 

@@ -1,6 +1,6 @@
 # Benchmark coverage still needed
 
-The current public results are indexed on [MoE cache benchmarks](Benchmark-Comparison-Showcase). This page lists only real gaps; it contains no placeholder performance claims.
+[MoE cache benchmarks](Benchmark-Comparison-Showcase) indexes the current public results. The table below lists remaining test gaps without placeholder performance claims.
 
 | Gap | Why it matters | Minimum useful test |
 | --- | --- | --- |

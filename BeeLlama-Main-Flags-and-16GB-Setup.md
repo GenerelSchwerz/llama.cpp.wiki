@@ -1,9 +1,9 @@
 # `beellama/main` fork flags and 16 GB setup
 
-This page covers only the user-facing controls added by the GenerelSchwerz fork after its BeeLlama `v0.4.3` base. It does not duplicate normal BeeLlama flags.
+Find the public controls added after the fork's BeeLlama `v0.4.3` base below. Use BeeLlama's version-matched docs for normal flags.
 
 > [!NOTE]
-> **Backend requirement:** These fork-added flags are not CUDA-only, but their placement effects require support from the selected backend and memory layout. KVarN and other normal BeeLlama features have separate backend requirements in the BeeLlama guides below.
+> **BACKEND SUPPORT VARIES:** A parsed placement flag does not prove backend support. KVarN and other BeeLlama features keep their own requirements.
 
 For KVarN and other KV formats, precision tails, DFlash, reasoning controls, presets, KLD, build options, and ordinary server usage, use the normal BeeLlama documentation:
 
@@ -12,7 +12,7 @@ For KVarN and other KV formats, precision tails, DFlash, reasoning controls, pre
 - [Argument reference for this fork's `v0.4.3` base](https://github.com/Anbeeld/beellama.cpp/blob/v0.4.3/docs/beellama-args.md)
 - [Feature guide for this fork's `v0.4.3` base](https://github.com/Anbeeld/beellama.cpp/blob/v0.4.3/docs/beellama-features.md)
 
-The current BeeLlama documentation can be newer than this fork. The checked-out binary's `--help` is authoritative.
+Newer BeeLlama docs may list flags absent from this pinned base. Trust the built binary's `--help`.
 
 ## Flags added by this fork
 
@@ -49,7 +49,7 @@ Choose the base model, KV format, precision tail, DFlash, reasoning, and server 
 
 ## Recommended 16 GB add-ons
 
-These are additions to a working normal BeeLlama command, not complete server commands.
+Add these fragments to a working BeeLlama command; do not run them as complete commands.
 
 ### Reduce conservative workspace reservation
 

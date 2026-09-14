@@ -19,6 +19,6 @@ Moving draft KV to the host can save enough VRAM for a larger target context, bu
 | `llama/dev` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/common/speculative.cpp), [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/common/arg.cpp) |
 | `moe-cache` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp), [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/arg.cpp) |
 
-Design history: [PR 29, independent draft KV residency](https://github.com/GenerelSchwerz/llama.cpp/pull/29). Normal speculative modes and their model requirements are documented in [upstream speculative decoding](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md).
+Design history: [PR 29](https://github.com/GenerelSchwerz/llama.cpp/pull/29). See [upstream speculative decoding](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md) for normal modes and model requirements.
 
 [Feature index](Feature-Index) - [Partial target KV residency](Partial-Target-KV-Residency)

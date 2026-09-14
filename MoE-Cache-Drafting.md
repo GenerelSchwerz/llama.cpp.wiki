@@ -1,6 +1,6 @@
 # `moe-cache-drafting` retirement notice
 
-The former `moe-cache-drafting` development branch has been merged into [`moe-cache`](MoE-Cache). Do not use the retired branch for new builds.
+Do not use the retired `moe-cache-drafting` branch. Build [`moe-cache`](MoE-Cache) instead.
 
 Use:
 
@@ -8,8 +8,8 @@ Use:
 git clone --branch moe-cache https://github.com/GenerelSchwerz/llama.cpp.git
 ```
 
-The canonical branch now carries target caching, grouped speculative verification, separate-model drafting, integrated MTP, retained MTP state, graph variants, and the Qwen4Exp-specific overlap and prefetch work. Experimental features remain opt-in; merging the code lines did not make every configuration release-qualified.
+`moe-cache` now carries target caching, grouped verification, separate-model drafting, integrated MTP, retained state, graph variants, overlap, and prefetch. Experimental features remain opt-in.
 
-Existing links to immutable `moe-cache-drafting` commits remain valid as development history and benchmark provenance. For current behavior, use `moe-cache` at `741cb4854` or newer.
+Use old commit links only for historical evidence. Use `moe-cache` at `925933801` or newer for current behavior.
 
 [MoE Cache overview](MoE-Cache) - [MoE Cache flags and setup](MoE-Cache-Flags-and-16GB-Setup) - [Grouped MoE drafting](Grouped-MoE-Drafting) - [Feature index](Feature-Index)

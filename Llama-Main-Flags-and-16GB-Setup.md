@@ -1,9 +1,9 @@
 # `llama/main` flags and 16 GB setup
 
-This page lists the user-facing CLI additions carried by audited `llama/main` commit `5903044bc` relative to the upstream commit merged into this fork. Ordinary llama.cpp options are documented by [upstream](https://github.com/ggml-org/llama.cpp). Follow a feature name for its complete behavior, implementation links, backend scope, and PR history.
+Find every public CLI addition on `llama/main` commit `5903044bc` below. Use [upstream documentation](https://github.com/ggml-org/llama.cpp) for standard llama.cpp flags.
 
 > [!NOTE]
-> **Backend requirement:** These flags are not CUDA-only. Accelerator placement and pinned-host effects depend on the selected backend and memory layout. Do not assume a GPU-specific placement option is supported merely because the flag parses.
+> **BACKEND SUPPORT VARIES:** A parsed flag does not prove that the selected backend supports its placement route.
 
 ## Fork-added flags
 
@@ -36,7 +36,7 @@ Source: [`common/arg.cpp` on `llama/main`](https://github.com/GenerelSchwerz/lla
 
 ## Important inherited controls
 
-These upstream controls are not introduced by this fork, but they determine what the new options do:
+These upstream controls determine how the fork flags behave:
 
 - `--kv-offload` / `--no-kv-offload` selects device or host persistent KV storage.
 - `--op-offload` / `--no-op-offload` independently controls whether supported operations over host tensors may execute on the accelerator.
@@ -48,7 +48,7 @@ Pinned host storage is not CPU attention. Do not add `--no-op-offload` unless CP
 
 ## Recommended 16 GB setups
 
-All commands are starting points for one 16 GB NVIDIA GPU and 12 CPU threads. Replace the model path and lower context or GPU layers if the model does not fit.
+These commands target one 16 GB NVIDIA GPU and 12 CPU threads. Lower context or GPU layers when the model does not fit.
 
 ### General high-throughput server
 

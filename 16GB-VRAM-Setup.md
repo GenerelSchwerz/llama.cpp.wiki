@@ -1,13 +1,14 @@
 # 16 GB VRAM setup
 
-This page targets one NVIDIA GPU with about 16 GB VRAM. Unlike the lower-tier pages, its evidence was collected directly on the owner's NVIDIA GeForce RTX 5070 Ti with 16,303 MiB reported VRAM and 62.1 GiB system RAM.
+Use this guide for one NVIDIA GPU with about 16 GB VRAM. The owner measured these runs directly on an RTX 5070 Ti with 16,303 MiB reported VRAM and 62.1 GiB system RAM. Build [`moe-cache`](MoE-Cache) with CUDA.
 
-The MoE sections require a CUDA build of [`moe-cache`](MoE-Cache).
-
-For a reproducible showcase configuration, see [Notable runs](Notable-Runs): Qwen3.8 Flash Next at 47.00 tok/s on public moe-cache, with a 158-token prompt and 1,024 generated tokens. The page includes the exact launch, request, and hardware. This guide keeps the broader verified runs and conservative setup guidance so expected performance remains realistic.
+See [Notable runs](Notable-Runs) for the current Qwen3.8 Flash Next showcase and exact full-pin and partial-pin configurations.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** Do not use the expert-cache flags on Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend. Use the ordinary branch placement controls instead.
+
+> [!IMPORTANT]
+> **WINDOWS USERS:** Follow [Windows WDDM partial-pinning setup](Windows-WDDM-Partial-Pinning) before copying a MoE launch from this page.
 
 ## Recommended single-request start
 
@@ -63,26 +64,12 @@ Use the exact-public-GGUF table for a reproducible download. Use this second tab
 | NP8 | `-c 65536 -np 8 -ub 1024 --moe-expert-cache-size 64` | A cautious first fit; raise only after measuring the exact model. |
 | NP16 | `-c 65536 -np 16 -ub 512 --moe-expert-cache-size 48` | Prioritizes viability and headroom. Per-slot context is about 4K. |
 
-These are setup recommendations, not measured rows. The tables above show the exact geometries that produced the listed rates.
+Treat these as setup recommendations. The tables above show the measured geometries.
 
 ## System RAM
 
 For the verified 12.1 to 20.4 GB files, 32 GB is a practical non-mmap minimum for one server. The 62.1 GiB test system provides much more room for operating-system cache, profiling artifacts, separate draft models, and parallel applications. Larger MoE GGUFs may require 64 GB or more even when the active GPU set stays under 16 GB.
 
-Use `--load-mode none` whenever the complete cold expert source fits in system RAM. It keeps grouped decode available and is the recommended tuning setup. Use mmap only when RAM limits require it and speculation is disabled (`--spec-type none`): mmap uses the slower established cached decode implementation, and its optional pinned L2 cannot restore the grouped speedup. MoE-cache drafting requires non-mmap expert loading; set `--load-mode none` explicitly for MTP, separate-model drafting, and n-gram verification. See the [MoE cache flags page](MoE-Cache-Flags-and-16GB-Setup) before changing either setting.
-
-## Community reports
-
-No community result has been accepted yet.
-
-Each report should include:
-
-- reporter and date;
-- GPU, available VRAM, and system RAM;
-- exact model link, filename, and quant;
-- branch, commit, and full command;
-- prompt tokens, output tokens, parallelism, prefill rate, and decode rate;
-- loaded and peak VRAM;
-- correctness notes and a log or profile link.
+Use `--load-mode none` whenever the complete cold expert source fits system RAM. It is the recommended performance setup and supports either full pinning or a bounded host budget. Use mmap only for an explicit file-backed deployment requirement and validate page-fault behavior separately. Windows users should follow the [WDDM partial-pinning guide](Windows-WDDM-Partial-Pinning) before choosing a budget. See the [MoE cache flags page](MoE-Cache-Flags-and-16GB-Setup) before changing either setting.
 
 [All hardware guides](Hardware-Setup-Guides) - [4 GiB](4GB-VRAM-Setup) - [8 GB](8GB-VRAM-Setup) - [12 GB](12GB-VRAM-Setup) - [Evidence](Owner-Verified-Benchmark-Evidence) - [Notable runs](Notable-Runs) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Home](Home)

@@ -24,7 +24,7 @@ NCMOE=20
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n "$TOKENS" \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe "$NCMOE" \
   --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -33,14 +33,14 @@ CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
 # Fork B: cache disabled
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n "$TOKENS" \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 20 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
 # Fork C: measured cache48 variant
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n "$TOKENS" \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 20 \
   --moe-expert-cache-size 48 --cache-ram 0 --spec-type none --log-colors off
 ```

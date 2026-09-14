@@ -1,9 +1,9 @@
 # `moe-cache-drafting` flags migration
 
-The `moe-cache-drafting` branch is retired. Its cache, grouped drafting, independent draft-cache, MTP, overlap, and verification controls now ship together on [`moe-cache`](MoE-Cache).
+Do not use the retired `moe-cache-drafting` branch. Build [`moe-cache`](MoE-Cache) instead.
 
-Use the current binary's `--help` and the [MoE Cache flags and setup guide](MoE-Cache-Flags-and-16GB-Setup). Existing experimental flags remain disabled unless explicitly requested. In particular, selecting `moe-cache` does not automatically enable MTP, PLE prefetch, decode overlap, or decode-boundary overlap.
+Use the current binary's `--help` and the [MoE flags guide](MoE-Cache-Flags-and-16GB-Setup). MTP, PLE prefetch, decode overlap, and boundary overlap remain opt-in.
 
-Historical commands and benchmark results that name `moe-cache-drafting` still identify the code used for those runs. New builds, bug reports, and performance reports must record `moe-cache` at `741cb4854` or newer.
+Keep the old branch name only when citing historical evidence. Use `moe-cache` at `925933801` or newer for new reports.
 
 [MoE Cache overview](MoE-Cache) - [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) - [Grouped MoE drafting](Grouped-MoE-Drafting) - [Feature index](Feature-Index)

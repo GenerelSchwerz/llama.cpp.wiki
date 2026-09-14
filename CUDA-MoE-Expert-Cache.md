@@ -3,7 +3,10 @@
 The CUDA MoE expert cache keeps a configurable working set of routed expert-weight slabs in GPU memory and transfers cold experts from host memory on demand. It targets models whose complete expert weights exceed VRAM but whose routed working set is much smaller.
 
 > [!IMPORTANT]
-> **CUDA REQUIRED:** This cache is implemented by the NVIDIA CUDA backend. Do not enable it on Vulkan, ROCm/HIP, Metal, SYCL, or CPU-only builds. Use normal llama.cpp placement on those backends.
+> **CUDA REQUIRED:** The NVIDIA CUDA backend implements this cache. Use normal llama.cpp placement on other backends.
+
+> [!IMPORTANT]
+> **WINDOWS USERS:** Read [Windows WDDM partial-pinning setup](Windows-WDDM-Partial-Pinning) before choosing a cache or host budget. WDDM can reject full pinning even when the model fits ordinary system RAM.
 
 ## Control and placement
 

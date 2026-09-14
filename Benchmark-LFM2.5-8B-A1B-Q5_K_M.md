@@ -27,7 +27,7 @@ CACHE_SLOTS=34
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --cache-ram 0 --spec-type none --log-colors off
 ```
 
@@ -35,14 +35,14 @@ CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
 # Fork B: cache disabled
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --moe-expert-cache-size 0 \
   --cache-ram 0 --spec-type none --log-colors off
 
 # Fork C: matched-VRAM positive-cache variant
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub 4096 -np "$NP" -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --moe-expert-cache-size "$CACHE_SLOTS" \
   --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -85,7 +85,7 @@ Workload: four prompts totaling 29,939 tokens + 512 generated tokens each.
 | Stock A | 20,203.25 tok/s | 598.174 tok/s | 3.424 s | 7,468 MiB | Semantic/accounting pass |
 | Fork C, cache34 | Not reported | Not reported | Not reported | 7,856 MiB | Failed closed after two requests completed |
 
-The cache34 NP4 run is not a performance result. Its peak was 5.20% above stock, but it rejected an unsupported grouped certificate instead of silently falling back. The two completed responses cannot be used as an aggregate speed result.
+Do not use cache34 NP4 as a performance result. Its peak exceeded stock by 5.20%, and it rejected an unsupported grouped certificate. Only two responses completed, so no valid aggregate rate exists.
 
 ## Q3_K_M NP1 raw results
 

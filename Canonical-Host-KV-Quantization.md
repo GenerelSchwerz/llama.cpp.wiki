@@ -6,7 +6,7 @@ CPU and accelerator quantizers can produce different byte representations for th
 
 For a supported standard quantized host store, new F32 rows are converted to the persistent cache type on the accelerator, transferred back to host memory, and copied as same-type bytes into the host KV allocation. A bounded graph-owned staging buffer carries only the new rows. This staging traffic is distinct from the much larger history traffic used by attention.
 
-There is no separate user flag. The route is selected from KV storage type, execution placement, and backend capability. Unsupported combinations fail during route construction or use their established supported route; they do not pretend to provide cross-placement byte identity.
+No user flag controls this path. KV type, placement, and backend capability select the route. Unsupported combinations fail during construction or keep their established route.
 
 > [!NOTE]
 > **Backend scope:** This is not generally CUDA-only, but it requires a supported accelerator conversion and transfer route. The current qualification is deepest for CUDA standard Q8 KV. KVarN and other specialized formats retain their own contracts.

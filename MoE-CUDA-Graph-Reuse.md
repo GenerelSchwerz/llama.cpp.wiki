@@ -3,7 +3,7 @@
 Grouped MoE execution captures and replays CUDA graphs only after the current graph has a complete, stable expert plan. The captured launch topology can then be reused across decode steps while slot admission and mapped expert addresses remain valid.
 
 > [!IMPORTANT]
-> **CUDA REQUIRED:** This page describes CUDA graph capture and replay. It does not apply to another backend's graph mechanism.
+> **CUDA REQUIRED:** This feature captures and replays CUDA graphs. It does not affect another backend's graph mechanism.
 
 ## Safety boundary
 
@@ -27,6 +27,6 @@ Available on `moe-cache`. The option originated in [9bae00957](https://github.co
 | --- | --- | --- |
 | `moe-cache` | [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) |
 
-The architecture was reviewed in [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56). Drafting-specific multi-variant retention is documented separately at [Speculative MoE graph variants](Speculative-MoE-Graph-Variants).
+[PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56) reviews the architecture. [Speculative MoE graph variants](Speculative-MoE-Graph-Variants) covers drafting-specific retention.
 
 [Feature index](Feature-Index)

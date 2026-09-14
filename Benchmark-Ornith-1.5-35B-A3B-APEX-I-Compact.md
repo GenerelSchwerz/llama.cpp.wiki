@@ -3,7 +3,7 @@
 Model: [Ornith APEX MTP I-Compact](https://huggingface.co/mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF/blob/main/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf)
 GGUF SHA-256: `67e6cdff678e67180d3cd4eef55277277563319057de287b8855c4d1fbff4165`
 
-The direct tables below use target-only generation with `--spec-type none`. MTP is kept separate at the end.
+The direct tables use target-only generation with `--spec-type none`. The final section reports MTP separately.
 
 Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock and fork revisions are listed on the [benchmark index](Benchmark-Comparison-Showcase).
 
@@ -26,7 +26,7 @@ CACHE_SLOTS=80
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 30 \
   --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -35,14 +35,14 @@ CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
 # Fork B: cache disabled
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 30 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
 # Fork C: matched-VRAM positive-cache variant
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 65536 -b 8192 -ub "$UB" -np "$NP" -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 30 \
   --moe-expert-cache-size "$CACHE_SLOTS" --cache-ram 0 --spec-type none --log-colors off
 ```

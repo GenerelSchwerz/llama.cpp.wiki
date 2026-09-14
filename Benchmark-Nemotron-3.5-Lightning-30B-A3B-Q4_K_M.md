@@ -27,7 +27,7 @@ MODEL=/path/to/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf
 # Stock A
 CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 24 \
   --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -36,14 +36,14 @@ CUDA_VISIBLE_DEVICES=0 "$STOCK_SERVER" --model "$MODEL" --host 127.0.0.1 --port 
 # Fork B: cache disabled
 CUDA_VISIBLE_DEVICES=0 "$CACHE0_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 24 \
   --moe-expert-cache-size 0 --cache-ram 0 --spec-type none --log-colors off
 
 # Fork C: matched-VRAM cache72 run
 CUDA_VISIBLE_DEVICES=0 "$CACHE_SERVER" --model "$MODEL" --host 127.0.0.1 --port 8080 \
   -c 32768 -b 8192 -ub 4096 -np 1 -n 512 \
-  --no-mmap --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
+  --load-mode none --no-warmup -fa on -t 12 -ctk f16 -ctv f16 -kvo \
   --fit off --jinja -ngl all --n-cpu-moe 24 \
   --moe-expert-cache-size 72 --cache-ram 0 --spec-type none --log-colors off
 ```
@@ -80,4 +80,4 @@ xychart-beta
 - The server reused 508 graphs and reported no grouped fallback, rollback, preparation error, or completion error.
 - Teardown was clean.
 
-This validates NP1 grouped decode for the ungated two-bank layout. NP4 coverage remains to be measured.
+The run validates NP1 grouped decode for the ungated two-bank layout. NP4 still needs coverage.

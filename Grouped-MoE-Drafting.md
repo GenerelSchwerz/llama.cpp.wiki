@@ -1,12 +1,12 @@
 # Grouped MoE drafting
 
-`moe-cache` adapts llama.cpp's existing speculative methods so MoE draft, MTP, and target-verification graphs can use certified grouped expert-cache execution. It does not introduce a new drafting algorithm.
+`moe-cache` runs eligible draft, MTP, and target-verification graphs through the grouped expert cache. Upstream llama.cpp still defines the drafting algorithms.
 
 > [!IMPORTANT]
-> **CUDA REQUIRED:** The grouped MoE adaptation requires the CUDA expert cache. Ordinary MTP, model-backed drafting, and n-gram drafting remain upstream features and can be used without this branch where their normal backend support allows it.
+> **CUDA REQUIRED:** Grouped MoE drafting requires the CUDA expert cache. Ordinary upstream drafting keeps its normal backend support.
 
 > [!IMPORTANT]
-> **NON-MMAP LOADING REQUIRED FOR MOE-CACHE DRAFTING:** Speculative decoding with an enabled expert cache only works with a load mode that does not use mmap for the expert source. Set `--load-mode none` explicitly. Do not use `mmap`, `mmap+mlock`, or leave `auto` to select mmap. This applies to MTP, separate-model drafting, and n-gram target verification. Pinned L2 does not make mmap compatible with required grouped execution.
+> **START WITH `--load-mode none`:** Add a positive `--moe-expert-cache-host-pinned-mb` budget when full pinning fails. Test mapped sources separately because page faults can dominate.
 
 ## Covered work
 
@@ -15,7 +15,7 @@
 - N-gram modes keep their normal lookup algorithm; only the resulting target verification batch is adapted.
 - Speculative batches wider than direct slot capacity can use a host-staged grouped strategy instead of silently changing arithmetic.
 
-The runtime uses [graph execution certificates](Graph-Execution-Certificates) and separate target/draft/MTP namespaces. When caching is enabled for a speculative MoE context, certified grouped work is required: incomplete manifests, invalid row structure, unsupported kernels, stale ownership, or failed resource preparation stop the decode instead of silently falling back.
+Graph certificates and target/draft/MTP namespaces protect ownership. A speculative MoE cache request stops on an incomplete manifest, invalid row structure, unsupported kernel, stale owner, or failed resource preparation instead of silently changing arithmetic.
 
 ## Implementation
 

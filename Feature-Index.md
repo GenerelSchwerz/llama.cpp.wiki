@@ -1,6 +1,6 @@
 # Fork feature index
 
-This index covers every shipped runtime feature, public helper, build optimization, and maintained validation tool added by GenerelSchwerz on the documented branch tips. It excludes merge-only maintenance, test-only coverage, reverted experiments, and fixes that only restore the already documented contract. It is a sidecar to the normal [llama.cpp documentation](https://github.com/ggml-org/llama.cpp/tree/master/docs) and [BeeLlama documentation](https://github.com/Anbeeld/beellama.cpp/tree/main/docs); it does not repeat their general usage guides.
+Find every shipped fork feature here. Use the normal [llama.cpp documentation](https://github.com/ggml-org/llama.cpp/tree/master/docs) or [BeeLlama documentation](https://github.com/Anbeeld/beellama.cpp/tree/main/docs) for upstream behavior.
 
 Published tips audited for this index:
 
@@ -9,7 +9,7 @@ Published tips audited for this index:
 | [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) | `4b86269fdf` |
 | [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main) | `5903044bc` |
 | [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev) | `4d60222d6` |
-| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | `741cb4854` |
+| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | `925933801` |
 
 ## Memory placement and workspace
 
@@ -29,11 +29,11 @@ Published tips audited for this index:
 
 ## Experimental row prefetch and server overlap
 
-Historical checks used `moe-cache` `9bae00957`, `moe-cache-drafting` `1c26c3c21`, and `qwen4exp-mtp` `5800ba48f`. Their current implementations now coexist on `moe-cache` at `741cb4854`; the old hashes remain provenance for the original checks.
+All three controls now ship on `moe-cache` at `925933801`.
 
 | Feature | Branches | Scope |
 | --- | --- | --- |
-| [Lazy PLE row prefetch](PLE-Prefetch-and-Decode-Overlap#lazy-ple-row-prefetch): `--ple-prefetch` | `moe-cache` | Generic CPU gather advice; Linux measured, Windows experimental/performance-unvalidated; no CUDA requirement |
+| [Lazy PLE row prefetch](PLE-Prefetch-and-Decode-Overlap#ple-prefetch): `--ple-prefetch` | `moe-cache` | Generic CPU gather advice; Linux measured, Windows experimental/performance-unvalidated; no CUDA requirement |
 | [Decode overlap](PLE-Prefetch-and-Decode-Overlap#decode-overlap): `--decode-overlap` | `moe-cache` | CUDA backend-sampled decode, first MTP draft-step overlap, and eligible Flash Next staged host inputs |
 | [Decode boundary overlap](PLE-Prefetch-and-Decode-Overlap#decode-boundary-overlap): `--decode-boundary-overlap` | `moe-cache` | Opt-in CUDA graph updates and eligible boundary preparation overlap; disabled by default |
 
@@ -48,12 +48,12 @@ Historical checks used `moe-cache` `9bae00957`, `moe-cache-drafting` `1c26c3c21`
 ## CUDA MoE cache and generic helpers
 
 > [!IMPORTANT]
-> **CUDA REQUIRED:** Every MoE cache execution feature in this section requires an NVIDIA CUDA build. The generic certificate, context-namespace, and sampler helpers are not themselves CUDA kernels, but they currently exist to support these CUDA branches.
+> **CUDA REQUIRED:** MoE cache execution requires an NVIDIA CUDA build. Certificate, namespace, and sampler helpers contain no CUDA kernels but support this path.
 
 | Feature | Branches |
 | --- | --- |
 | [CUDA MoE expert cache](CUDA-MoE-Expert-Cache) | `moe-cache` |
-| [MoE host sources and pinned L2](MoE-Host-Sources-and-Pinned-L2) | `moe-cache` |
+| [MoE host sources and partial pinning](MoE-Host-Sources-and-Partial-Pinning) | `moe-cache` |
 | [MoE prefetch and overflow staging](MoE-Prefetch-and-Overflow-Staging) | `moe-cache` |
 | [Cached MoE prefill](Cached-MoE-Prefill) | `moe-cache` |
 | [Grouped MoE decode](Grouped-MoE-Decode) | `moe-cache` |
@@ -70,12 +70,12 @@ Historical checks used `moe-cache` `9bae00957`, `moe-cache-drafting` `1c26c3c21`
 ## Grouped MoE drafting
 
 > [!IMPORTANT]
-> **CUDA REQUIRED:** These pages describe adapting upstream speculative methods to the CUDA MoE cache. The drafting algorithms themselves are inherited from llama.cpp and remain documented upstream.
+> **CUDA REQUIRED:** The fork adapts upstream speculative methods to the CUDA MoE cache. Upstream still defines the drafting algorithms.
 
 | Feature | Branches |
 | --- | --- |
 | [Grouped MoE drafting](Grouped-MoE-Drafting) | `moe-cache` |
-| [Independent draft MoE cache](Independent-Draft-MoE-Cache) | `moe-cache` |
+| [Independent draft MoE cache](Independent-Draft-MoE-Cache): `--spec-draft-moe-expert-cache-size` | `moe-cache` |
 | [Atomic speculative verification](Atomic-Speculative-Verification) | `moe-cache` |
 | [Per-sequence draft limits](Per-Sequence-Draft-Limits) | `moe-cache` |
 | [Retained MTP state](Retained-MTP-State) | `moe-cache` |
@@ -83,6 +83,6 @@ Historical checks used `moe-cache` `9bae00957`, `moe-cache-drafting` `1c26c3c21`
 
 ## Reading the source links
 
-Current source links use `moe-cache`. Links to retired branches or immutable commits are retained only when they document design and benchmark history. The `moe-cache` source at `741cb4854` is authoritative for current behavior.
+Use `moe-cache` at `925933801` as the documented behavior. Immutable older commits only preserve design or benchmark history.
 
 [Home](Home)

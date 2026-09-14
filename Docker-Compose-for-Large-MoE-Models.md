@@ -1,10 +1,11 @@
 # Docker Compose for large MoE models
 
-This guide builds the `GenerelSchwerz/llama.cpp` `moe-cache` branch in a CUDA container and runs a model stored on the host. The model is mounted read-only at runtime. It is not copied into the Docker image.
+Build `moe-cache` in a CUDA container and mount GGUF shards read-only from the host. The image never contains the model.
 
-The former `moe-cache-drafting` and `qwen4exp-mtp` branches are retired. Their optional grouped drafting, MTP, Qwen4Exp overlap, and prefetch features are now built from `moe-cache` at `741cb4854` or newer.
+Use `moe-cache` commit `925933801` or newer. The example uses Qwen3.8 Flash Next UD-Q3_K_XL, cache64, 65,536-token Q8 KV, and lazy mode.
 
-The example was validated on native Linux with an RTX 5070 Ti, 62 GiB RAM, 62 GiB swap, and the three-shard 90 GB Qwen3.8-Flash-Next UD-Q3_K_XL model. It uses a 64-slot expert cache, 65,536-token context, Q8_0 K/V cache, and lazy mode.
+> [!IMPORTANT]
+> **WINDOWS USERS:** Docker Desktop has different networking and memory controls. Use [Windows WDDM setup](Windows-WDDM-Partial-Pinning) for a native Windows executable. The owner validated this container recipe only on native Linux.
 
 ## Install the host requirements
 
@@ -134,7 +135,7 @@ The branch supports the Dockerfile's standard dynamically loaded CUDA backend. D
 
 `build.network: host` avoids build-time DNS failures on Linux hosts where Cloudflare WARP or another local resolver exposes only loopback DNS addresses. It affects image construction only. Remove it if local policy prohibits host networking and Docker bridge DNS already works.
 
-The service also uses host networking because that was reliable with WARP during validation. On Docker Desktop, remove `network_mode: host` and add this instead unless host networking is enabled in Docker Desktop:
+The service uses host networking because WARP broke bridge DNS during validation. On Docker Desktop, remove `network_mode: host` and publish the port unless Docker Desktop host networking is enabled:
 
 ```yaml
     ports:
@@ -197,7 +198,7 @@ git pull --ff-only origin moe-cache
 docker compose build --no-cache llama-server
 ```
 
-For the Qwen model above, a 57,697 MiB allocation meant the image predated dynamic-backend MoE cache discovery and the expert tensors followed ordinary full-GPU placement. Also confirm that `--moe-expert-cache-size` is present and that the image was built from the `moe-cache` branch.
+For this Qwen model, a 57,697 MiB allocation identified an old image without dynamic-backend MoE cache discovery. Rebuild from `moe-cache` and confirm that the command includes `--moe-expert-cache-size`.
 
 ### Container exits or is killed during load
 
@@ -236,7 +237,7 @@ sudo systemctl restart docker
 
 ### Build hangs at `npm ci` with `EAI_AGAIN`
 
-Keep `build.network: host` on native Linux, then rebuild. This was required with Cloudflare WARP on the validation host.
+Keep `build.network: host` on native Linux when Cloudflare WARP breaks Docker build DNS, then rebuild.
 
 ### Published localhost port resets while the internal health check passes
 
