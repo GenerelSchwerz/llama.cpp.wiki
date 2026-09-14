@@ -78,6 +78,23 @@ Backend sampling, decode overlap, decode-boundary overlap, Flash Next staged inp
 
 Both arms produced the same 64-token reasoning SHA-256, `a1e4332df0d126aeb2e514f88f95551c1452a32f09a338a3797a1797c846da7b`. Their aggregate cache counters differed slightly, so the matching output does not prove identical internal expert routes. Treat the speed ratio as a controlled single-run observation, not a universal Windows estimate.
 
+#### Short-prompt partial-pin decode
+
+A separate cold launch used the same 64K Q8 context capacity and 24 GB partial-pin limit with the original 158-token prompt and a 1,024-token completion. This isolates sustained initial decode from the 64-token tail of the long-prefill test.
+
+| Measurement | Full pin | 24 GB partial pin | Partial / full |
+| --- | ---: | ---: | ---: |
+| Prefill throughput | **115.86 tok/s** | **31.49 tok/s** | 27.18% |
+| Decode throughput, server timing | **55.54 tok/s** | **36.18 tok/s** | 65.14% |
+| Decode throughput, streamed client timing | **55.54 tok/s** | **36.19 tok/s** | 65.16% |
+| Decode time | 18.419 s | 28.272 s | 1.53x |
+| Request wall time | 19.814 s | 33.303 s | 1.68x |
+| Loaded / peak GPU memory | 14,681 / 15,145 MiB | 14,621 / 15,085 MiB | - |
+
+The complete 1,024-token reasoning output matched the full-pin arm with SHA-256 `fcc014df69b36b44941cdfe6f74ba2c4661b9a48917a001bf9c404b79dba3e3f`. Cache hits, misses, evictions, grouped calls, and transfer bytes also matched exactly. All 48 grouped layers ran without fallback or errors, and decode overlap queued 1,023 positions with zero discards.
+
+An otherwise identical 12,288-token-capacity partial-pin run reached 36.36 tok/s and produced the same output and cache counters. The 0.47% difference shows that allocated 64K capacity is not the material partial-pin decode cost when live-context workspace is enabled. The low short-prefill result is one cold, state-sensitive observation and must not replace the 7,382-token prefill comparison above.
+
 ### Enabled feature composition
 
 The launch requested the complete applicable non-MTP composition:
