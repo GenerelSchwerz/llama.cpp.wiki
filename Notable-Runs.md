@@ -60,6 +60,24 @@ The prompt is 27,609 bytes of real llama.cpp documentation followed by the same 
 
 To reproduce this arm, use the exact unified launch below with `-n 64` and send the long fixture as one user message. The 7,382 tokens span multiple 512-token microbatches, so this is one observed prefill result rather than a deterministic average or a claim of exact output parity with another build. The 48.52 tok/s decode figure covers only 64 tokens at a deeper context and is secondary to the prefill measurement.
 
+#### Windows-like 24 GB partial-pin arm
+
+A third cold launch repeated the long-prefill benchmark with one configuration change: `--moe-expert-cache-host-pinned-mb 22888`. The limit is 23,999,807,488 bytes, only 192,512 bytes below 24 GB decimal. This tests the fork's bounded partial-pin path on Linux with a Windows-like pin allowance; it is not a native WDDM result.
+
+| Measurement | Full pin | 24 GB partial pin | Partial / full |
+| --- | ---: | ---: | ---: |
+| Prefill throughput | **442.35 tok/s** | **194.62 tok/s** | 44.00% |
+| Prefill time | 16.688 s | 37.930 s | 2.27x |
+| 64-token decode throughput | 48.52 tok/s | 33.69 tok/s | 69.44% |
+| Request wall time | 18.009 s | 39.894 s | 2.22x |
+| Loaded / peak GPU memory | 14,681 / 15,571 MiB | 14,621 / 15,511 MiB | - |
+
+The partial-pin run placed 23,370,141,696 source bytes in directly registered groups and reached 23,908,143,104 pinned bytes including staging. It materialized 315,087,705,600 bytes through 2,498 helper jobs. Prefill spent 20.992 seconds packing 289,629.43 MiB on the CPU and used 406,986 staging tiles. This staging work explains most of the 22-second prefill gap; the GPU allocation changed by only 60 MiB.
+
+Backend sampling, decode overlap, decode-boundary overlap, Flash Next staged inputs, staged PLE prefetch, phase-aware workspace, live-context workspace, and all 48 grouped layers remained operational. Predictive host prepacking was requested but reported `disabled reason=optional host budget`: after source registration and required staging, only 91,664,384 bytes remained under the 24 GB limit. The run completed with zero grouped fallbacks, rollbacks, or upload errors.
+
+Both arms produced the same 64-token reasoning SHA-256, `a1e4332df0d126aeb2e514f88f95551c1452a32f09a338a3797a1797c846da7b`. Their aggregate cache counters differed slightly, so the matching output does not prove identical internal expert routes. Treat the speed ratio as a controlled single-run observation, not a universal Windows estimate.
+
 ### Enabled feature composition
 
 The launch requested the complete applicable non-MTP composition:
