@@ -22,8 +22,6 @@
   - [Flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup)
   - [Host sources and pinned L2](MoE-Host-Sources-and-Pinned-L2)
   - [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap)
-- [MoE Cache Drafting](MoE-Cache-Drafting)
-  - [Flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup)
 
 **Feature groups**
 
@@ -38,4 +36,3 @@
 - [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main)
 - [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev)
 - [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache)
-- [`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting)

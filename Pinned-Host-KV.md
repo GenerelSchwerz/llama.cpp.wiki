@@ -21,7 +21,6 @@ The implementation separates persistent KV placement from attention execution pl
 | `llama/main` | [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/common/arg.cpp), [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/src/llama-kv-cache.cpp), [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/src/llama-model.cpp) |
 | `llama/dev` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-kv-cache.cpp), [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-context.cpp) |
 | `moe-cache` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-kv-cache.cpp), [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-context.cpp) |
-| `moe-cache-drafting` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-kv-cache.cpp), [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-context.cpp) |
 
 Design history: [PR 25, separate host storage placement](https://github.com/GenerelSchwerz/llama.cpp/pull/25). BeeLlama's earlier development record is summarized in its fork-owned [CPU KV feature delta](https://github.com/GenerelSchwerz/llama.cpp/blob/beellama/main/docs/cpu-kv-offload-feature-delta.md).
 

@@ -18,7 +18,6 @@ Prefill can touch most experts in a layer, so cache hit rate alone is not a suff
 | Branch | Implementation |
 | --- | --- |
 | `moe-cache` | [`mmid.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmid.cu), [`mmq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmq.cu), [`mmvq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmvq.cu), [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) |
-| `moe-cache-drafting` | [`mmid.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmid.cu), [`mmq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmq.cu), [`mmvq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmvq.cu), [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu) |
 
 Review history: [PR 41](https://github.com/GenerelSchwerz/llama.cpp/pull/41), [PR 52](https://github.com/GenerelSchwerz/llama.cpp/pull/52), and the promoted grouped architecture in [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56).
 

@@ -18,7 +18,6 @@ This feature does not choose a drafting algorithm and does not alter draft depth
 | `llama/main` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/common/speculative.cpp), [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/common/arg.cpp) |
 | `llama/dev` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/common/speculative.cpp), [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/common/arg.cpp) |
 | `moe-cache` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp), [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/arg.cpp) |
-| `moe-cache-drafting` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp), [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/arg.cpp) |
 
 Design history: [PR 27, independent draft ubatch](https://github.com/GenerelSchwerz/llama.cpp/pull/27).
 

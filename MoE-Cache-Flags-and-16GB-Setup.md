@@ -9,7 +9,7 @@
 > **USE `--load-mode none` FOR PERFORMANCE TUNING:** This is the recommended MoE-cache setup because it preserves grouped decode and its speedup. Use mmap only when the complete cold expert source cannot fit in system RAM. mmap falls back to the slower established cached decode implementation. The pinned L2 can reduce repeated mmap misses, but it does not restore grouped decode.
 
 > [!IMPORTANT]
-> **DRAFTING EXCEPTION:** The mmap fallback below is only for non-speculative execution (`--spec-type none`). On `moe-cache-drafting`, an enabled expert cache with MTP, separate-model drafting, or n-gram verification requires non-mmap expert sources. Set `--load-mode none` explicitly; mmap and its pinned L2 cannot satisfy required grouped execution. See the [drafting guide](MoE-Cache-Drafting-Flags-and-16GB-Setup).
+> **DRAFTING EXCEPTION:** The mmap fallback below is only for non-speculative execution (`--spec-type none`). On `moe-cache`, an enabled expert cache with MTP, separate-model drafting, or n-gram verification requires non-mmap expert sources. Set `--load-mode none` explicitly; mmap and its pinned L2 cannot satisfy required grouped execution. See the [grouped drafting guide](Grouped-MoE-Drafting).
 
 ## MoE-cache flags
 
@@ -34,12 +34,12 @@ Automatic cache features have individual pages for [prefetch and overflow stagin
 
 ## Experimental server flags
 
-The following additions were checked at `9bae00957`; the older cache-option audit above is unchanged. All three flags default to off and are inherited by `moe-cache-drafting` and `qwen4exp-mtp`.
+The following additions were originally checked at `9bae00957` and later descendant tips. They now coexist on `moe-cache` at `741cb4854`. All three flags default to off.
 
 | Flag | Environment variable | Scope |
 | --- | --- | --- |
 | `--ple-prefetch` | `LLAMA_ARG_PLE_PREFETCH` | Generic lazy-backed CPU row advice; Linux measured, Windows experimental and native performance-unvalidated. Unlike the expert-cache flags, this does not require CUDA. |
-| `--decode-overlap` | `LLAMA_ARG_DECODE_OVERLAP` | Eligible CUDA backend-sampled decode; MTP overlap is added on drafting branches, and Flash Next staged host inputs on `qwen4exp-mtp`. |
+| `--decode-overlap` | `LLAMA_ARG_DECODE_OVERLAP` | Eligible CUDA backend-sampled decode, eligible MTP overlap, and eligible Flash Next staged host inputs. |
 | `--decode-boundary-overlap` | `LLAMA_ARG_DECODE_BOUNDARY_OVERLAP` | Opt into eligible CUDA graph updates and overlap boundary preparation; use with `--decode-overlap`. |
 
 See [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) for prerequisites, costs, disable instructions and Windows testing. These flags do not change loading or cache size; PLE prefetch does not require overlap.

@@ -2,6 +2,8 @@
 
 This guide builds the `GenerelSchwerz/llama.cpp` `moe-cache` branch in a CUDA container and runs a model stored on the host. The model is mounted read-only at runtime. It is not copied into the Docker image.
 
+The former `moe-cache-drafting` and `qwen4exp-mtp` branches are retired. Their optional grouped drafting, MTP, Qwen4Exp overlap, and prefetch features are now built from `moe-cache` at `741cb4854` or newer.
+
 The example was validated on native Linux with an RTX 5070 Ti, 62 GiB RAM, 62 GiB swap, and the three-shard 90 GB Qwen3.8-Flash-Next UD-Q3_K_XL model. It uses a 64-slot expert cache, 65,536-token context, Q8_0 K/V cache, and lazy mode.
 
 ## Install the host requirements

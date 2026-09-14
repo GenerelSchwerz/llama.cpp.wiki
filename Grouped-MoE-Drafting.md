@@ -1,6 +1,6 @@
 # Grouped MoE drafting
 
-`moe-cache-drafting` adapts llama.cpp's existing speculative methods so MoE draft, MTP, and target-verification graphs can use certified grouped expert-cache execution. It does not introduce a new drafting algorithm.
+`moe-cache` adapts llama.cpp's existing speculative methods so MoE draft, MTP, and target-verification graphs can use certified grouped expert-cache execution. It does not introduce a new drafting algorithm.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The grouped MoE adaptation requires the CUDA expert cache. Ordinary MTP, model-backed drafting, and n-gram drafting remain upstream features and can be used without this branch where their normal backend support allows it.
@@ -19,11 +19,11 @@ The runtime uses [graph execution certificates](Graph-Execution-Certificates) an
 
 ## Implementation
 
-- Speculative setup and row semantics: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp)
-- Runtime certificate production: [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-context.cpp)
-- Server verification lifecycle: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-context.cpp)
-- CUDA required-grouped planning: [`ggml/src/ggml-cuda/moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu)
+- Speculative setup and row semantics: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp)
+- Runtime certificate production: [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-context.cpp)
+- Server verification lifecycle: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-context.cpp)
+- CUDA required-grouped planning: [`ggml/src/ggml-cuda/moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu)
 
 Primary implementation commit: [`d659bcefa`](https://github.com/GenerelSchwerz/llama.cpp/commit/d659bcefa). Use the [upstream speculative guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md) for the algorithms themselves.
 
-[Feature index](Feature-Index) - [drafting branch overview](MoE-Cache-Drafting)
+[Feature index](Feature-Index) - [MoE Cache overview](MoE-Cache)

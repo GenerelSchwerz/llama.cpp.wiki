@@ -15,10 +15,10 @@ This feature complements [MoE CUDA graph reuse](MoE-CUDA-Graph-Reuse): the base 
 
 ## Implementation
 
-- Variant cache and grouped resources: [`ggml/src/ggml-cuda/moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu)
-- Capture/replay selection: [`ggml/src/ggml-cuda/ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/ggml-cuda.cu)
-- Coverage: [`tests/test-moe-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tests/test-moe-cache.cpp)
+- Variant cache and grouped resources: [`ggml/src/ggml-cuda/moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu)
+- Capture/replay selection: [`ggml/src/ggml-cuda/ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu)
+- Coverage: [`tests/test-moe-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tests/test-moe-cache.cpp)
 
-This extension exists only on `moe-cache-drafting`. Implementation commit: [`15e501cb0`](https://github.com/GenerelSchwerz/llama.cpp/commit/15e501cb0).
+The extension was introduced on the former drafting branch in [`15e501cb0`](https://github.com/GenerelSchwerz/llama.cpp/commit/15e501cb0) and now ships on `moe-cache`.
 
 [Feature index](Feature-Index) - [Grouped MoE drafting](Grouped-MoE-Drafting)

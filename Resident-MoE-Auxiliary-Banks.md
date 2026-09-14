@@ -18,7 +18,6 @@ Permanent auxiliary residency consumes extra VRAM outside the simple slot-pool e
 | Branch | Manifest/placement | CUDA use |
 | --- | --- | --- |
 | `moe-cache` | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-model.cpp) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) |
-| `moe-cache-drafting` | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-model.cpp) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu) |
 
 Key implementation commit: [`de51ad1c6`](https://github.com/GenerelSchwerz/llama.cpp/commit/de51ad1c6).
 

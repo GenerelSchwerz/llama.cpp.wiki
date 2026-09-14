@@ -3,7 +3,7 @@
 This page provides measured single-request starting points for the CUDA MoE cache on a 4 GiB VRAM budget. Every accepted row peaked at or below **4,096 MiB**.
 
 > [!IMPORTANT]
-> **CUDA REQUIRED FOR MOE CACHING:** These settings require [`moe-cache`](MoE-Cache) or [`moe-cache-drafting`](MoE-Cache-Drafting), an NVIDIA GPU, and a CUDA build. Do not use `--moe-expert-cache-size` with Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend.
+> **CUDA REQUIRED FOR MOE CACHING:** These settings require [`moe-cache`](MoE-Cache), an NVIDIA GPU, and a CUDA build. Do not use `--moe-expert-cache-size` with Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend.
 
 > [!WARNING]
 > The measurements were collected on a 16 GB RTX 5070 Ti and selected by their observed application peak against the 4,096 MiB tier. They are not tests on a physical 4 GB GPU. A display, another CUDA process, driver reservations, or a card exposing less than 4,096 MiB can make the closest fits fail. Gemma at 3,946 MiB has only 150 MiB of numerical headroom.

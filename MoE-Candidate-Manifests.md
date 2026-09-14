@@ -11,14 +11,13 @@ The CUDA backend validates the entire group before granting grouped authority. U
 V2 manifests add the broader typed bank descriptions needed for separate gate/up/down, fused gate-up/down, and ungated up/down projections, BF16, Q4 families, NVFP4, large block-scale banks, and eligible auxiliary tensors. The feature does not change GGUF tensor layout.
 
 > [!IMPORTANT]
-> The manifest ABI is generic metadata, but its only shipped consumer in these branches is the CUDA MoE cache.
+> The manifest is generic metadata, but its ABI is private to the fork implementation. Its only shipped consumer is the CUDA MoE cache.
 
 ## Branch implementations
 
-| Branch | Public ABI | Producer and consumer |
+| Branch | Internal ABI | Producer and consumer |
 | --- | --- | --- |
-| `moe-cache` | [`ggml/include/ggml-backend.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/include/ggml-backend.h) | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-model.cpp), [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) |
-| `moe-cache-drafting` | [`ggml/include/ggml-backend.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/include/ggml-backend.h) | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-model.cpp), [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu) |
+| `moe-cache` | [`ggml/src/ggml-backend-moe.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-backend-moe.h) | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-model.cpp), [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) |
 
 Design/review history: [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56).
 

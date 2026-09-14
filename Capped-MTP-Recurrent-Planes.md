@@ -18,7 +18,6 @@ The feature depends on the separate [sparse recurrent snapshot](Sparse-Recurrent
 | `llama/main` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/common/speculative.cpp), [`tools/server/server-speculative-replay.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/tools/server/server-speculative-replay.h) |
 | `llama/dev` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/common/speculative.cpp), [`tools/server/server-speculative-replay.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/tools/server/server-speculative-replay.h) |
 | `moe-cache` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp), [`tools/server/server-speculative-replay.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-speculative-replay.h) |
-| `moe-cache-drafting` | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp), [`tools/server/server-speculative-replay.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-speculative-replay.h) |
 
 Design history: [PR 37, cap MTP recurrent rollback planes](https://github.com/GenerelSchwerz/llama.cpp/pull/37). Normal MTP selection and acceptance controls remain documented by [upstream llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md).
 

@@ -1,6 +1,6 @@
 # 8 GB VRAM setup
 
-This page is a conservative starting point for one NVIDIA GPU with about 8 GB VRAM. The MoE cache sections require [`moe-cache`](MoE-Cache) or [`moe-cache-drafting`](MoE-Cache-Drafting) built with CUDA.
+This page is a conservative starting point for one NVIDIA GPU with about 8 GB VRAM. The MoE cache sections require [`moe-cache`](MoE-Cache) built with CUDA.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED FOR MOE CACHING:** Do not use `--moe-expert-cache-size` on Vulkan, ROCm/HIP, Metal, SYCL, CPU-only, or another non-CUDA backend. The ordinary placement guidance remains available on other supported backends.

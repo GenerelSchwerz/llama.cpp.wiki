@@ -12,9 +12,9 @@ There is no new global CLI flag added by this feature; it corrects how existing 
 
 ## Implementation
 
-- Limit resolution and draft loop: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp)
-- Per-sequence parameter structure: [`common/speculative.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.h)
-- Server integration: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-context.cpp)
+- Limit resolution and draft loop: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp)
+- Per-sequence parameter structure: [`common/speculative.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.h)
+- Server integration: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-context.cpp)
 
 Implementation commits: [`bfc28713b`](https://github.com/GenerelSchwerz/llama.cpp/commit/bfc28713b) and [`6de9e8c9e`](https://github.com/GenerelSchwerz/llama.cpp/commit/6de9e8c9e).
 

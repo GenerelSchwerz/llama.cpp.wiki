@@ -15,9 +15,9 @@ The feature reduces redundant MTP work; it does not improve acceptance probabili
 
 ## Implementation
 
-- Retained-state contract and batched finalization: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp), [`common/speculative.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.h)
-- Server ownership and release: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-context.cpp)
-- Prompt checkpoint namespace: [`common/common.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/common.h)
+- Retained-state contract and batched finalization: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp), [`common/speculative.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.h)
+- Server ownership and release: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-context.cpp)
+- Prompt checkpoint namespace: [`common/common.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/common.h)
 
 Implementation commits: [`6451562be`](https://github.com/GenerelSchwerz/llama.cpp/commit/6451562be), [`47d1eaff4`](https://github.com/GenerelSchwerz/llama.cpp/commit/47d1eaff4), and [`55aeee80d`](https://github.com/GenerelSchwerz/llama.cpp/commit/55aeee80d).
 

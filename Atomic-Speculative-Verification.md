@@ -15,10 +15,10 @@ For grouped MoE execution, atomic spans also give the CUDA planner a coherent ro
 
 ## Implementation
 
-- Speculative capacity resolution: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp)
-- Server batching and verification: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-context.cpp)
-- Replay boundary: [`tools/server/server-speculative-replay.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-speculative-replay.h)
-- Tests: [`tools/server/tests/unit/test_speculative.py`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/tests/unit/test_speculative.py)
+- Speculative capacity resolution: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp)
+- Server batching and verification: [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-context.cpp)
+- Replay boundary: [`tools/server/server-speculative-replay.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-speculative-replay.h)
+- Tests: [`tools/server/tests/unit/test_speculative.py`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/tests/unit/test_speculative.py)
 
 Implementation commit: [`778633b38`](https://github.com/GenerelSchwerz/llama.cpp/commit/778633b38).
 

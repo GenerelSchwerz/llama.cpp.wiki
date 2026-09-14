@@ -16,7 +16,6 @@ A parallel build can consume substantial host RAM. The project workflow caps loc
 | Branch | Implementation |
 | --- | --- |
 | `moe-cache` | [`ggml/src/ggml-cuda/mmq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmq.cu), [`ggml/src/ggml-cuda/mmq.cuh`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmq.cuh) |
-| `moe-cache-drafting` | [`ggml/src/ggml-cuda/mmq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmq.cu), [`ggml/src/ggml-cuda/mmq.cuh`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmq.cuh) |
 
 Implementation commit: [`d4e438313`](https://github.com/GenerelSchwerz/llama.cpp/commit/d4e438313).
 

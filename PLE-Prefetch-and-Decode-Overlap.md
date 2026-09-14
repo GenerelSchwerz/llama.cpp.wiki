@@ -14,13 +14,11 @@ Omit a flag and unset its environment variable, or set the variable to `0`, to d
 
 | Branch | Generic CPU `GET_ROWS` prefetch | CUDA backend-sampled decode overlap | First MTP draft-step overlap | Flash Next staged host-embedding overlap |
 | --- | --- | --- | --- | --- |
-| `moe-cache` | Yes | Yes, subject to eligibility | No | No |
-| `moe-cache-drafting` | Yes | Yes, subject to eligibility | Yes | No |
-| `qwen4exp-mtp` | Yes | Yes, subject to eligibility | Yes | Yes, with one slot and speculation disabled |
+| `moe-cache` | Yes | Yes, subject to eligibility | Yes | Yes, with one slot and speculation disabled |
 
-This update was checked against published tips `9bae00957` (`moe-cache`), `1c26c3c21` (`moe-cache-drafting`), and `5800ba48f` (`qwen4exp-mtp`). It does not claim these flags are present on `llama/main`, `llama/dev`, BeeLlama, or upstream llama.cpp.
+These features now coexist on `moe-cache` at `741cb4854`. They were originally checked at `9bae00957` (`moe-cache`), `1c26c3c21` (`moe-cache-drafting`), and `5800ba48f` (`qwen4exp-mtp`); those hashes remain historical provenance. This page does not claim the flags are present on `llama/main`, `llama/dev`, BeeLlama, or upstream llama.cpp.
 
-The decode boundary opt-in is inherited by all three branches. Its implementation originates in [9bae00957](https://github.com/GenerelSchwerz/llama.cpp/commit/9bae00957e34e6dc90b2185ff4e7805b7e62706c). Inheritance does not establish performance or eligibility for every speculative configuration.
+The decode boundary opt-in originates in [9bae00957](https://github.com/GenerelSchwerz/llama.cpp/commit/9bae00957e34e6dc90b2185ff4e7805b7e62706c). Consolidation does not establish performance or eligibility for every speculative configuration.
 
 ## Lazy PLE row prefetch
 
@@ -28,7 +26,7 @@ The CPU helper receives the actual source table and runtime index tensor when `G
 
 This works in both prefill and decode without requiring `--decode-overlap` or an expert cache. A model must already mark its table for lazy loading: the flag does not make arbitrary embeddings lazy. For the existing Flash Next loading arrangement, retain `--load-mode none --lazy-mode on`; lazy file-backed PLE reads are not whole-model mmap. PLE advice is also separate from [expert prefetch/overflow staging](MoE-Prefetch-and-Overflow-Staging) and the [pinned expert L2](MoE-Host-Sources-and-Pinned-L2).
 
-On `qwen4exp-mtp`, the staged Flash Next path bypasses CPU `GET_ROWS`. Its existing worker instead advises the full set of known PLE rows after publishing the ordinary token embedding, then reads the same rows into its existing bounded buffer. It does not advise that gather twice. Enabling PLE prefetch alone does not enable this staged path.
+On the Qwen4Exp staged Flash Next path in `moe-cache`, CPU `GET_ROWS` is bypassed. Its worker instead advises the full set of known PLE rows after publishing the ordinary token embedding, then reads the same rows into its existing bounded buffer. It does not advise that gather twice. Enabling PLE prefetch alone does not enable this staged path.
 
 ### Platforms and costs
 
@@ -42,9 +40,9 @@ Requesting the flag with a CPU backend build that lacks the optional row-read ex
 
 For non-speculative execution, eligible one-CUDA-GPU batches queue at most one additional decode batch. Each participating sequence contributes one token and the batch must fit in one microbatch. The ordinary path requires GPU token embeddings, supported backend sampling, and compatible graph inputs and cache ownership. Enabling the flag does not force unsupported requests onto this path.
 
-`qwen4exp-mtp` additionally supports Flash Next host embeddings with `-np 1`, an owned hybrid/indexer cache with one-token rollback, and CUDA stream memory operations that support graph capture. When both tables are host-readable, the existing worker publishes the ordinary embedding and PLE buffer separately, allowing earlier GPU work to run before PLE acquisition finishes. If staging is unavailable, the server falls back to host-input preparation. Look for `Flash Next staged inputs enabled`; with both flags enabled, also look for `staged PLE prefetch enabled`.
+The Qwen4Exp path in `moe-cache` additionally supports Flash Next host embeddings with `-np 1`, an owned hybrid/indexer cache with one-token rollback, and CUDA stream memory operations that support graph capture. When both tables are host-readable, the existing worker publishes the ordinary embedding and PLE buffer separately, allowing earlier GPU work to run before PLE acquisition finishes. If staging is unavailable, the server falls back to host-input preparation. Look for `Flash Next staged inputs enabled`; with both flags enabled, also look for `staged PLE prefetch enabled`.
 
-On the drafting branches, `--spec-type draft-mtp --decode-overlap` overlaps the first forward pass of the next draft with result handling after target sampling, acceptance and rollback. This is a different path from Flash Next target-only staging. It requires a single MTP head, one CUDA GPU, and an independent draft cache with one-token rollback. It does not require GPU token embeddings. Parallel MTP with `--kv-unified` has a separate verification-layout limitation; use separate per-sequence caches for that configuration.
+On `moe-cache`, `--spec-type draft-mtp --decode-overlap` overlaps the first forward pass of the next draft with result handling after target sampling, acceptance and rollback. This is a different path from Flash Next target-only staging. It requires a single MTP head, one CUDA GPU, and an independent draft cache with one-token rollback. It does not require GPU token embeddings. Parallel MTP with `--kv-unified` has a separate verification-layout limitation; use separate per-sequence caches for that configuration.
 
 Unsupported sampling, probability output, LoRA, multimodal input, finite reasoning budgets and incompatible cache/graph layouts can prevent overlap. Lazy grammar triggers and supported reasoning-control handoffs drain/discard queued work before switching paths. Stops and cancellation also drain and discard affected queued positions. Extra snapshots and pinned input buffers cost memory, and graph rebuilds can still synchronize. Consult the branch's source-linked server documentation below for the complete eligibility rules.
 
@@ -68,7 +66,7 @@ Start from a configuration that already loads safely and produces coherent outpu
 --ple-prefetch
 ```
 
-For a qualifying target-only Flash Next configuration on `qwen4exp-mtp`, the combined options are:
+For a qualifying target-only Flash Next configuration on `moe-cache`, the combined options are:
 
 ```text
 --load-mode none --lazy-mode on --spec-type none -np 1
@@ -95,9 +93,10 @@ Client streaming gaps are not automatically GPU idle: events can contain multipl
 
 ## Source
 
-- [moe-cache server options and eligibility](https://github.com/GenerelSchwerz/llama.cpp/blob/9bae00957e34e6dc90b2185ff4e7805b7e62706c/tools/server/README.md#experimental-lazy-row-prefetch)
+- [current moe-cache server options and eligibility](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/README.md#experimental-lazy-row-prefetch)
+- [historical moe-cache server options](https://github.com/GenerelSchwerz/llama.cpp/blob/9bae00957e34e6dc90b2185ff4e7805b7e62706c/tools/server/README.md#experimental-lazy-row-prefetch)
 - [moe-cache-drafting overlap and MTP eligibility](https://github.com/GenerelSchwerz/llama.cpp/blob/1c26c3c2106bc30e925fa7a6d9e9611513b533c6/tools/server/README.md#experimental-decode-overlap)
 - [qwen4exp-mtp staged overlap and PLE support](https://github.com/GenerelSchwerz/llama.cpp/blob/5800ba48f69200c265ac0c9073498031760dcc67/tools/server/README.md#experimental-lazy-row-prefetch)
 - [Windows and POSIX advice implementation](https://github.com/GenerelSchwerz/llama.cpp/blob/9bae00957e34e6dc90b2185ff4e7805b7e62706c/src/llama-mmap.cpp)
 
-[MoE Cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Drafting flags](MoE-Cache-Drafting-Flags-and-16GB-Setup) - [Feature index](Feature-Index)
+[MoE Cache flags](MoE-Cache-Flags-and-16GB-Setup) - [Grouped drafting](Grouped-MoE-Drafting) - [Feature index](Feature-Index)

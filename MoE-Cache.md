@@ -1,11 +1,11 @@
 # `moe-cache`
 
-[`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) adds a CUDA expert-weight cache to the [`llama/dev`](Llama-Dev) integration branch. `llama/dev` already contains `llama/main`, compact causal masks, and live-context workspace sizing.
+[`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) is the unified CUDA MoE development branch based on [`llama/dev`](Llama-Dev). It contains the expert cache, grouped target and speculative execution, integrated MTP, and the Qwen4Exp-specific overlap and prefetch paths that previously lived on descendant branches.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The MoE expert cache, sparse expert transfers, cached MoE kernels, and grouped execution require an NVIDIA GPU and a build made with `-DGGML_CUDA=ON`. Do not enable `--moe-expert-cache-size` on a non-CUDA backend. Use `llama/dev` or ordinary model placement instead.
 
-Audited architecture baseline: `0c332d7146` on 2026-09-03. Current compatibility fix: `71bc85d0e` on 2026-09-04.
+Unified branch checkpoint: `741cb4854`. Older audited commits remain linked on feature and evidence pages as historical provenance.
 
 ## What it adds
 
@@ -19,6 +19,8 @@ Audited architecture baseline: `0c332d7146` on 2026-09-03. Current compatibility
 - [Backend-owned cache lifetime, parallel rows, and layer-split multi-GPU ownership](MoE-Cache-Ownership-and-Parallelism).
 - [Resident small auxiliary-bank policy](Resident-MoE-Auxiliary-Banks) and [parallel mapped-MMQ compilation](Parallel-Mapped-MMQ-Compilation).
 - [Dense sampler penalty counts](Dense-Penalty-Counts) and [aggregate diagnostics](MoE-Cache-Diagnostics).
+- [Grouped speculative execution](Grouped-MoE-Drafting), separate draft caches, integrated MTP, retained state, and speculative graph variants.
+- Optional [PLE prefetch, decode overlap, decode-boundary overlap, and Qwen4Exp staged host inputs](PLE-Prefetch-and-Decode-Overlap).
 
 The cache does not change GGUF tensor layout. Shared experts, dense FFNs, and unrelated tensors retain their normal placement.
 
@@ -52,10 +54,14 @@ No universal speed ratio is claimed here. The branch has been exercised across m
 - CUDA only. A non-CUDA build retains normal model placement.
 - Normal layer-split multi-GPU placement can use a device-local cache for each owning CUDA backend. Row/tensor split sharding of one cached expert tensor is not implemented.
 - The grouped fast path declines active LoRA, incomplete manifests, unsupported native kernels, mixed prompt/decode batches, insufficient slots, and other uncertified layouts.
-- The stable branch restricts grouped execution to the main target context. Draft and MTP contexts use the established cached path.
+- Draft and MTP paths require their own eligibility checks and memory budget. Unsupported required-grouped speculative work fails closed instead of silently changing execution tier.
 - Memory mapping is supported by the cache, but page residency and the mmap-only L2 can dominate performance. A fully resident non-mmap source is the preferred performance baseline when system RAM permits.
 - Automatic `--fit` does not include expert-cache pools. Use `-fit off` and size the pool explicitly.
 - Parallel cache statistics are process-wide at the report/reset boundary, not strict per-request attribution.
+- MTP, PLE prefetch, decode overlap, decode-boundary overlap, and Qwen4Exp staged inputs remain experimental and opt-in.
+- On Windows, distribute a matched executable with the matched fork DLLs. Do not replace individual DLLs with files from upstream or another branch.
+- The mapped-host staging overlap is disabled or degraded to the event path under WDDM pending native Windows certification. This is a performance qualification limit, not permission to bypass the fallback.
+- MoE candidate metadata and direct CUDA cache helpers are private implementation interfaces. They are not a public ABI for external applications or drop-in backend DLLs.
 
 See [MoE Cache flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup) before enabling the cache, or browse the [complete feature index](Feature-Index#cuda-moe-cache-and-generic-helpers) for implementation-level details.
 

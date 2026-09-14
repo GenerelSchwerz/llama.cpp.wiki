@@ -23,6 +23,5 @@ Counters are aggregate and reset at request timing or unload boundaries. Under p
 | Branch | Backend counters | Server reporting |
 | --- | --- | --- |
 | `moe-cache` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) | [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/server-context.cpp) |
-| `moe-cache-drafting` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu) | [`tools/server/server-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/server-context.cpp) |
 
 [Feature index](Feature-Index) - [diagnostic interpretation](MoE-Cache-Flags-and-16GB-Setup#confirm-the-selected-path)

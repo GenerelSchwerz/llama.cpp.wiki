@@ -9,7 +9,7 @@ Cold expert slabs can come from fully loaded host memory or directly from a memo
 > **KEEP `--load-mode none` UNLESS MMAP IS REQUIRED:** Non-mmap sources keep grouped decode available. mmap sources use the slower established cached decode implementation. The pinned L2 is an mmap-only mitigation for repeated source misses; it does not restore grouped decode.
 
 > [!IMPORTANT]
-> **MOE-CACHE DRAFTING REQUIRES NON-MMAP SOURCES:** Set `--load-mode none` explicitly when using an expert cache with speculative decoding. The mmap fallback described here applies only with speculation disabled (`--spec-type none`). MTP, separate-model drafting, and n-gram target verification require grouped execution and cannot use that fallback. Pinned L2 does not change this requirement.
+> **GROUPED SPECULATION REQUIRES NON-MMAP SOURCES:** Set `--load-mode none` explicitly when using an expert cache with speculative decoding. The mmap fallback described here applies only with speculation disabled (`--spec-type none`). MTP, separate-model drafting, and n-gram target verification require grouped execution and cannot use that fallback. Pinned L2 does not change this requirement.
 
 ## Non-mmap and mmap sources
 
@@ -32,7 +32,6 @@ See the [public Flash Next result](Notable-Runs) for the exact source revision, 
 | Branch | Implementation |
 | --- | --- |
 | `moe-cache` | [`ggml/src/ggml-cuda/moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu), [`src/llama-model-loader.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-model-loader.cpp) |
-| `moe-cache-drafting` | [`ggml/src/ggml-cuda/moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu), [`src/llama-model-loader.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-model-loader.cpp) |
 
 Use [MoE cache diagnostics](MoE-Cache-Diagnostics) to distinguish GPU-cache misses, L2 hits, page residency, and H2D traffic. Do not infer process residency from a desktop monitor's `used` value alone.
 

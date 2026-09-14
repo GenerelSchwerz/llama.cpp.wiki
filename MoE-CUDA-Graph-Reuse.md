@@ -11,7 +11,7 @@ A graph key includes graph identity, execution namespace, row semantics, candida
 
 The cache retains compatible backing across prompt/decode transitions so a prompt does not discard a useful decode graph unnecessarily. It also refreshes graph identity after mutation and orders sibling-prefetch reads before any slot can be repurposed.
 
-Capture is an optimization, not a correctness requirement on stable `moe-cache`: an ineligible graph uses the established cached path. Required grouped speculative work on `moe-cache-drafting` fails closed if its required plan cannot be prepared.
+Capture is an optimization, not a correctness requirement on `moe-cache`: an ineligible ordinary graph uses the established cached path. Required grouped speculative work fails closed if its required plan cannot be prepared.
 
 ## Opt-in decode boundary updates
 
@@ -19,14 +19,13 @@ Capture is an optimization, not a correctness requirement on stable `moe-cache`:
 
 Use it with `--decode-overlap` to also overlap eligible CPU graph preparation with the preceding decode. The old graph description is destroyed after launching the new executable. Buffer growth still synchronizes. Without this option, the previous boundary behavior remains active.
 
-Available on `moe-cache`, `moe-cache-drafting`, and `qwen4exp-mtp` through [9bae00957](https://github.com/GenerelSchwerz/llama.cpp/commit/9bae00957e34e6dc90b2185ff4e7805b7e62706c). See [decode boundary overlap](PLE-Prefetch-and-Decode-Overlap#decode-boundary-overlap) for enable/disable instructions, profiling limits, and the unresolved long-output parity difference.
+Available on `moe-cache`. The option originated in [9bae00957](https://github.com/GenerelSchwerz/llama.cpp/commit/9bae00957e34e6dc90b2185ff4e7805b7e62706c) before the branch collapse. See [decode boundary overlap](PLE-Prefetch-and-Decode-Overlap#decode-boundary-overlap) for enable/disable instructions, profiling limits, and the unresolved long-output parity difference.
 
 ## Branch implementations
 
 | Branch | Capture integration | Plan/resource lifetime |
 | --- | --- | --- |
 | `moe-cache` | [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu) |
-| `moe-cache-drafting` | [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/ggml-cuda.cu) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu) |
 
 The architecture was reviewed in [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56). Drafting-specific multi-variant retention is documented separately at [Speculative MoE graph variants](Speculative-MoE-Graph-Variants).
 

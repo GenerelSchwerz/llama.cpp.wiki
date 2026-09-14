@@ -19,7 +19,6 @@ The feature does not change model weights, KV capacity, cache precision, recurre
 | `llama/main` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/src/llama-context.cpp), [`ggml/src/ggml-alloc.c`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/ggml/src/ggml-alloc.c) |
 | `llama/dev` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-context.cpp), [`ggml/src/ggml-alloc.c`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/ggml/src/ggml-alloc.c) |
 | `moe-cache` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-context.cpp), [`ggml/src/ggml-alloc.c`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-alloc.c) |
-| `moe-cache-drafting` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-context.cpp), [`ggml/src/ggml-alloc.c`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-alloc.c) |
 
 Design history: [PR 36, share target and MTP phase workspaces](https://github.com/GenerelSchwerz/llama.cpp/pull/36).
 

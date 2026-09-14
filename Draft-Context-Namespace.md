@@ -15,7 +15,6 @@ There is no CLI flag. This is a public/runtime integration helper for the groupe
 | Branch | Context type | Automatic assignment |
 | --- | --- | --- |
 | `moe-cache` | [`include/llama.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/include/llama.h) | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp) |
-| `moe-cache-drafting` | [`include/llama.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/include/llama.h) | [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp) |
 
 The helper was introduced with the generic grouped architecture reviewed in [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56).
 

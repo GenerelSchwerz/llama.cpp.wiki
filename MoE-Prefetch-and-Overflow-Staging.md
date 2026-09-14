@@ -21,7 +21,6 @@ The wave size is derived from real slot and tensor geometry. It is not a model-n
 | Branch | Implementation |
 | --- | --- |
 | `moe-cache` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu), [`mmid.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmid.cu), [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu) |
-| `moe-cache-drafting` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu), [`mmid.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmid.cu), [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/ggml-cuda.cu) |
 
 Development history includes [PR 42](https://github.com/GenerelSchwerz/llama.cpp/pull/42), [PR 44](https://github.com/GenerelSchwerz/llama.cpp/pull/44), [PR 45](https://github.com/GenerelSchwerz/llama.cpp/pull/45), [PR 46](https://github.com/GenerelSchwerz/llama.cpp/pull/46), and [PR 47](https://github.com/GenerelSchwerz/llama.cpp/pull/47). Some were stacked development PRs; current branch source is the final contract.
 

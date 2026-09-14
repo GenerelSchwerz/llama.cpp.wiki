@@ -8,13 +8,13 @@
 
 <p align="center">Get setup help, share results, and discuss local LLM performance with the community.</p>
 
-GenerelSchwerz llama.cpp extends llama.cpp with practical memory controls, CUDA MoE acceleration, speculative decoding work, and reproducible performance evidence for constrained hardware. Five maintained branches let you choose between conservative upstream tracking, newer memory work, BeeLlama integration, and specialized CUDA MoE paths.
+GenerelSchwerz llama.cpp extends llama.cpp with practical memory controls, CUDA MoE acceleration, speculative decoding work, and reproducible performance evidence for constrained hardware. Four maintained branches let you choose between conservative upstream tracking, newer memory work, BeeLlama integration, and the CUDA MoE development line.
 
 ## Start here
 
 | Goal | Best starting point |
 | --- | --- |
-| Choose the right code line | Compare the [five maintained branches](#choose-a-branch). |
+| Choose the right code line | Compare the [four maintained branches](#choose-a-branch). |
 | Fit a model to your GPU | Open the [hardware setup guides](Hardware-Setup-Guides) for 4, 8, 12, and 16 GB configurations. |
 | Run a large MoE model with Docker | Use the [Docker Compose large-model guide](Docker-Compose-for-Large-MoE-Models) to build the fork and mount GGUF shards from the host. |
 | Tune MoE cache or load flags | Read the [MoE cache flags and setup guide](MoE-Cache-Flags-and-16GB-Setup) first, including the grouped-decode tradeoff between `--load-mode none` and mmap. |
@@ -24,7 +24,7 @@ GenerelSchwerz llama.cpp extends llama.cpp with practical memory controls, CUDA 
 | Find a specific capability | Browse the [complete feature index](Feature-Index). |
 
 > [!IMPORTANT]
-> **CUDA required for MoE caching:** Choose `moe-cache` or `moe-cache-drafting` only when an NVIDIA GPU and CUDA build will run the expert-cache and grouped-execution paths. For other backends, start with `llama/main`, `llama/dev`, or `beellama/main`, then confirm the backend requirements for each accelerator feature.
+> **CUDA required for MoE caching:** Choose `moe-cache` only when an NVIDIA GPU and CUDA build will run the expert-cache and grouped-execution paths. For other backends, start with `llama/main`, `llama/dev`, or `beellama/main`, then confirm the backend requirements for each accelerator feature.
 
 ## Choose a branch
 
@@ -35,8 +35,7 @@ Choose the least experimental branch that provides the capabilities you need. Th
 | [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main) | Conservative upstream tracking | [Pinned host KV](Pinned-Host-KV), partial [target](Partial-Target-KV-Residency) and [draft](Independent-Draft-KV-Residency) KV residency, [phase-aware workspace](Phase-Aware-Workspace), and [bounded MTP state](Capped-MTP-Recurrent-Planes) | [Overview](Llama-Main) - [flags and 16 GB setup](Llama-Main-Flags-and-16GB-Setup) |
 | [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev) | Newer attention-memory work before promotion | Everything in `llama/main`, plus [compact causal masks](Compact-Causal-Masks) and [live-context workspace](Live-Context-Workspace) | [Overview](Llama-Dev) - [flags and 16 GB setup](Llama-Dev-Flags-and-16GB-Setup) |
 | [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) | BeeLlama with this fork's memory controls | BeeLlama features plus KV, workspace, MTP, and [validation](Feature-Performance-Validation) controls from this fork | [Overview](BeeLlama-Main) - [fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup) |
-| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | **CUDA required.** MoE models that exceed VRAM while CPU expert execution limits decode | [GPU expert caching](CUDA-MoE-Expert-Cache), [cached prefill](Cached-MoE-Prefill), [grouped target decode](Grouped-MoE-Decode), and [diagnostics](MoE-Cache-Diagnostics) | [Overview](MoE-Cache) - [flags and 16 GB setup](MoE-Cache-Flags-and-16GB-Setup) |
-| [`moe-cache-drafting`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache-drafting) | **CUDA required.** Speculative decoding on the grouped CUDA MoE cache | [Grouped drafting](Grouped-MoE-Drafting), [retained MTP state](Retained-MTP-State), [graph variants](Speculative-MoE-Graph-Variants), and [independent draft-cache sizing](Independent-Draft-MoE-Cache) | [Overview](MoE-Cache-Drafting) - [flags and 16 GB setup](MoE-Cache-Drafting-Flags-and-16GB-Setup) |
+| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | **CUDA required.** Unified MoE cache development, including optional speculation and Qwen4Exp paths | [GPU expert caching](CUDA-MoE-Expert-Cache), [cached prefill](Cached-MoE-Prefill), [grouped decode and drafting](Grouped-MoE-Drafting), [MTP](Retained-MTP-State), and [experimental overlap/prefetch](PLE-Prefetch-and-Decode-Overlap) | [Overview](MoE-Cache) - [flags and setup](MoE-Cache-Flags-and-16GB-Setup) |
 
 ## Understand the branch lineage
 
@@ -50,8 +49,6 @@ ggml-org/llama.cpp
             +-- llama/dev
                     |
                     +-- moe-cache
-                            |
-                            +-- moe-cache-drafting
 
 BeeLlama lineage
     |
@@ -59,6 +56,8 @@ BeeLlama lineage
 ```
 
 Do not move commits, state files, binaries, or feature assumptions between `beellama/main` and the `llama/main` family without checking compatibility first.
+
+The former `moe-cache-drafting` and `qwen4exp-mtp` branches were folded into `moe-cache`. Existing historical commit links remain useful, but new builds and reports must use `moe-cache` at `741cb4854` or newer. Drafting, MTP, Qwen4Exp-specific overlap, and prefetch features remain experimental and opt-in.
 
 ## Tune with evidence
 

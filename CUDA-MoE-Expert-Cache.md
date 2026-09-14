@@ -20,7 +20,6 @@ The cache has two execution tiers: certified graphs may use [grouped MoE decode]
 | Branch | Loader/API | CUDA implementation |
 | --- | --- | --- |
 | `moe-cache` | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-model.cpp), [`include/llama.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/include/llama.h) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu), [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu) |
-| `moe-cache-drafting` | [`src/llama-model.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-model.cpp), [`include/llama.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/include/llama.h) | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu), [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/ggml-cuda.cu) |
 
 The broad grouped architecture was reviewed in [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56). The direct source above is authoritative for the promoted `moe-cache` branch.
 

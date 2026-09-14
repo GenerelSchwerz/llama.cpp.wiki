@@ -11,14 +11,13 @@ The scheduler stamps source and split graph identities only for the duration of 
 The llama runtime automatically certifies eligible independent decode batches. The CUDA MoE planner combines this semantic proof with a complete candidate manifest and backend capability checks before grouped execution. This avoids guessing row meaning from tensor shapes alone.
 
 > [!NOTE]
-> The API is backend-generic, but the shipped feature consumer is currently the CUDA grouped MoE path.
+> The contract is backend-generic, but its metadata ABI is private to the fork implementation. The shipped feature consumer is currently the CUDA grouped MoE path.
 
 ## Branch implementations
 
 | Branch | API and scheduler | Runtime producer |
 | --- | --- | --- |
-| `moe-cache` | [`ggml/include/ggml-backend.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/include/ggml-backend.h), [`ggml/src/ggml-backend.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-backend.cpp) | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-context.cpp) |
-| `moe-cache-drafting` | [`ggml/include/ggml-backend.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/include/ggml-backend.h), [`ggml/src/ggml-backend.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-backend.cpp) | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-context.cpp) |
+| `moe-cache` | [`ggml/src/ggml-backend-moe.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-backend-moe.h), [`ggml/src/ggml-backend.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-backend.cpp) | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-context.cpp) |
 
 Design/review history: [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56).
 

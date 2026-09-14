@@ -15,7 +15,6 @@ Correctness requires the map fallback because extensions or malformed candidate 
 | Branch | Implementation | Coverage |
 | --- | --- | --- |
 | `moe-cache` | [`src/llama-sampler.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-sampler.cpp) | [`tests/test-sampling.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tests/test-sampling.cpp) |
-| `moe-cache-drafting` | [`src/llama-sampler.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-sampler.cpp) | [`tests/test-sampling.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tests/test-sampling.cpp) |
 
 Normal sampler controls and formulas remain documented by [upstream llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
 

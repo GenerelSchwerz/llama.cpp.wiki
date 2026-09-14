@@ -18,7 +18,6 @@ This changes transient workspace only. Model weights and persistent KV remain un
 | `beellama/main` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/beellama/main/src/llama-context.cpp), [`src/llama-memory.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/beellama/main/src/llama-memory.h) |
 | `llama/dev` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-context.cpp), [`src/llama-memory.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-memory.h) |
 | `moe-cache` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-context.cpp), [`src/llama-memory.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-memory.h) |
-| `moe-cache-drafting` | [`src/llama-context.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-context.cpp), [`src/llama-memory.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-memory.h) |
 
 It is intentionally absent from `llama/main`; use `llama/dev` when this experimental control is required.
 

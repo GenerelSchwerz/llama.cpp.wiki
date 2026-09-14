@@ -2,7 +2,7 @@
 
 This page targets one NVIDIA GPU with about 16 GB VRAM. Unlike the lower-tier pages, its evidence was collected directly on the owner's NVIDIA GeForce RTX 5070 Ti with 16,303 MiB reported VRAM and 62.1 GiB system RAM.
 
-The MoE sections require a CUDA build of [`moe-cache`](MoE-Cache) or [`moe-cache-drafting`](MoE-Cache-Drafting).
+The MoE sections require a CUDA build of [`moe-cache`](MoE-Cache).
 
 For a reproducible showcase configuration, see [Notable runs](Notable-Runs): Qwen3.8 Flash Next at 47.00 tok/s on public moe-cache, with a 158-token prompt and 1,024 generated tokens. The page includes the exact launch, request, and hardware. This guide keeps the broader verified runs and conservative setup guidance so expected performance remains realistic.
 

@@ -19,7 +19,6 @@ There is no separate user flag. The route is selected from KV storage type, exec
 | `llama/main` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/src/llama-kv-cache.cpp), [`src/llama-kv-cache.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/main/src/llama-kv-cache.h) |
 | `llama/dev` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-kv-cache.cpp), [`src/llama-kv-cache.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-kv-cache.h) |
 | `moe-cache` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-kv-cache.cpp), [`src/llama-kv-cache.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-kv-cache.h) |
-| `moe-cache-drafting` | [`src/llama-kv-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-kv-cache.cpp), [`src/llama-kv-cache.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-kv-cache.h) |
 
 Design history: [PR 30, preserve accelerator quantization for host KV stores](https://github.com/GenerelSchwerz/llama.cpp/pull/30).
 

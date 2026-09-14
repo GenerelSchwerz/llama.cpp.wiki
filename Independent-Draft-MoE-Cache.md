@@ -5,7 +5,7 @@ A separately loaded MoE draft model can use a different expert-cache slot count 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** Both target and draft expert caches are CUDA allocations.
 
-Cached target and separate draft expert sources must use non-mmap loading. Set `--load-mode none` explicitly and follow the [drafting source-mode requirement](MoE-Cache-Drafting-Flags-and-16GB-Setup). Integrated MTP has the same requirement.
+Cached target and separate draft expert sources must use non-mmap loading. Set `--load-mode none` explicitly and follow the [host-source requirement](MoE-Host-Sources-and-Pinned-L2). Integrated MTP has the same requirement.
 
 ## Control
 
@@ -17,11 +17,11 @@ The option does not select a draft model and does not alter target cache slots. 
 
 ## Implementation
 
-- CLI and environment parsing: [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/arg.cpp)
-- Separate draft model parameters: [`common/common.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/common.h)
-- Model construction: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/common/speculative.cpp)
-- Parser coverage: [`tests/test-arg-parser.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tests/test-arg-parser.cpp)
+- CLI and environment parsing: [`common/arg.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/arg.cpp)
+- Separate draft model parameters: [`common/common.h`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/common.h)
+- Model construction: [`common/speculative.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/common/speculative.cpp)
+- Parser coverage: [`tests/test-arg-parser.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tests/test-arg-parser.cpp)
 
-This feature exists only on `moe-cache-drafting` at the audited tips. Implementation commit: [`e3371bf74`](https://github.com/GenerelSchwerz/llama.cpp/commit/e3371bf74).
+The feature was introduced on the former drafting branch in [`e3371bf74`](https://github.com/GenerelSchwerz/llama.cpp/commit/e3371bf74) and now ships on `moe-cache`.
 
-[Feature index](Feature-Index) - [drafting flags](MoE-Cache-Drafting-Flags-and-16GB-Setup)
+[Feature index](Feature-Index) - [MoE Cache flags](MoE-Cache-Flags-and-16GB-Setup)

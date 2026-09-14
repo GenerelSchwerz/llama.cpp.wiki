@@ -13,7 +13,7 @@ The planner is layout-driven rather than model-name driven. Separate gate/up/dow
 
 The ungated two-bank path has exact legacy-vs-grouped direct, capture, replay, and dynamic-route coverage. See the [Nemotron NP1 result](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) for a profiled real-model run.
 
-`moe-cache-drafting` can mark speculative work as required-grouped, in which case an unsupported plan fails closed rather than silently changing execution tier.
+`moe-cache` can mark speculative work as required-grouped, in which case an unsupported plan fails closed rather than silently changing execution tier.
 
 ## Replacement policy
 
@@ -28,7 +28,6 @@ Read the [public implementation commit](https://github.com/GenerelSchwerz/llama.
 | Branch | Planning and resources | Dispatch |
 | --- | --- | --- |
 | `moe-cache` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu), [`moe-cache.cuh`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cuh) | [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu), [`mmq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/mmq.cu) |
-| `moe-cache-drafting` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu), [`moe-cache.cuh`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cuh) | [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/ggml-cuda.cu), [`mmq.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/mmq.cu) |
 
 Design/review history: [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56).
 

@@ -22,7 +22,6 @@ This resource model also localizes tensor-override provenance and refreshes cand
 | Branch | Implementation | Lifecycle coverage |
 | --- | --- | --- |
 | `moe-cache` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/moe-cache.cu), [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/ggml-cuda.cu) | [`tests/test-moe-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tests/test-moe-cache.cpp), [`tools/server/tests/unit/test_completion.py`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/tools/server/tests/unit/test_completion.py) |
-| `moe-cache-drafting` | [`moe-cache.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/moe-cache.cu), [`ggml-cuda.cu`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/ggml-cuda.cu) | [`tests/test-moe-cache.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tests/test-moe-cache.cpp), [`tools/server/tests/unit/test_speculative.py`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/tools/server/tests/unit/test_speculative.py) |
 
 Design/review history: [PR 56](https://github.com/GenerelSchwerz/llama.cpp/pull/56).
 

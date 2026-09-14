@@ -17,7 +17,6 @@ The fallback is intentional and preserves established arithmetic. Compact masks 
 | --- | --- | --- |
 | `llama/dev` | [`src/llama-graph.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/src/llama-graph.cpp) | [CPU](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/ggml/src/ggml-cpu/ops.cpp), [CUDA](https://github.com/GenerelSchwerz/llama.cpp/blob/llama/dev/ggml/src/ggml-cuda/fattn-common.cuh) |
 | `moe-cache` | [`src/llama-graph.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/src/llama-graph.cpp) | [CPU](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cpu/ops.cpp), [CUDA](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/ggml/src/ggml-cuda/fattn-common.cuh) |
-| `moe-cache-drafting` | [`src/llama-graph.cpp`](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/src/llama-graph.cpp) | [CPU](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cpu/ops.cpp), [CUDA](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache-drafting/ggml/src/ggml-cuda/fattn-common.cuh) |
 
 `beellama/main` does not contain this feature at the audited published tip. Its proposed port remains [PR 7](https://github.com/GenerelSchwerz/llama.cpp/pull/7), so this wiki does not claim it as available there.
 
