@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Discord community](https://discord.gg/ZWD8TbHXxs)
+- [Contributors](Contributors)
 - [Complete feature index](Feature-Index)
 - [Hardware setup guides](Hardware-Setup-Guides)
   - [Docker Compose for large MoE models](Docker-Compose-for-Large-MoE-Models)
