@@ -3,7 +3,7 @@
 Use this guide to run `moe-cache` on native Windows when WDDM refuses to pin the complete expert source.
 
 > [!IMPORTANT]
-> **WINDOWS USERS:** Set an explicit `--moe-expert-cache-host-pinned-mb` budget when full pinning fails. Tune it to the highest value the machine sustains reliably. Free RAM does not tell you how much memory WDDM will let CUDA pin.
+> **WINDOWS USERS:** Leave `--moe-expert-cache-host-pinned-mb` unset or set it to `0` for automatic allocated-source pinning. The loader first tries full pinning, reserves the staging memory it must keep available, and then retains each complete expert-group registration that CUDA accepts. Free RAM does not tell you how much memory WDDM will let CUDA pin.
 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** Install an NVIDIA driver, a compatible CUDA Toolkit, and Visual Studio 2022 C++ build tools.
@@ -13,15 +13,17 @@ Use this guide to run `moe-cache` on native Windows when WDDM refuses to pin the
 
 ## What the budget controls
 
-`--moe-expert-cache-host-pinned-mb N` sets one model-wide pinned-memory limit. The loader uses it in this order:
+With `--load-mode none`, the default `--moe-expert-cache-host-pinned-mb 0` first requests full pinned backing. If that request fails, the loader uses pageable backing and then:
 
 1. Reserve mandatory staging.
-2. Register complete expert groups while the remaining budget allows it.
+2. Attempt complete expert groups in model order and retain each registration that CUDA accepts.
 3. Keep all other groups pageable and copy them through staging when requested.
+
+This discovers the usable CUDA/WDDM host-registration ceiling for the current load instead of asking the user to guess it. A positive value still sets a deterministic model-wide hard limit: the loader reserves mandatory staging, registers complete groups while that budget allows it, and stages the remainder. Automatic registration does not apply to memory-mapped sources.
 
 The flag does not cap process RAM or VRAM. With `--load-mode none`, the complete cold expert source still occupies normal system RAM.
 
-A larger stable budget can register more complete expert groups directly and reduce pageable packing and staging. Do not select an arbitrarily small budget merely to avoid the failed full-pinning request. Leave enough RAM and commit headroom for Windows, the KV cache, context growth, and transient allocations, then use the largest budget that remains reliable.
+More directly registered groups can reduce pageable packing and staging. The automatic mode leaves its required staging allocation available before probing group registrations. A positive hard limit remains useful for reproducible comparisons, leaving extra system headroom, or working around a driver-specific stability boundary.
 
 ## Build the fork
 
@@ -50,7 +52,7 @@ Run `llama-server.exe` beside every DLL from `build\bin\Release`. Never replace 
 
 ## Start with target-only generation
 
-This Qwen3.8 Flash Next example uses a 22,888 MiB host-pin budget, approximately 24 GB decimal. Treat it as a test point, not a guaranteed Windows limit.
+This Qwen3.8 Flash Next example uses automatic allocated-source pinning. It does not derive a pin limit from installed RAM.
 
 ```powershell
 $Model = "E:\AI_Models\Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf"
@@ -64,33 +66,32 @@ $Server = ".\build\bin\Release\llama-server.exe"
   -fa on -ctk q8_0 -ctv q8_0 -kvo `
   --load-mode none --lazy-mode on `
   --moe-expert-cache-size 56 `
-  --moe-expert-cache-host-pinned-mb 22888 `
   --cache-ram 0 --jinja --no-warmup `
   --experimental-logs
 ```
 
 Do not add MTP, overlap, prefetch, or predictor controls yet. First prove that the base path loads, generates coherent text, and reports clean counters.
 
-## Choose the budget
+## Choose automatic or bounded pinning
 
 1. Close other GPU and large-memory applications.
 2. Read the `CUDA_MoE_Cached model buffer size` line. This is the complete expert-source allocation, not a value derived from installed RAM.
-3. If full pinning fails, start near the complete expert-source size when system headroom permits. A positive budget uses bounded group registration instead of one full pinned allocation.
-4. Reduce the budget after CUDA out-of-memory or resource registration failures, or when Windows experiences memory pressure. Test between known working and failing values to find the highest stable setting.
+3. Start with the default `0`. If full pinning fails, automatic mode keeps the complete groups CUDA accepts and safely stages the rest.
+4. Set a positive budget only when you need a repeatable hard cap or automatic mode causes system pressure. Reduce that cap after CUDA out-of-memory or resource registration failures, or when Windows experiences memory pressure.
 5. Stop the server between changes. The loader fixes source ownership during model load.
-6. Compare `direct_groups`, staged work, generation speed, and coherent output. Prefer the highest stable budget that improves direct coverage without starving the rest of the system.
+6. Compare direct groups, staged work, generation speed, and coherent output. Prefer the highest stable direct coverage that does not starve the rest of the system.
 
 The budget includes mandatory staging as well as directly registered sources. A value equal to the displayed expert-source size can therefore still be too small to pin every group. Conversely, a failed full-size `cudaMallocHost` request does not prove that bounded registration of smaller complete groups will fail at every large budget.
 
-Read failures literally:
+Read automatic and bounded results literally:
 
-- A rejected direct-group registration is safe. That group uses staging instead.
+- A rejected automatic direct-group registration is safe. That group uses staging instead.
 - `reason=source_budget_exhausted` means the configured budget was consumed. Raise the budget if the system has stable headroom and you want more direct groups.
 - A budget below mandatory staging cannot work. Raise the budget or reduce the cache or batch requirement that drives staging.
 - A mandatory staging allocation failure needs more available pinnable memory. Closing pinned-memory users can help; lowering the source budget does not shrink mandatory staging.
 - More pinning is normally faster for this path, but excessive pinning can pressure Windows and other allocations. Treat stability and headroom as part of the benchmark.
 
-Convert decimal GB to binary MiB before passing the value:
+When using a positive hard limit, convert decimal GB to binary MiB before passing the value:
 
 ```text
 MiB = floor(decimal bytes / 1,048,576)
@@ -102,6 +103,7 @@ MiB = floor(decimal bytes / 1,048,576)
 Send one request and inspect the final logs:
 
 ```text
+moe-cache-host: device=... pageable_sources=... staging_reserved=... limit=... auto_direct_groups=... auto_total_groups=...
 moe-cache-host: limit=... source=... staging_reserved=... direct_groups=... total_groups=...
 moe-cache: ... caches  hits=... misses=... evictions=...
 moe-grouped-decode: registered=... covered=... calls=... fallback=...
@@ -110,7 +112,7 @@ moe-grouped-decode: registered=... covered=... calls=... fallback=...
 Require:
 
 - a nonzero cache count;
-- `direct_groups > 0` when you expect direct registration;
+- `auto_direct_groups > 0` in automatic fallback mode, or `direct_groups > 0` with a positive hard limit, when you expect direct registration;
 - `covered > 0` and `calls > 0` for an eligible grouped request;
 - zero fallback, rollback, preparation, finish, and upload errors;
 - coherent generated text;
