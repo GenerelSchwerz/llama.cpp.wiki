@@ -251,7 +251,7 @@ export COMPILE_OFF=1
 export LLAMA_ATTN_ROT_DISABLE=1
 ```
 
-Keep `GGML_CUDA_MOE_FREQUENCY` unset. The recorded runs used the default frequency-aware policy.
+Keep `GGML_CUDA_MOE_FREQUENCY` unset. The recorded runs used the default frequency-aware policy. These exact historical runs predate the CLI option and therefore retain the environment settings; use `--moe-early-router` for current builds.
 
 Run each server command in terminal A. In terminal B, wait for the matching health endpoint before invoking `make-request.py` and `measure.py`:
 

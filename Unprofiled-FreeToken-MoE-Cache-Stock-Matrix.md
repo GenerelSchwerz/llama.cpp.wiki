@@ -133,14 +133,16 @@ The Qwen FreeToken request set `max_tokens` to 1,025 and returned 1,024 tokens. 
 
 FreeToken does not provide llama-server's `/tokenize` endpoint. Its runs record token ID capture as unsupported rather than failed. Timing, streamed output, API usage accounting, and output hashes were retained.
 
-### Early-router environment check
+### Early-router check
 
-The headline fork rows do not set an undocumented performance environment override. A follow-up unprofiled run tested the current opt-in pair:
+The headline fork rows do not enable early routing. A follow-up unprofiled run used the legacy environment form that was available at the recorded commit:
 
 ```sh
 GGML_CUDA_MOE_EARLY_ROUTER=1
 GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD=1
 ```
+
+Current builds expose the equivalent supported setting as `--moe-early-router`.
 
 Both Qwen and Gemma logged `moe-prepack: disabled reason=no adjacent staged groups`. Peak VRAM and output hashes were unchanged. Qwen measured 117.276 tok/s and Gemma measured 104.635 tok/s, versus 115.925 and 104.747 tok/s in the predetermined headline runs. Because prepack did not engage, the small Qwen difference is run variation, not an early-router speedup. The retired `GGML_CUDA_MOE_EARLY_ROUTER_COPY_*` variables must not be restored; current code disables prepack when those retired settings are nonzero.
 

@@ -1,6 +1,6 @@
 # `moe-cache` flags and setup
 
-Find every public CLI flag added by `moe-cache` at commit `925933801` below. The branch also inherits the [`llama/dev` flags](Llama-Dev-Flags-and-16GB-Setup) and [`llama/main` flags](Llama-Main-Flags-and-16GB-Setup).
+Find the public CLI flags on the current `moe-cache` branch below. The branch also inherits the [`llama/dev` flags](Llama-Dev-Flags-and-16GB-Setup) and [`llama/main` flags](Llama-Main-Flags-and-16GB-Setup).
 
 > [!IMPORTANT]
 > **CUDA REQUIRED:** The expert cache requires an NVIDIA GPU and a build made with `-DGGML_CUDA=ON`.
@@ -14,6 +14,7 @@ Find every public CLI flag added by `moe-cache` at commit `925933801` below. The
 | --- | --- | --- | --- |
 | `--moe-expert-cache-size N` | `0` | Allocates `N` GPU slots for each cached expert tensor. The cache overrides matching `--cpu-moe` and `--n-cpu-moe` placement. Use at least as many slots as one routed group needs. | Set `0` or omit it. |
 | `--moe-expert-cache-host-pinned-mb N` | `0` MiB | Limits pinned expert-source memory and staging across the model. A positive budget reserves staging first, registers complete expert groups while space remains, and stages every other group. It requires a nonzero expert cache. This flag does not limit total RAM or VRAM. | Set `0` or omit it to request full pinning. |
+| `--moe-early-router` | Off | Predicts the next layer's routed experts and prepacks eligible adjacent pageable groups when host budget remains. The lookahead is fixed at one layer. | Omit it. |
 | `--spec-draft-moe-expert-cache-size N` | Inherit target cache | Sets a separate cache size for a separately loaded draft model. Integrated MTP uses the target cache. | Set `0` to disable only the separate draft cache. |
 | `--experimental-logs` | Off | Prints detailed cache, host-source, staging, grouped-execution, transfer, graph, and page-residency counters. | Omit it. |
 | `--ple-prefetch` | Off | Advises lazy-backed CPU row pages before `GET_ROWS`. It works only for supported lazy tensors. Linux has measurements; native Windows performance remains unverified. It does not require the expert cache or CUDA. | Omit it or set its environment variable to `0`. |
@@ -26,6 +27,7 @@ Environment aliases:
 | --- | --- |
 | `--moe-expert-cache-size` | `LLAMA_ARG_MOE_EXPERT_CACHE_SIZE` |
 | `--moe-expert-cache-host-pinned-mb` | `LLAMA_ARG_MOE_EXPERT_CACHE_HOST_PINNED_MB` |
+| `--moe-early-router` | `LLAMA_ARG_MOE_EARLY_ROUTER` |
 | `--spec-draft-moe-expert-cache-size` | `LLAMA_ARG_SPEC_DRAFT_MOE_EXPERT_CACHE_SIZE` |
 | `--ple-prefetch` | `LLAMA_ARG_PLE_PREFETCH` |
 | `--decode-overlap` | `LLAMA_ARG_DECODE_OVERLAP` |
@@ -36,15 +38,13 @@ Read [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap) before e
 
 ## Expert policy environment variables
 
-These process-wide controls have no CLI equivalent:
+These process-wide controls do not have a public CLI equivalent:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `GGML_CUDA_MOE_FREQUENCY` | `1` | Uses decaying-frequency eviction with LRU tie-breaking. Set `0` to use LRU. Restart the server after changing it. |
-| `GGML_CUDA_MOE_EARLY_ROUTER` | Off | Set `1` to prepack the next adjacent pageable expert group when the source, graph, and remaining host budget support it. |
-| `GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD` | `1` | Sets predictor lookahead. The current implementation accepts only `1`; any other value disables prediction. |
 
-Clear obsolete `GGML_CUDA_MOE_EARLY_ROUTER_*` variables before testing. Keep only the two predictor variables listed above.
+The legacy `GGML_CUDA_MOE_EARLY_ROUTER=1` setting remains accepted for compatibility. New launches should use `--moe-early-router`. Clear obsolete `GGML_CUDA_MOE_EARLY_ROUTER_*` variables before testing.
 
 ## Loading and memory flags
 

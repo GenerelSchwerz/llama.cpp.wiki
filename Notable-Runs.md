@@ -36,8 +36,6 @@ Portable launch shape. Use the reproduction link above for the recorded port, al
 ```sh
 env \
   CUDA_VISIBLE_DEVICES=0 \
-  GGML_CUDA_MOE_EARLY_ROUTER=1 \
-  GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD=1 \
   LD_LIBRARY_PATH="$PWD/build/bin" \
 ./build/bin/llama-server \
   --offline \
@@ -47,7 +45,7 @@ env \
   -c 65536 -b 512 -ub 512 -np 1 -t 12 \
   -ngl all -fa on -fit off \
   --load-mode none --lazy-mode on \
-  --moe-expert-cache-size 56 \
+  --moe-expert-cache-size 56 --moe-early-router \
   -ctk f16 -ctv f16 -kvo \
   --cache-ram 0 --jinja --no-warmup \
   --backend-sampling \
@@ -110,8 +108,6 @@ Portable launch shape. Use each reproduction link for the exact standalone launc
 ```sh
 env \
   CUDA_VISIBLE_DEVICES=0 \
-  GGML_CUDA_MOE_EARLY_ROUTER=1 \
-  GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD=1 \
   LD_LIBRARY_PATH="$PWD/build/bin" \
 ./build/bin/llama-server \
   --offline \
@@ -120,7 +116,7 @@ env \
   -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
   -ngl all -fa on -fit off \
   --load-mode none --lazy-mode on \
-  --moe-expert-cache-size 80 \
+  --moe-expert-cache-size 80 --moe-early-router \
   -ctk q8_0 -ctv q8_0 -kvo \
   --cache-ram 0 --jinja --no-warmup \
   --backend-sampling \
@@ -182,8 +178,6 @@ Portable launch shape. Use each reproduction link for the exact standalone launc
 ```sh
 env \
   CUDA_VISIBLE_DEVICES=0 \
-  GGML_CUDA_MOE_EARLY_ROUTER=1 \
-  GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD=1 \
   LD_LIBRARY_PATH="$PWD/build/bin" \
 ./build/bin/llama-server \
   --offline \
@@ -192,7 +186,7 @@ env \
   -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
   -ngl all -fa on -fit off \
   --load-mode none --lazy-mode on \
-  --moe-expert-cache-size 80 \
+  --moe-expert-cache-size 80 --moe-early-router \
   --moe-expert-cache-host-pinned-mb 22888 \
   -ctk q8_0 -ctv q8_0 -kvo \
   --cache-ram 0 --jinja --no-warmup \

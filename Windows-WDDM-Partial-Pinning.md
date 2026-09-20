@@ -135,19 +135,13 @@ After the base run passes, test one addition at a time:
 
 Use `--decode-boundary-overlap` with `--decode-overlap`. Native Windows PLE-prefetch performance remains unverified. See [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap).
 
-To test adjacent-group host prepacking, set:
+To test adjacent-group host prepacking, add:
 
-```powershell
-$env:GGML_CUDA_MOE_EARLY_ROUTER = "1"
-$env:GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD = "1"
+```text
+--moe-early-router
 ```
 
-The predictor needs pageable staged groups and spare optional host budget. Only lookahead `1` works. Clear both variables to disable it:
-
-```powershell
-Remove-Item Env:GGML_CUDA_MOE_EARLY_ROUTER -ErrorAction SilentlyContinue
-Remove-Item Env:GGML_CUDA_MOE_EARLY_ROUTER_LOOKAHEAD -ErrorAction SilentlyContinue
-```
+The predictor needs pageable staged groups and spare optional host budget. Its fixed lookahead is one layer. Omit the flag to disable it.
 
 ## Add MTP last
 
