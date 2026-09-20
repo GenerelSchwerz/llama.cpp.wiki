@@ -27,6 +27,10 @@ The budget includes direct expert registration, mandatory staging, and eligible 
 
 The loader admits complete groups in model order. It never registers only part of a group. It rejects a budget that cannot reserve mandatory staging.
 
+For performance, use the largest pinned budget the machine sustains reliably. More directly registered groups generally mean less pageable packing and staging. Do not begin with an arbitrary small budget unless the goal is only to diagnose whether bounded mode starts. Start near the complete expert-source size when RAM and commit headroom permit, reduce the value after CUDA out-of-memory or resource registration failures or system pressure, and compare nearby working values. A `source_budget_exhausted` admission means the configured budget was consumed, not that Windows rejected the allocation. Keep enough headroom for the OS, KV cache, context growth, and transient allocations.
+
+The `CUDA_MoE_Cached model buffer size` startup line reports the complete host expert source. It is determined by the model tensors, not installed system RAM. The pinned budget includes mandatory staging in addition to registered sources, so matching that displayed size does not guarantee that every group fits in the budget.
+
 Environment alias:
 
 ```text
