@@ -29,6 +29,7 @@ The following people donated machines or remote machine access to GenerelSchwerz
 
 | Contributor | Hardware | What it enabled |
 | --- | --- | --- |
+| vetchahoo | Intel Core i9-14900K, NVIDIA GeForce RTX 5090 32 GB, 128 GB RAM, Windows | Windows CUDA builds and Qwen3.8 Flash Next, MTP, long-context, and MoE-cache validation |
 | _Add contributor_ | _CPU, GPU, RAM, and operating system_ | _Validation or benchmark work_ |
 
 Only add people here with their permission. Describe the hardware and the work it enabled so the credit remains useful.

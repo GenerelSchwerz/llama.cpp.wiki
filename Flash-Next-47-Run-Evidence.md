@@ -178,4 +178,4 @@ log "Starting rollout for release ${RELEASE_ID}"
 ###
 ````
 
-[Reproduce and tune this run](Notable-Runs) - [16 GB setup guide](16GB-VRAM-Setup)
+[Reproduce this run](Qwen3.8-Flash-Next-Reproduction#run-6-earlier-12k-q8-public-baseline) - [Notable runs](Notable-Runs) - [16 GB setup guide](16GB-VRAM-Setup)
