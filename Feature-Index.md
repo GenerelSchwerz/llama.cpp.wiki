@@ -9,7 +9,7 @@ Published tips audited for this index:
 | [`beellama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/beellama/main) | `4b86269fdf` |
 | [`llama/main`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/main) | `5903044bc` |
 | [`llama/dev`](https://github.com/GenerelSchwerz/llama.cpp/tree/llama/dev) | `4d60222d6` |
-| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | `925933801` |
+| [`moe-cache`](https://github.com/GenerelSchwerz/llama.cpp/tree/moe-cache) | `d50dcda11` |
 
 ## Memory placement and workspace
 
@@ -53,6 +53,7 @@ All three controls now ship on `moe-cache` at `925933801`.
 | Feature | Branches |
 | --- | --- |
 | [CUDA MoE expert cache](CUDA-MoE-Expert-Cache) | `moe-cache` |
+| [Owner-local MiB budgets and layer-selective cache placement](CUDA-MoE-Expert-Cache#control-and-placement) | `moe-cache` |
 | [MoE host sources and partial pinning](MoE-Host-Sources-and-Partial-Pinning) | `moe-cache` |
 | [MoE prefetch and overflow staging](MoE-Prefetch-and-Overflow-Staging) | `moe-cache` |
 | [Cached MoE prefill](Cached-MoE-Prefill) | `moe-cache` |
@@ -75,7 +76,7 @@ All three controls now ship on `moe-cache` at `925933801`.
 | Feature | Branches |
 | --- | --- |
 | [Grouped MoE drafting](Grouped-MoE-Drafting) | `moe-cache` |
-| [Independent draft MoE cache](Independent-Draft-MoE-Cache): `--spec-draft-moe-expert-cache-size` | `moe-cache` |
+| [Independent draft MoE cache](Independent-Draft-MoE-Cache): slot, MiB-budget, and layer controls | `moe-cache` |
 | [Atomic speculative verification](Atomic-Speculative-Verification) | `moe-cache` |
 | [Per-sequence draft limits](Per-Sequence-Draft-Limits) | `moe-cache` |
 | [Retained MTP state](Retained-MTP-State) | `moe-cache` |
@@ -83,6 +84,6 @@ All three controls now ship on `moe-cache` at `925933801`.
 
 ## Reading the source links
 
-Use `moe-cache` at `925933801` as the documented behavior. Immutable older commits only preserve design or benchmark history.
+Use `moe-cache` at `d50dcda11` as the documented behavior. Immutable older commits only preserve design or benchmark history.
 
 [Home](Home)

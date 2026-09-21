@@ -12,10 +12,14 @@ Find the public CLI flags on the current `moe-cache` branch below. The branch al
 
 | Flag | Default | What it does | How to disable it |
 | --- | --- | --- | --- |
-| `--moe-expert-cache-size N` | `0` | Allocates `N` GPU slots for each cached expert tensor. The cache overrides matching `--cpu-moe` and `--n-cpu-moe` placement. Use at least as many slots as one routed group needs. | Set `0` or omit it. |
-| `--moe-expert-cache-host-pinned-mb N` | `0` MiB | Limits pinned expert-source memory and staging across the model. A positive budget reserves staging first, registers complete expert groups while space remains, and stages every other group. It requires a nonzero expert cache. This flag does not limit total RAM or VRAM. | Set `0` or omit it to request full pinning. |
+| `--moe-expert-cache-size N` | `0` | Allocates `N` GPU slots for each cached expert tensor. Without a layer selector, the cache keeps legacy precedence over matching CPU-MoE and tensor overrides. Use at least as many slots as one routed group needs. | Set `0` or omit it. |
+| `--moe-expert-cache-mib MiB[,MiB,...]` | Absent | Derives the largest cache slot count that fits each selected CUDA device. One value broadcasts; otherwise provide one value per selected device in device order. It conflicts with a positive cache size. | Omit it and leave cache size at `0`. |
+| `--moe-expert-cache-layers N[,N-M,...]` | Absent | Limits caching to complete routed expert groups in selected zero-based layers. Explicit tensor and CPU placement keeps precedence in this mode. | Omit it to cache all matching routed groups. |
+| `--moe-expert-cache-host-pinned-mb N` | `0` MiB | Limits pinned expert-source memory and staging across the model. A positive budget reserves staging first, registers complete expert groups while space remains, and stages every other group. It requires an enabled expert cache. This flag does not limit total RAM or VRAM. | Set `0` or omit it to try full pinning, then automatic complete-group registration after pageable fallback. |
 | `--moe-early-router` | Off | Predicts the next layer's routed experts and prepacks eligible adjacent pageable groups when host budget remains. The lookahead is fixed at one layer. | Omit it. |
-| `--spec-draft-moe-expert-cache-size N` | Inherit target cache | Sets a separate cache size for a separately loaded draft model. Integrated MTP uses the target cache. | Set `0` to disable only the separate draft cache. |
+| `--spec-draft-moe-expert-cache-size N` | `0` | Sets a separate cache size for a separately loaded draft model. Integrated MTP uses the target cache. | Set `0` or omit it. |
+| `--spec-draft-moe-expert-cache-mib MiB[,MiB,...]` | Absent | Separate-draft equivalent of the target per-device MiB budget. It conflicts with a positive draft cache size. | Omit it and leave draft cache size at `0`. |
+| `--spec-draft-moe-expert-cache-layers N[,N-M,...]` | Absent | Limits a separately loaded draft model's cache to selected zero-based layers. | Omit it to select all matching draft groups. |
 | `--experimental-logs` | Off | Prints detailed cache, host-source, staging, grouped-execution, transfer, graph, and page-residency counters. | Omit it. |
 | `--ple-prefetch` | Off | Advises lazy-backed CPU row pages before `GET_ROWS`. It works only for supported lazy tensors. Linux has measurements; native Windows performance remains unverified. It does not require the expert cache or CUDA. | Omit it or set its environment variable to `0`. |
 | `--decode-overlap` | Off | Queues eligible CUDA decode work while the CPU processes the previous result. Target-only decode needs compatible backend sampling. The flag also covers the first eligible MTP draft step and supported Flash Next staged inputs. | Omit it or set its environment variable to `0`. |
@@ -26,9 +30,13 @@ Environment aliases:
 | CLI flag | Environment variable |
 | --- | --- |
 | `--moe-expert-cache-size` | `LLAMA_ARG_MOE_EXPERT_CACHE_SIZE` |
+| `--moe-expert-cache-mib` | `LLAMA_ARG_MOE_EXPERT_CACHE_MIB` |
+| `--moe-expert-cache-layers` | `LLAMA_ARG_MOE_EXPERT_CACHE_LAYERS` |
 | `--moe-expert-cache-host-pinned-mb` | `LLAMA_ARG_MOE_EXPERT_CACHE_HOST_PINNED_MB` |
 | `--moe-early-router` | `LLAMA_ARG_MOE_EARLY_ROUTER` |
 | `--spec-draft-moe-expert-cache-size` | `LLAMA_ARG_SPEC_DRAFT_MOE_EXPERT_CACHE_SIZE` |
+| `--spec-draft-moe-expert-cache-mib` | `LLAMA_ARG_SPEC_DRAFT_MOE_EXPERT_CACHE_MIB` |
+| `--spec-draft-moe-expert-cache-layers` | `LLAMA_ARG_SPEC_DRAFT_MOE_EXPERT_CACHE_LAYERS` |
 | `--ple-prefetch` | `LLAMA_ARG_PLE_PREFETCH` |
 | `--decode-overlap` | `LLAMA_ARG_DECODE_OVERLAP` |
 | `--decode-boundary-overlap` | `LLAMA_ARG_DECODE_BOUNDARY_OVERLAP` |
@@ -52,7 +60,7 @@ These inherited flags matter when you size the cache:
 
 | Flag | Use |
 | --- | --- |
-| `-fit off` | Required for manual cache sizing. Automatic fit does not include the expert-cache pools. |
+| `-fit off` | Keeps manual placement fixed for reproducible tuning. Automatic fit now includes backend-reported cache device allocations and positive host-budget staging. |
 | `--load-mode none` | Recommended performance baseline. Loads the ordinary cold expert source into allocated RAM. Use either full pinning or a positive host-pinning budget. |
 | `--load-mode mmap` | Keeps the source file-backed. Page faults and page eviction can dominate. Use it only when you need a mapped source. |
 | `--lazy-mode on` | Leaves model-marked tensors such as Flash Next PLE lazy. It does not make the entire model mmap-backed. |
@@ -108,6 +116,6 @@ Add `--experimental-logs` for one request. Check:
 
 `offloaded N/N layers` does not prove that the expert cache ran. Remove `--experimental-logs` after diagnosis.
 
-Library users can set `llama_model_params::moe_expert_cache_slots` and `llama_model_params::moe_expert_cache_host_pinned_size`. The library host budget uses bytes, not MiB. See the branch [feature guide](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/docs/fork-features.md) for the internal API contract.
+Library users can set `llama_model_params::moe_expert_cache_slots`, `moe_expert_cache_host_pinned_size`, `moe_expert_cache_byte_budgets`, and `moe_expert_cache_layer_ranges`. Library budgets use bytes, not MiB. The model copies the borrowed budget and range arrays during construction. See the branch [feature guide](https://github.com/GenerelSchwerz/llama.cpp/blob/moe-cache/docs/fork-features.md) for the internal API contract.
 
 [MoE Cache](MoE-Cache) - [Host pinning](MoE-Host-Sources-and-Partial-Pinning) - [Windows setup](Windows-WDDM-Partial-Pinning) - [Diagnostics](MoE-Cache-Diagnostics) - [Notable runs](Notable-Runs)

@@ -9,7 +9,7 @@ Use `--load-mode none` for the allocated-host performance baseline and follow th
 
 ## Control
 
-`--spec-draft-moe-expert-cache-size N` sets slots per cached expert tensor for the separate draft model. If omitted, the draft inherits `--moe-expert-cache-size`. An explicit zero disables caching for the draft only. Integrated MTP uses target weights and therefore uses the target cache rather than allocating this independent draft pool.
+`--spec-draft-moe-expert-cache-size N` sets slots per cached expert tensor for the separate draft model. It defaults to `0`, so the draft cache stays disabled unless you enable it. `--spec-draft-moe-expert-cache-mib MiB[,MiB,...]` selects owner-local byte-budget mode instead, and `--spec-draft-moe-expert-cache-layers N[,N-M,...]` limits the draft cache to selected layers. These controls do not alter target placement. Integrated MTP uses target weights and therefore uses the target cache rather than allocating this independent draft pool.
 
 Target and draft pools are additive with model weights, KV, recurrent state, workspace, staging, and CUDA graph resources. The best default for a small draft model that fits entirely in VRAM is usually a zero draft cache with normal full-GPU placement.
 

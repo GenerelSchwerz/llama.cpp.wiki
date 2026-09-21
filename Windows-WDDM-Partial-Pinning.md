@@ -46,7 +46,7 @@ cmake --build build --config Release --target llama-server -j 20
 .\build\bin\Release\llama-server.exe --help | Select-String "moe-expert-cache"
 ```
 
-The help output must list `--moe-expert-cache-size` and `--moe-expert-cache-host-pinned-mb`.
+The help output must list `--moe-expert-cache-size`, `--moe-expert-cache-mib`, `--moe-expert-cache-layers`, and `--moe-expert-cache-host-pinned-mb`.
 
 Run `llama-server.exe` beside every DLL from `build\bin\Release`. Never replace individual files with DLLs from upstream, another branch, or another build.
 

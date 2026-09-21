@@ -15,6 +15,10 @@ Process-wide diagnostic counters are not strict per-request attribution. They ma
 
 Normal layer-split placement can give each owning CUDA device its own cache resources. The cache buffer is not a CUDA split-buffer implementation: row- or tensor-split sharding of one cached expert tensor is not supported. Use a single GPU or layer split when relying on the cache.
 
+`--moe-expert-cache-size` gives every owner the same slot count. `--moe-expert-cache-mib` accepts one MiB value that broadcasts to every selected device, or one value per selected device in device order. Model finalization subtracts each owner's fixed allocation, derives the largest slot count that fits, caps it at the model's expert count, and rejects any active owner that cannot hold one slot. The owners do not share one cache arena.
+
+`--moe-expert-cache-layers` enables residual placement. Explicit tensor and CPU overrides keep precedence, and the cache claims only complete routed expert groups in selected layers that remain on a CUDA owner. This makes layer-selective CPU/GPU layouts possible without returning to process-global cache ownership.
+
 This resource model also localizes tensor-override provenance and refreshes candidate manifests after LoRA changes. Active LoRA remains ineligible for grouped authority where the effective cached expert inventory cannot be proven.
 
 ## Branch implementations

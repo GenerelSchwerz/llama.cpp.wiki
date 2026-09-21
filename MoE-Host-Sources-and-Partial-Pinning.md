@@ -16,7 +16,7 @@ Use:
 --moe-expert-cache-host-pinned-mb N
 ```
 
-The flag requires `--moe-expert-cache-size N` with `N > 0`.
+The flag requires an enabled expert cache through either a positive slot count or `--moe-expert-cache-mib`.
 
 | Value | Result |
 | ---: | --- |
@@ -38,6 +38,8 @@ LLAMA_ARG_MOE_EXPERT_CACHE_HOST_PINNED_MB=N
 ```
 
 Library users set `llama_model_params::moe_expert_cache_host_pinned_size` in bytes.
+
+A positive CLI budget now prints its MiB and byte values at info level during startup. Use that line to catch unit or wrapper mistakes before model loading proceeds.
 
 ## Choose a source mode
 

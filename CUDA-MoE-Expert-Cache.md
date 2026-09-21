@@ -10,11 +10,13 @@ The CUDA MoE expert cache keeps a configurable working set of routed expert-weig
 
 ## Control and placement
 
-`--moe-expert-cache-size N` allocates `N` slots per cached expert tensor on its owning CUDA device. Zero disables the cache and restores normal placement. The library equivalent is `llama_model_params::moe_expert_cache_slots`.
+`--moe-expert-cache-size N` allocates `N` slots per cached expert tensor on its owning CUDA device. `--moe-expert-cache-mib MiB[,MiB,...]` instead derives the largest owner-local slot count that fits one broadcast budget or one budget per selected device. The two modes are mutually exclusive. Zero slots with no byte budget disables the cache and restores normal placement.
 
-The loader recognizes routed `ffn_up`, `ffn_down`, `ffn_gate`, fused `ffn_gate_up`, and chunk-expert weights. Shared experts, dense FFNs, and unrelated tensors keep normal placement. The cache override wins over matching CPU-MoE and tensor-buffer placement controls because those same routed weights must have one owner.
+The loader recognizes routed `ffn_up`, `ffn_down`, `ffn_gate`, fused `ffn_gate_up`, and chunk-expert weights. Shared experts, dense FFNs, and unrelated tensors keep normal placement. Without a layer selector, cache placement keeps its legacy precedence over matching CPU-MoE and tensor-buffer controls. With `--moe-expert-cache-layers N[,N-M,...]`, explicit tensor and CPU placement runs first, then the cache claims complete routed groups in the selected zero-based layers. A partial selected group or a selected layer without a routed group fails loading.
 
-VRAM scales approximately as `slots x expert slab stride x cached tensors`, plus metadata, staging, auxiliary banks, KV, workspace, and graph resources. `--fit` does not account for these pools, so tight configurations should use `-fit off` and explicit slot sizing.
+VRAM scales with each owner's slot count, expert slab strides, selected groups, planner state, debug counters, early-router workspace, and auxiliary storage. The loader queries the CUDA backend for fixed and per-slot sizes. Automatic fit uses that breakdown and a positive host-pinned budget's mandatory staging. Runtime aliasing can make auxiliary use lower than the conservative estimate.
+
+Library users set `llama_model_params::moe_expert_cache_slots`, or provide `moe_expert_cache_byte_budgets` in bytes. They can also provide inclusive `moe_expert_cache_layer_ranges`. The model copies both borrowed arrays during construction.
 
 The cache has two execution tiers: certified graphs may use [grouped MoE decode](Grouped-MoE-Decode), while other valid cache workloads use the established cached `mul_mat_id` path. A grouped decline does not mean the cache is disabled.
 
