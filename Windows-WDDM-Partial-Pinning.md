@@ -54,6 +54,8 @@ Run `llama-server.exe` beside every DLL from `build\bin\Release`. Never replace 
 
 This Qwen3.8 Flash Next example uses automatic allocated-source pinning. It does not derive a pin limit from installed RAM.
 
+The example omits fixed CPU thread and affinity controls. Tune `-t`, `-tb`, CPU masks, polling, priority, and NUMA only for the Windows host and workload. Retune context, batch, ubatch, parallelism, GPU placement, KV types, cache size, and host-pinned budget for the available resources.
+
 ```powershell
 $Model = "E:\AI_Models\Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf"
 $Server = ".\build\bin\Release\llama-server.exe"
@@ -62,7 +64,7 @@ $Server = ".\build\bin\Release\llama-server.exe"
   --model $Model `
   --host 127.0.0.1 --port 8080 `
   -ngl all -fit off `
-  -c 65536 -b 512 -ub 512 -np 1 -t 12 `
+  -c 65536 -b 512 -ub 512 -np 1 `
   -fa on -ctk q8_0 -ctv q8_0 -kvo `
   --load-mode none --lazy-mode on `
   --moe-expert-cache-size 56 `

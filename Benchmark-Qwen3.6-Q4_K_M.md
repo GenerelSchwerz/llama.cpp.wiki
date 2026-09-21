@@ -11,7 +11,7 @@ Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads. Stock
 
 ## Qwen3.6 35B launch commands
 
-Set the paths first. These portable commands use port 8080 instead of the high ports from the harness.
+Set the paths first. These reproduction commands use port 8080 instead of the high ports from the harness. They preserve `-t 12` and the measured geometry; they are not deployment defaults. Remove fixed CPU tuning unless you have measured it on your host, and retune context, batch, ubatch, parallelism, placement, KV, cache, and pinning values for your hardware.
 
 ```bash
 STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server

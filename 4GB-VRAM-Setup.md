@@ -13,6 +13,8 @@ Use these measured NP1 configurations to target a 4 GiB process-VRAM ceiling. Ev
 
 ## Measured contract
 
+The launch commands below preserve the measured `-t 12` setting. It is evidence, not a CPU recommendation. For deployment, remove fixed CPU tuning unless you have measured it, and retune context, batch, ubatch, parallelism, placement, KV types, cache size, and pinning for the real system.
+
 | Item | Value |
 | --- | --- |
 | Branch and revision | [`moe-cache` `71bc85d0e`](https://github.com/GenerelSchwerz/llama.cpp/commit/71bc85d0e) |

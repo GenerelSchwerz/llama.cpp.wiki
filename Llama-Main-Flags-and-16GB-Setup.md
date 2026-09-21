@@ -48,7 +48,7 @@ Pinned host storage is not CPU attention. Do not add `--no-op-offload` unless CP
 
 ## Recommended 16 GB setups
 
-These commands target one 16 GB NVIDIA GPU and 12 CPU threads. Lower context or GPU layers when the model does not fit.
+These commands target one 16 GB NVIDIA GPU. They omit fixed CPU thread controls so llama.cpp can choose its default. Tune `-t`, `-tb`, affinity, polling, priority, and NUMA only for your CPU and workload. Context, batch, ubatch, parallelism, GPU layers, KV types, and placement also require hardware-specific tuning.
 
 ### General high-throughput server
 
@@ -59,7 +59,7 @@ Use this first when model weights and a Q8 KV cache fit:
   --model /path/to/model.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl auto -fit on \
-  -c 65536 -b 8192 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 8192 -ub 512 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 -kvo \
   --phase-aware-workspace \
   --jinja
@@ -76,7 +76,7 @@ Use this when KV, rather than model weights, prevents the desired context from f
   --model /path/to/model.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl auto -fit on \
-  -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 4096 -ub 512 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 \
   --no-kv-offload --kv-cpu-pinned \
   --kv-gpu-layers 0 \
@@ -98,7 +98,7 @@ First test MTP with the default full recurrent allocation:
   --spec-draft-n-max 4 \
   --phase-aware-workspace \
   -ngl auto -fit on \
-  -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 4096 -ub 512 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 --jinja
 ```
 

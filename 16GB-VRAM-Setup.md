@@ -14,12 +14,14 @@ See [Notable runs](Notable-Runs) for the current Qwen3.8 Flash Next showcase and
 
 For [Qwen3.6-35B-A3B Q4_K_M](https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/blob/main/Qwen3.6-35B-A3B-Q4_K_M.gguf), begin at cache 96 rather than the measured cache-132 boundary:
 
+This general start omits fixed CPU thread and affinity controls. Tune them for your CPU. Retune context, batch, ubatch, parallelism, GPU placement, KV types, cache size, and host-pinned budget for the actual model and system.
+
 ```sh
 ./build/bin/llama-server \
   --model /path/to/Qwen3.6-35B-A3B-Q4_K_M.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl all -fit off \
-  -c 65536 -b 8192 -ub 8192 -np 1 -t 12 \
+  -c 65536 -b 8192 -ub 8192 -np 1 \
   -fa on -ctk f16 -ctv f16 -kvo \
   --load-mode none \
   --moe-expert-cache-size 96 \

@@ -28,12 +28,14 @@ Disabling `--live-context-workspace` does not disable compact masks. The two fea
 
 For a model whose weights and chosen KV type fit, start with both workspace controls:
 
+This general example omits fixed CPU thread and affinity controls. Tune those for your CPU. Retune context, batch, ubatch, parallelism, GPU placement, and KV types for the model and available memory.
+
 ```sh
 ./build/bin/llama-server \
   --model /path/to/model.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl auto -fit on \
-  -c 65536 -b 8192 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 8192 -ub 512 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 -kvo \
   --phase-aware-workspace \
   --live-context-workspace \

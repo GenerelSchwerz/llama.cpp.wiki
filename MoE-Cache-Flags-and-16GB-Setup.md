@@ -72,12 +72,14 @@ These inherited flags matter when you size the cache:
 
 Use this target-only baseline first:
 
+The baseline omits fixed CPU thread and affinity controls. Tune `-t`, `-tb`, CPU masks, polling, priority, and NUMA for your host. Retune `-c`, `-b`, `-ub`, `-np`, GPU placement, KV types, cache size, and host-pinned budget for the actual model and memory limits.
+
 ```sh
 ./build/bin/llama-server \
   --model /path/to/model.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl all -fit off \
-  -c 65536 -b 8192 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 8192 -ub 512 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 -kvo \
   --load-mode none \
   --moe-expert-cache-size 32 \

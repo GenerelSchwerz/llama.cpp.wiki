@@ -63,6 +63,8 @@ Common CUDA architecture values are `120` for RTX 50 series, `89` for RTX 40 ser
 
 ## Create `compose.yaml`
 
+This deployment example omits fixed CPU thread and affinity controls. Tune `--threads`, `--threads-batch`, CPU masks, polling, priority, and NUMA for the container host only when needed. Retune context, batch, ubatch, parallelism, GPU placement, KV types, cache size, and host-pinned budget for the actual hardware and workload.
+
 ```yaml
 name: llama-moe-cache
 
@@ -98,8 +100,6 @@ services:
       - "8192"
       - --ubatch-size
       - "512"
-      - --threads
-      - "12"
       - --cache-type-k
       - q8_0
       - --cache-type-v
@@ -245,6 +245,6 @@ On native Linux, use `network_mode: host` as shown above. This bypasses the Dock
 
 ## Validated result
 
-The owner validation used the standard dynamic-backend CUDA Dockerfile built from `moe-cache` commit [`12a4d1d01`](https://github.com/GenerelSchwerz/llama.cpp/commit/12a4d1d0184a85ae0f96ee999d0e9a6764460e39). The final reviewed image reached health in 73 seconds. A 61-token prompt ran at 67.73 tokens/s and a 38-token decode ran at 36.16 tokens/s. Grouped MoE telemetry reported 1,776 completed operations, zero fallbacks, and zero errors. The loaded container used 53.14 GiB RAM; after the request it used 53.50 GiB RAM and 13,872 MiB process VRAM. The exact requested answer was returned, the container reported `OOMKilled=false`, and teardown exited cleanly and closed port 8080.
+The owner validation used the standard dynamic-backend CUDA Dockerfile built from `moe-cache` commit [`12a4d1d01`](https://github.com/GenerelSchwerz/llama.cpp/commit/12a4d1d0184a85ae0f96ee999d0e9a6764460e39) with `--threads 12`. The general Compose example now omits that host-specific setting. The final reviewed image reached health in 73 seconds. A 61-token prompt ran at 67.73 tokens/s and a 38-token decode ran at 36.16 tokens/s. Grouped MoE telemetry reported 1,776 completed operations, zero fallbacks, and zero errors. The loaded container used 53.14 GiB RAM; after the request it used 53.50 GiB RAM and 13,872 MiB process VRAM. The exact requested answer was returned, the container reported `OOMKilled=false`, and teardown exited cleanly and closed port 8080.
 
 [MoE cache overview](MoE-Cache) - [MoE cache flags](MoE-Cache-Flags-and-16GB-Setup) - [16 GB setup](16GB-VRAM-Setup) - [Hardware guides](Hardware-Setup-Guides) - [Home](Home)

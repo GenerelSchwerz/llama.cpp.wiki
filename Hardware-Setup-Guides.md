@@ -8,6 +8,9 @@ Choose a conservative starting configuration by available NVIDIA VRAM. The MoE r
 > [!IMPORTANT]
 > **WINDOWS USERS:** Follow [Windows WDDM setup](Windows-WDDM-Partial-Pinning). Use matched fork DLLs and verify the host-pinning budget that Windows grants.
 
+> [!WARNING]
+> Do not copy hardware tuning blindly. General launch examples omit `-t`/`--threads` so llama.cpp can choose its default. If you set `-t`, `-tb`/`--threads-batch`, CPU masks or ranges, polling, priority, or NUMA policy, tune them for your CPU and concurrent workload. Also retune context, batch, ubatch, parallel slots, GPU layers or splits, CPU-MoE placement, KV types, cache size, and host-pinned budget for your model and memory limits. Fixed values on benchmark and reproduction pages describe the recorded run, not a universal recommendation.
+
 ## Pick a guide
 
 | VRAM target | Start with | Measured examples | Guide |

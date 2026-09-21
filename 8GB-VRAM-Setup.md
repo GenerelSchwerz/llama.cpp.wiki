@@ -15,12 +15,14 @@ Use this conservative starting point for one NVIDIA GPU with about 8 GB VRAM. Bu
 
 For a 35B-class sparse Q4 model, use one request, Q8 KV, a 512-token physical batch, and a smaller cache than the measured boundary:
 
+This general start omits fixed CPU thread and affinity controls. Tune them for your CPU. Treat context, batch, ubatch, parallelism, GPU placement, KV types, and cache size as starting values that must fit your model and system.
+
 ```sh
 ./build/bin/llama-server \
   --model /path/to/model.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl all -fit off \
-  -c 16384 -b 8192 -ub 512 -np 1 -t 12 \
+  -c 16384 -b 8192 -ub 512 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 -kvo \
   --load-mode none \
   --moe-expert-cache-size 40 \

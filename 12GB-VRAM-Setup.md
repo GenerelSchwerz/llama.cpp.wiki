@@ -14,12 +14,14 @@ Use this guide for one NVIDIA GPU with about 12 GB VRAM, especially for long NP1
 
 The exact measured model is [GPT-OSS-20B MXFP4](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf), a 12.1 GB file. Begin below the measured cache and ubatch:
 
+This general start omits fixed CPU thread and affinity controls. Tune them for your CPU. Retune context, batch, ubatch, parallelism, GPU placement, KV types, and cache size for the available memory and intended workload.
+
 ```sh
 ./build/bin/llama-server \
   --model /path/to/gpt-oss-20b-MXFP4.gguf \
   --host 127.0.0.1 --port 8080 \
   -ngl all -fit off \
-  -c 65536 -b 8192 -ub 1024 -np 1 -t 12 \
+  -c 65536 -b 8192 -ub 1024 -np 1 \
   -fa on -ctk q8_0 -ctv q8_0 -kvo \
   --load-mode none \
   --moe-expert-cache-size 20 \

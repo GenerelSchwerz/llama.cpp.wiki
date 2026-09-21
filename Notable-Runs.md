@@ -2,6 +2,8 @@
 
 This page lists only owner-verified runs from `GenerelSchwerz/llama.cpp`. Each model has its own section. Comparison tables do not merge the underlying run records. Use the linked reproduction record for exact prompts, model and binary hashes, standalone commands, expected outputs, counters, and mismatch diagnosis.
 
+The compact commands below omit fixed CPU tuning. The linked reproduction record preserves the owner's `-t 12` setting. Do not treat that value, or the recorded context, batch, ubatch, parallelism, placement, KV, cache, and pinning values, as defaults for another system.
+
 ## Qwen3.8 Flash Next
 
 Hardware for the owner runs: RTX 5070 Ti 16 GB, 62.1 GiB system RAM, Linux, CUDA, Qwen3.8 Flash Next Q3_K_XL, and `moe-cache` commit [`925933801`](https://github.com/GenerelSchwerz/llama.cpp/commit/92593380102129b68a5c526d83cb59eb608a0b6d).
@@ -42,7 +44,7 @@ env \
   --model ./models/Qwen3.8-Flash-Next-GGUF/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf \
   -md ./models/Qwen3.8-Flash-Next-GGUF/MTP/mtp-Qwen3.8-Flash-Next-Q4_K_M.gguf \
   --spec-type draft-mtp --spec-draft-n-max 2 \
-  -c 65536 -b 512 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 512 -ub 512 -np 1 \
   -ngl all -fa on -fit off \
   --load-mode none --lazy-mode on \
   --moe-expert-cache-size 56 --moe-early-router \
@@ -113,7 +115,7 @@ env \
   --offline \
   --model ./models/Qwen3.8-Flash-Next-GGUF/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf \
   --spec-type none \
-  -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 4096 -ub 512 -np 1 \
   -ngl all -fa on -fit off \
   --load-mode none --lazy-mode on \
   --moe-expert-cache-size 80 --moe-early-router \
@@ -183,7 +185,7 @@ env \
   --offline \
   --model ./models/Qwen3.8-Flash-Next-GGUF/UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf \
   --spec-type none \
-  -c 65536 -b 4096 -ub 512 -np 1 -t 12 \
+  -c 65536 -b 4096 -ub 512 -np 1 \
   -ngl all -fa on -fit off \
   --load-mode none --lazy-mode on \
   --moe-expert-cache-size 80 --moe-early-router \

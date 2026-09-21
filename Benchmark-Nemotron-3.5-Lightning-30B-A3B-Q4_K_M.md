@@ -16,6 +16,8 @@ Test host: RTX 5070 Ti 16 GB, CUDA 13.3, driver 610.57.04, 12 CPU threads.
 
 ## Launch commands
 
+These commands preserve `-t 12` and the complete measured geometry for comparison. They are not deployment defaults. Remove fixed CPU tuning unless you have measured it on your host, and retune context, batch, ubatch, parallelism, placement, KV, cache, and pinning values for your hardware.
+
 ```bash
 STOCK_SERVER=/path/to/stock-llama.cpp/build/bin/llama-server
 CACHE0_SERVER=/path/to/GenerelSchwerz-llama.cpp-cache0/build/bin/llama-server

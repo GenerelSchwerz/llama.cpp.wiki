@@ -22,6 +22,8 @@ This page reproduces the five owner-verified Qwen3.8 Flash Next runs listed in [
 
 Different hardware can change speed and output even at temperature zero. Preserve the discrepancy instead of relabeling it as the original result.
 
+The commands keep `-t 12` and every other tuning value because this page reproduces recorded runs. For normal deployment, remove fixed CPU tuning unless you have measured it on your host. Retune thread and batch-thread counts, affinity, polling, priority, NUMA, context, batch, ubatch, parallelism, GPU placement, KV types, cache size, and host-pinned budget.
+
 ## Get the exact source and models
 
 ```sh
