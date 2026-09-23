@@ -1,6 +1,20 @@
 # Unprofiled FreeToken, MoE cache, and stock matrix
 
-This matrix compares FreeToken, the `moe-cache` fork, and pristine current llama.cpp on one RTX 5070 Ti. All six accepted measurements ran without Nsight Systems, Nsight Compute, or another profiler.
+This September 14 matrix compares FreeToken, the `moe-cache` fork, and pristine llama.cpp on one RTX 5070 Ti. All six accepted measurements below ran without Nsight Systems, Nsight Compute, or another profiler.
+
+## September 23 Qwen3.6 follow-up
+
+The [September 23 direct comparison](FreeToken-vs-MoE-Cache-Qwen3.6-2026-09-23) measures current FreeToken `main` against a later `moe-cache` head with short and filled 64k prompts. It traces the approximately 1.5 GiB short-prompt VRAM gap to llama.cpp's `-ub 8192` compute reserve and compares MTP-2/MTP-3 with a matched `-ub 1024` control.
+
+| Filled 64k prompt + 1,024 output | Decode tok/s | TTFT s | Peak VRAM MiB |
+| --- | ---: | ---: | ---: |
+| FreeToken | 117.92 | 20.08 | 14,437 |
+| Fork, `-ub 4096`, no MTP | 119.74 | 19.53 | 14,251 |
+| Fork, `-ub 1024`, matched flags, no MTP | 120.37 | 36.43 | 13,619 |
+| Fork, `-ub 1024`, matched flags, MTP-2 | 159.92 | 37.05 | 14,899 |
+| Fork, `-ub 1024`, matched flags, MTP-3 | 164.23 | 37.17 | 14,987 |
+
+The three `-ub 1024` rows share decode boundary overlap and early routing. Compare MTP against that no-MTP control. Each row represents one run; generated text differs. The dated page covers acceptance, OOM, settings, and limits. The older matrix below used different revisions and settings.
 
 ## Result
 
@@ -8,7 +22,7 @@ This matrix compares FreeToken, the `moe-cache` fork, and pristine current llama
 
 | Runtime | Residency / placement | Prompt tokens | TTFT | Effective prefill | Decode | Request wall | Peak VRAM |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FreeToken | 5,120 MiB expert cache, 50% experts | 64,009 | 20.267 s | 3,158.36 tok/s | **118.766 tok/s** | 28.880 s | 14,457 MiB |
+| FreeToken | 5,120 expert slots, 50% experts | 64,009 | 20.267 s | 3,158.36 tok/s | **118.766 tok/s** | 28.880 s | 14,457 MiB |
 | `moe-cache` fork | 128 of 256 experts per tensor, 50% experts | 64,009 | 15.699 s | 4,077.33 tok/s | 115.925 tok/s | **24.527 s** | 14,069 MiB |
 | Pristine llama.cpp | 21 CPU MoE layers | 64,009 | **14.655 s** | **4,367.59 tok/s** | 46.329 tok/s | 36.738 s | 14,541 MiB |
 
@@ -18,7 +32,7 @@ The fork delivered 97.61% of FreeToken decode speed. It reduced TTFT by 22.54% a
 
 | Runtime | Residency / placement | Prompt tokens | TTFT | Effective prefill | Decode | Request wall | Peak VRAM |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FreeToken | 1,920 MiB expert cache, 50% experts | 57,776 | 81.101 s | 712.40 tok/s | **105.630 tok/s** | 90.776 s | 12,759 MiB |
+| FreeToken | 1,920 expert slots, 50% experts | 57,776 | 81.101 s | 712.40 tok/s | **105.630 tok/s** | 90.776 s | 12,759 MiB |
 | `moe-cache` fork | 64 of 128 experts per tensor, 50% experts | 57,782 | **13.155 s** | **4,392.55 tok/s** | 104.747 tok/s | **22.923 s** | 11,993 MiB |
 | Pristine llama.cpp | 13 CPU MoE layers | 57,782 | 13.548 s | 4,265.06 tok/s | 49.872 tok/s | 34.061 s | 12,947 MiB |
 
@@ -28,7 +42,7 @@ The fork delivered 99.16% of FreeToken decode speed. It reduced TTFT by 83.78% a
 
 This comparison uses two different controls because the runtimes expose different placement models.
 
-1. FreeToken and the fork use the same logical expert residency. Qwen keeps 128 of 256 experts per layer resident. Gemma keeps 64 of 128 experts per layer resident. FreeToken expresses those capacities as 5,120 MiB and 1,920 MiB. The fork expresses them as 128 and 64 expert slots per tensor.
+1. FreeToken and the fork use the same logical expert residency. Qwen keeps 128 of 256 experts per layer resident. Gemma keeps 64 of 128 experts per layer resident. FreeToken expresses those capacities as 5,120 and 1,920 total expert slots. The fork expresses them as 128 and 64 expert slots per tensor.
 2. Pristine llama.cpp has no expert-slot cache. Its closest control is whole-layer CPU placement. `--n-cpu-moe 21` matched Qwen FreeToken peak VRAM within 0.58%. `--n-cpu-moe 13` matched Gemma FreeToken peak VRAM within 1.47%.
 3. The fork uses less peak VRAM than FreeToken because residency, not allocator footprint, is the control for that pair. Do not reinterpret those two rows as a VRAM-matched comparison.
 4. Every run used one request, a 65,536-token context, temperature 0, top-p 1, min-p 0, top-k disabled, seed 12345, and about 1,024 generated tokens. The llama-server rows used F16 KV. FreeToken used `--dtype bfloat16` and its runtime-default KV representation.

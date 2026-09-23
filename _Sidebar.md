@@ -17,6 +17,7 @@
   - [Qwen3.8 exact prompts](Qwen3.8-Flash-Next-Benchmark-Prompts)
   - [Qwen3.8 expected outputs](Qwen3.8-Flash-Next-Expected-Outputs)
 - [Benchmark comparison showcase](Benchmark-Comparison-Showcase)
+  - [FreeToken vs MoE cache Qwen3.6](FreeToken-vs-MoE-Cache-Qwen3.6-2026-09-23)
 - [BeeLlama Main](BeeLlama-Main)
   - [Fork flags and 16 GB setup](BeeLlama-Main-Flags-and-16GB-Setup)
 - [Llama Main](Llama-Main)

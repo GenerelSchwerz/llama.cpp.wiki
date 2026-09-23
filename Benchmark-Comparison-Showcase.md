@@ -2,7 +2,7 @@
 
 Use this index to reproduce MoE cache measurements from one RTX 5070 Ti 16 GB system. Each model page starts with commands and raw results. It omits machine-local artifact paths.
 
-For the current unprofiled three-runtime comparison, see [FreeToken, MoE cache, and pristine llama.cpp](Unprofiled-FreeToken-MoE-Cache-Stock-Matrix). It matches FreeToken and the fork by 50% logical expert residency, then matches pristine llama.cpp to FreeToken peak VRAM.
+The [September 23 FreeToken vs MoE cache comparison](FreeToken-vs-MoE-Cache-Qwen3.6-2026-09-23) covers 64k context and MTP-2/MTP-3. The [September 14 matrix](Unprofiled-FreeToken-MoE-Cache-Stock-Matrix) also compares pristine llama.cpp at matched FreeToken peak VRAM.
 
 ## Tested builds
 

@@ -20,6 +20,7 @@ This fork adds memory controls, CUDA MoE acceleration, speculative decoding work
 | Choose a VRAM target | [4, 8, 12, and 16 GB guides](Hardware-Setup-Guides) |
 | Reproduce this fork's performance | [Notable runs](Notable-Runs) |
 | Compare stock and fork builds | [Benchmark comparison](Benchmark-Comparison-Showcase) |
+| Compare FreeToken and the MoE cache | [Qwen3.6 direct comparison](FreeToken-vs-MoE-Cache-Qwen3.6-2026-09-23) |
 | Find one fork feature | [Feature index](Feature-Index) |
 
 > [!IMPORTANT]
