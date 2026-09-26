@@ -4,6 +4,8 @@ Use this index to reproduce MoE cache measurements from one RTX 5070 Ti 16 GB sy
 
 The [September 23 FreeToken vs MoE cache comparison](FreeToken-vs-MoE-Cache-Qwen3.6-2026-09-23) covers 64k context and MTP-2/MTP-3. The [September 14 matrix](Unprofiled-FreeToken-MoE-Cache-Stock-Matrix) also compares pristine llama.cpp at matched FreeToken peak VRAM.
 
+The [September 26 short-prompt comparison](Short-Prompt-MoE-Comparison-2026-09-26) updates the stock/fork commands with roughly half-expert GPU cache residency, the current fork flags, F16 KV, a 1,024-token cap, coherent-output review, and stock peak VRAM above the fork for every reported pair. It uses newer commits and a different workload, so its rates should be read separately from the historical tables below.
+
 ## Tested builds
 
 | Component | Revision |
