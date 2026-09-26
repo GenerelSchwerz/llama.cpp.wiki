@@ -8,21 +8,19 @@
 
 This fork adds memory controls, CUDA MoE acceleration, speculative decoding work, and reproducible benchmark evidence to llama.cpp.
 
-**Latest benchmark:** [September 26 stock vs MoE-cache comparison](Short-Prompt-MoE-Comparison-2026-09-26) tests nine model/quant pairs with current fork flags, a short prompt, and stock peak VRAM above the fork's in every reported pair. See the [benchmark archive](Benchmark-Comparison-Showcase) for earlier and longer-context work.
+**Benchmarks:** [Start with the current comparisons](Benchmark-Comparison-Showcase), led by the [September 26 stock vs MoE-cache run](Short-Prompt-MoE-Comparison-2026-09-26).
 
 ## Start here
 
 | Goal | Guide |
 | --- | --- |
-| Compare stock and fork builds | [Latest benchmark: September 26](Short-Prompt-MoE-Comparison-2026-09-26) |
+| Browse benchmarks | [Benchmark results and reproduction](Benchmark-Comparison-Showcase) |
 | Choose a branch | [Branch table](#choose-a-branch) |
 | Build the CUDA MoE cache | [`moe-cache`](MoE-Cache) |
 | Configure every MoE flag | [MoE flags and setup](MoE-Cache-Flags-and-16GB-Setup) |
 | Run on native Windows | [Windows WDDM setup](Windows-WDDM-Partial-Pinning) |
 | Build with Docker Compose | [Docker Compose for large MoE models](Docker-Compose-for-Large-MoE-Models) |
 | Choose a VRAM target | [4, 8, 12, and 16 GB guides](Hardware-Setup-Guides) |
-| Reproduce this fork's performance | [Notable runs](Notable-Runs) |
-| Compare FreeToken and the MoE cache | [Qwen3.6 direct comparison](FreeToken-vs-MoE-Cache-Qwen3.6-2026-09-23) |
 | Find one fork feature | [Feature index](Feature-Index) |
 
 > [!IMPORTANT]

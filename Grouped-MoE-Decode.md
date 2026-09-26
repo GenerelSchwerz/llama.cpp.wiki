@@ -11,7 +11,7 @@ The fast path requires a certified target graph, known row semantics, a complete
 
 The planner reads layout metadata, not model names. It supports separate gate/up/down, fused gate-up/down, and ungated up/down bank lists. NVFP4 scales remain slot-bound; eligible small scalar banks can stay resident. Unsupported cases use the established cached path.
 
-The ungated two-bank path has exact legacy-vs-grouped direct, capture, replay, and dynamic-route coverage. See the [Nemotron NP1 result](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) for a profiled real-model run.
+The ungated two-bank path has exact legacy-vs-grouped direct, capture, replay, and dynamic-route coverage.
 
 `moe-cache` can mark speculative work as required-grouped, in which case an unsupported plan fails closed rather than silently changing execution tier.
 

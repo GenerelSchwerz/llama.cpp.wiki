@@ -1,6 +1,6 @@
 # Short-prompt MoE comparison, September 26, 2026
 
-This is a new single-request comparison of [stock llama.cpp](https://github.com/ggml-org/llama.cpp) and the [MoE-cache fork](https://github.com/GenerelSchwerz/llama.cpp) on one RTX 5070 Ti (16 GB). It updates the flags and request policy from the [older benchmark suite](Benchmark-Comparison-Showcase); it does not replace that suite's long-context measurements. The fork targets roughly half of each model's experts as GPU cache slots. Stock was placed so its **measured peak GPU memory is higher** than the fork's for every reported pair.
+This is a single-request comparison of [stock llama.cpp](https://github.com/ggml-org/llama.cpp) and the [MoE-cache fork](https://github.com/GenerelSchwerz/llama.cpp) on one RTX 5070 Ti (16 GB). The fork targets roughly half of each model's experts as GPU cache slots. Stock was placed so its **measured peak GPU memory is higher** than the fork's for every reported pair. See the [benchmark landing page](Benchmark-Comparison-Showcase) for other workloads.
 
 These are **one-run observations**, not repeat medians or quality-matched speed claims. Both sides used the same GGUF, short prompt within each pair, sampling settings, F16 K/V cache, one slot, and 1,024-token request cap. Cache placement changes the numerical path, so generated tokens can differ. Output review checked for substantive, relevant text, including reasoning; it did not establish task correctness. A length stop can cut off an otherwise coherent answer. DeepSeek stopped naturally before the cap.
 
@@ -10,17 +10,17 @@ Decode rates are server-reported generated tokens per second. Peak VRAM is the h
 
 | Model | Experts / fork slots | Stock CPU | Stock peak | Fork peak | Stock decode | Fork decode | Generated tokens, stock / fork | Output note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [Qwen3.6 35B Q4_K_M](Benchmark-Qwen3.6-Q4_K_M) | 256 / 128 | 19 | 11,751 | 11,443 | 64.08 | 146.77 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
-| [Qwen3.6 28B REAP Q4_K_M](Benchmark-Qwen3.6-Q4_K_M) | 205 / 102 | 19 | 9,923 | 9,687 | 64.68 | 152.95 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
-| [Gemma 4 Q4_0](Benchmark-Gemma4-Q4_0) | 128 / 64 | 14 | 9,303 | 9,081 | 56.09 | 151.24 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
-| [Ornith I-Compact](Benchmark-Ornith-1.5-35B-A3B-APEX-I-Compact) | 256 / 128 | 19 | 9,475 | 9,285 | 70.53 | 162.95 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
-| [GPT-OSS 20B MXFP4](Benchmark-GPT-OSS-20B-MXFP4) | 32 / 14 | 13 | 6,401 | 6,367 | 41.82 | 111.83 | 1,024 / 1,024 | Relevant reasoning and visible text; different channel proportions |
-| [DeepSeek Coder V2 Lite Q4_K_M](Benchmark-DeepSeek-Coder-V2-Lite-Q4_K_M) | 64 / 32 | 13 | 7,319 | 7,059 | 34.28 | 36.68 | 897 / 866 | Natural EOS; output lengths differ |
-| [Nemotron 3.5 Lightning Q4_K_M](Benchmark-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M) | 128 / 64 | 26 | 14,147 | 13,469 | 55.74 | 108.60 | 1,024 / 1,024 | Visible, relevant text; both length-capped; VRAM gap 5.03% |
-| [LFM2.5 Q5_K_M](Benchmark-LFM2.5-8B-A1B-Q5_K_M) | 32 / 16 | 12 | 3,935 | 3,797 | 88.48 | 226.37 | 1,024 / 1,024 | Substantive reasoning, no final answer before cap |
-| [LFM2.5 Q3_K_M](Benchmark-LFM2.5-8B-A1B-Q5_K_M) | 32 / 16 | 12 | 2,847 | 2,799 | 120.52 | 276.68 | 1,024 / 1,024 | Substantive reasoning, no final answer before cap |
+| Qwen3.6 35B Q4_K_M | 256 / 128 | 19 | 11,751 | 11,443 | 64.08 | 146.77 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
+| Qwen3.6 28B REAP Q4_K_M | 205 / 102 | 19 | 9,923 | 9,687 | 64.68 | 152.95 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
+| Gemma 4 Q4_0 | 128 / 64 | 14 | 9,303 | 9,081 | 56.09 | 151.24 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
+| Ornith I-Compact | 256 / 128 | 19 | 9,475 | 9,285 | 70.53 | 162.95 | 1,024 / 1,024 | Visible, relevant text; both length-capped |
+| GPT-OSS 20B MXFP4 | 32 / 14 | 13 | 6,401 | 6,367 | 41.82 | 111.83 | 1,024 / 1,024 | Relevant reasoning and visible text; different channel proportions |
+| DeepSeek Coder V2 Lite Q4_K_M | 64 / 32 | 13 | 7,319 | 7,059 | 34.28 | 36.68 | 897 / 866 | Natural EOS; output lengths differ |
+| Nemotron 3.5 Lightning Q4_K_M | 128 / 64 | 26 | 14,147 | 13,469 | 55.74 | 108.60 | 1,024 / 1,024 | Visible, relevant text; both length-capped; VRAM gap 5.03% |
+| LFM2.5 Q5_K_M | 32 / 16 | 12 | 3,935 | 3,797 | 88.48 | 226.37 | 1,024 / 1,024 | Substantive reasoning, no final answer before cap |
+| LFM2.5 Q3_K_M | 32 / 16 | 12 | 2,847 | 2,799 | 120.52 | 276.68 | 1,024 / 1,024 | Substantive reasoning, no final answer before cap |
 
-The stock/fork VRAM gaps are 0.5–3.7% except Nemotron's 5.03%. The [older suite's](Benchmark-Comparison-Showcase#how-to-read-the-results) close threshold is 5%, so Nemotron is a **near match**. DeepSeek's different completion lengths and GPT-OSS's different reasoning/content split make their rates observational. The same caution applies to all rows: this gate checks obvious degeneration, not equal answer quality. Short-prompt prefill is too small to support a useful prefill claim.
+The stock/fork VRAM gaps are 0.5–3.7% except Nemotron's 5.03%. Using a 5% close-VRAM threshold, Nemotron is a **near match**. DeepSeek's different completion lengths and GPT-OSS's different reasoning/content split make their rates observational. The same caution applies to all rows: this gate checks obvious degeneration, not equal answer quality. Short-prompt prefill is too small to support a useful prefill claim.
 
 ## Exact setup
 
@@ -38,7 +38,21 @@ The stock/fork VRAM gaps are 0.5–3.7% except Nemotron's 5.03%. The [older suit
 
 The main prompt asked for a payments API blue-canary rollout with hazards, rollback criteria, scripts, a ten-percent traffic hold, and a signed decision. Its SHA-256 is `64759658f9c904e1fff03588f8a65b586f9f098c3b2e7d956adb1f56fe10cfeb`. Both LFM quants used the shorter prompt “Write a Python implementation of an in-memory least-recently-used (LRU) cache without using collections.OrderedDict or functools.lru_cache.” Its SHA-256 is `3074e9cbbc60e36492ebcf1ee84f019baef69f6f430f763e2f0c3ca6550156ac`. Stock and fork used identical prompt bytes within each pair. The LFM prompt change is why LFM rates should not be compared directly with the other models' rates.
 
-To reproduce a row, select its linked GGUF, use the common server geometry with the row's stock or fork placement and the corresponding additions above, then issue the stated chat request. The [older model pages](Benchmark-Comparison-Showcase#model-reports) provide GGUF download URLs and SHA-256 values; all nine local GGUF hashes were checked again before publication and match those pages. The retained local captures include the full commands, request JSON, streamed response, summary, server log, GPU samples, and teardown status. Every reported request completed with `status=ok`, and the runner cleared its owned process, port, and GPU use. The stream-destruction issue seen after the Nemotron and LFM responses was traced and fixed as described below; their captured outputs and timings are unchanged.
+### Model files
+
+| Model | GGUF | SHA-256 |
+| --- | --- | --- |
+| Qwen3.6 35B Q4_K_M | [Download](https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/blob/main/Qwen3.6-35B-A3B-Q4_K_M.gguf) | `671e47e0ec53c665d048b98c3ecbfd5236b5ca9c3e02ed19fc8f81f7b85140c7` |
+| Qwen3.6 28B REAP Q4_K_M | [Download](https://huggingface.co/mradermacher/Qwen3.6-28B-REAP-i1-GGUF/blob/main/Qwen3.6-28B-REAP.i1-Q4_K_M.gguf) | `d00a901aec7ecbdd022db1b7aafdbabcd0e2f0196232347a7c4d08cfae8fca53` |
+| Gemma 4 Q4_0 | [Download](https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/blob/main/gemma-4-26B-A4B-it-Q4_0.gguf) | `d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03` |
+| Ornith I-Compact | [Download](https://huggingface.co/mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF/blob/main/Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf) | `67e6cdff678e67180d3cd4eef55277277563319057de287b8855c4d1fbff4165` |
+| GPT-OSS 20B MXFP4 | [Download](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/main/gpt-oss-20b-MXFP4.gguf) | `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901` |
+| DeepSeek Coder V2 Lite Q4_K_M | [Download](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf) | `603bd3f8a0281d16571da7c08bd661ee17ff0d1be6fcbd1b42242da257ef0bb8` |
+| Nemotron 3.5 Lightning Q4_K_M | [Download](https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/blob/main/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf) | `a43d525e01085c6c90ade0c9789a8b85f19a89a8051aa87672835e968d643db3` |
+| LFM2.5 Q5_K_M | [Download](https://huggingface.co/AtomicChat/LFM2.5-8B-A1B-GGUF/blob/main/lfm25-8b-a1b-Q5_K_M.gguf) | `d547400a4486771d93ca195204965b172ae2c0ca2dbd3344fa7f44b4b2c716c3` |
+| LFM2.5 Q3_K_M | [Download](https://huggingface.co/AtomicChat/LFM2.5-8B-A1B-GGUF/blob/main/lfm25-8b-a1b-Q3_K_M.gguf) | `593b211efe50169e13f4ec81a0889956d9024e61bd3a162d7635928665d2bf38` |
+
+To reproduce a row, select its GGUF above, use the common server geometry with the row's stock or fork placement and the corresponding additions above, then issue the stated chat request. All nine local GGUF hashes were checked again before publication. The retained local captures include the full commands, request JSON, streamed response, summary, server log, GPU samples, and teardown status. Every reported request completed with `status=ok`, and the runner cleared its owned process, port, and GPU use. The stream-destruction issue seen after the Nemotron and LFM responses was traced and fixed as described below; their captured outputs and timings are unchanged.
 
 ### Teardown follow-up audit
 
