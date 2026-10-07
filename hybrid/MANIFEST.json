@@ -1,0 +1,122 @@
+{
+  "source_commit": "081cf1d792596a2cac5aa06090751d0850aadaab",
+  "original_strata_commit": "99f3dbd0b21d1401b3769e0c0d963913607f380b",
+  "generated_utc": "2026-10-07",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1642,
+      "sha256": "f56ece8a72e64ede8d8fde736e38654505b8b7d31f229e60b3d073ddb910c43f"
+    },
+    {
+      "path": "benchmark-affinity.cpp",
+      "bytes": 3045,
+      "sha256": "a20a23682b3931c8a589eb25bb57c486ec4baf60e838bd9e653b5975398fd985"
+    },
+    {
+      "path": "deepseek-request.json",
+      "bytes": 45900,
+      "sha256": "271028fec055baa24823ff7080f030d95f0c8398a8e54192b9840ab1b38f3fed"
+    },
+    {
+      "path": "flash-dossier-ids.txt",
+      "bytes": 36997,
+      "sha256": "faf7491b1559fb1aada47f5f63d0bc6822f1f757affb95167c1b568996cd64f6"
+    },
+    {
+      "path": "flash-dossier.txt",
+      "bytes": 31289,
+      "sha256": "3fa315b21add8518d132c2c83b8a0dad41c0640053f196f1dc546dc23236ecb7"
+    },
+    {
+      "path": "flash-ranked-profile.bin",
+      "bytes": 130328,
+      "sha256": "2504ff83d9dcacc80e503dfe02b06d139a3170b914241b69eac728009f9a1300"
+    },
+    {
+      "path": "flash-request.json",
+      "bytes": 32126,
+      "sha256": "cb73ebd249ccf9b968a8452f96890aa8738bae7437faeb99a83347edc79c0e83"
+    },
+    {
+      "path": "gemma-long-request.json",
+      "bytes": 45901,
+      "sha256": "5fc1634dc238e733bf24cf50db8168fdae104551abd0eab0c8e9b58ae69af06f"
+    },
+    {
+      "path": "gemma-repeat-request.json",
+      "bytes": 49981,
+      "sha256": "5eb39ad8d1dfb59dc0f94462fe431538fc93dd175f361d83a1d4c61a681727bf"
+    },
+    {
+      "path": "launch-arguments.json",
+      "bytes": 13953,
+      "sha256": "a6fbcf4293f4fd86c25146a9ed830339dda52304b53a853fdbf036d2b7e1bb1a"
+    },
+    {
+      "path": "llama-MIT-LICENSE",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "measurements.json",
+      "bytes": 51087,
+      "sha256": "baa5affa665c3d72ff38a58a07f14ae48654d9391730c383170e07298ba551f1"
+    },
+    {
+      "path": "nemotron-dossier.txt",
+      "bytes": 31289,
+      "sha256": "3fa315b21add8518d132c2c83b8a0dad41c0640053f196f1dc546dc23236ecb7"
+    },
+    {
+      "path": "nemotron-request.json",
+      "bytes": 32230,
+      "sha256": "407ac322dd257a281b192b60a0d9b85f744fb18f66aa18b5e7ce5862613ce94a"
+    },
+    {
+      "path": "original-strata-command.json",
+      "bytes": 1355,
+      "sha256": "ea89d10556838cbeea00f027549bcf88d036e3a91e9466ee9e859c58b6d3345f"
+    },
+    {
+      "path": "ornith-calibration.gguf",
+      "bytes": 264032,
+      "sha256": "2fdac43791a9bb04bf9dff3824ca9bfe68bb33c7f06481873c70c99c481c711c"
+    },
+    {
+      "path": "ornith-request.json",
+      "bytes": 32126,
+      "sha256": "cb73ebd249ccf9b968a8452f96890aa8738bae7437faeb99a83347edc79c0e83"
+    },
+    {
+      "path": "repeat-rich.txt",
+      "bytes": 49619,
+      "sha256": "e979b05fd05fcde422a8dcac014b8a7395ff7535407c6a867dc7b0f16d98e7c8"
+    },
+    {
+      "path": "run-case.py",
+      "bytes": 2686,
+      "sha256": "a41d3fa65119ce3d976b50cc2d9903a7406e2920e9d739c490302ba2d0855a8f"
+    },
+    {
+      "path": "strata-MIT-LICENSE",
+      "bytes": 1093,
+      "sha256": "949b9b0aada7476006469e58ee4ffb0e0f68c2d9137e90a356757b61a09d37f0"
+    },
+    {
+      "path": "strata-request.txt",
+      "bytes": 37035,
+      "sha256": "d87cc8fb9eb9557f2802b28ffa518055c0ea289be3803ae8be5e9df5268db6df"
+    },
+    {
+      "path": "strata-uniform96.bin",
+      "bytes": 18456,
+      "sha256": "0ae397fbab708587da345416b5f2f5634f4421617d6f283f30a0277c129343b0"
+    },
+    {
+      "path": "technical-dossier.txt",
+      "bytes": 44722,
+      "sha256": "87a13278265fd20d443e4b0c2d6ad6cb940b476772e7c6b422f681547e7e1aea"
+    }
+  ]
+}

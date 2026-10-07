@@ -19,6 +19,7 @@
 - [Llama Dev](Llama-Dev)
   - [Flags and 16 GB setup](Llama-Dev-Flags-and-16GB-Setup)
 - [MoE Cache](MoE-Cache)
+  - [Generic CPU/GPU execution](Generic-Hybrid-MoE)
   - [Flags and setup](MoE-Cache-Flags-and-16GB-Setup)
   - [Host sources and partial pinning](MoE-Host-Sources-and-Partial-Pinning)
   - [PLE prefetch and decode overlap](PLE-Prefetch-and-Decode-Overlap)

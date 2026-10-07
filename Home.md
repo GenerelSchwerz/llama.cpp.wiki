@@ -17,6 +17,7 @@ This fork adds memory controls, CUDA MoE acceleration, speculative decoding work
 | Browse benchmarks | [Benchmark results and reproduction](Benchmark-Comparison-Showcase) |
 | Choose a branch | [Branch table](#choose-a-branch) |
 | Build the CUDA MoE cache | [`moe-cache`](MoE-Cache) |
+| Use generic CPU/GPU MoE execution | [Hybrid usage, models and original Strata comparison](Generic-Hybrid-MoE) |
 | Configure every MoE flag | [MoE flags and setup](MoE-Cache-Flags-and-16GB-Setup) |
 | Run on native Windows | [Windows WDDM setup](Windows-WDDM-Partial-Pinning) |
 | Build with Docker Compose | [Docker Compose for large MoE models](Docker-Compose-for-Large-MoE-Models) |

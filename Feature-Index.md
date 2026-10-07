@@ -47,6 +47,8 @@ All three controls now ship on `moe-cache` at `925933801`.
 
 ## CUDA MoE cache and generic helpers
 
+See [generic CPU/GPU execution](Generic-Hybrid-MoE) for the opt-in source executor, model-tested configurations, profiles/adaptation and its original Strata comparison.
+
 > [!IMPORTANT]
 > **CUDA REQUIRED:** MoE cache execution requires an NVIDIA CUDA build. Certificate, namespace, and sampler helpers contain no CUDA kernels but support this path.
 
