@@ -203,24 +203,63 @@ nice -n 10 taskset -c 0-15 "$STRATA/build/strata" \
 
 The recorded original executable SHA-256 was `eac0ac51cde5d8c001dffb390c11d9c6a59f48022f170608fe9c725fa5200bf5`. Compiler/library differences can change a rebuilt hash. Original Strata's TTFT was stdin-to-first-`T`, not HTTP TTFT. Its `DONE` record supplies actual prompt/output counts and PP/TG times. Its output-ID hash is not directly comparable to our text hash.
 
-## Collect a model profile
+## Collect and load a model profile
 
-Use representative calibration text and fresh output paths. This existing bounded diagnostic requires the test executable built above:
+These commands use [source `28d73c87c`](https://github.com/GenerelSchwerz/llama.cpp/tree/28d73c87cb90a9b78d4357ff1b456f456bfa1164). Build it with the [current quickstart](Generic-Hybrid-MoE#build-and-launch); the historical benchmark commands above retain their recorded checkpoint and environment.
 
-```bash
-CUDA_MODULE_LOADING=LAZY \
-GGML_MOE_HYBRID=required GGML_MOE_HYBRID_EXECUTOR=source \
-GGML_MOE_SOURCE_GPU_MISS_FRACTION=0.17 \
-GGML_MOE_HYBRID_ALLOW_RUNTIME_ALLOCATIONS=1 \
-GGML_TEST_MOE_PROFILE_EXPORT=calibration.gguf \
-flock /tmp/beellama-cuda-build.lock \
-  flock /tmp/beellama-single-gpu.lock \
-  "$ENGINE/test-llama-archs" --test-moe-replay "$MODEL" \
-  --replay-reference calibration.bin --replay-prompt-file calibration.txt \
-  --replay-rows 256 --replay-split calibration \
-  --replay-cache-slots 64 --replay-load-mode none
+### Generate a weighted corpus profile
+
+Use the in-tree collector; no Python package or separate repository is required. Build `test-llama-archs` with the matching engine libraries. This example gives general and coding requests equal workload weight, independently of their output lengths:
+
+```json
+{
+  "version": 1,
+  "weights": {"general": 0.5, "code": 0.5},
+  "requests": [
+    {"family": "general", "prompt_file": "general.txt", "max_tokens": 256},
+    {"family": "code", "prompt_file": "code.txt", "max_tokens": 256}
+  ]
+}
 ```
 
-Load with `--moe-expert-profile calibration.gguf`; add `--moe-profile-adapt occurrence` separately. Prompt input is bounded to 64 KiB/4,096 tokens and continuation to 4,096 rows. A routing JSONL sidecar records caller/source identity. The diagnostic uses fixed rows, including past EOG; production serving still respects EOS.
+Save this as `corpus.json`. Prompt file paths are relative to that file. Each request accepts either `prompt_file` or inline `prompt`. Use raw model input, including its chat template if required. Use representative calibration prompts and separate held-out prompts for evaluation.
 
-This captures post-prefill decode logical expert accesses, including fused bodies. It does not measure prefill, draft/MTP accesses, MTP acceptance or held-out profile quality. The corpus split label records provenance, not a quality guarantee. Profile statistics, cache sizing and online adaptation remain separate policies.
+```sh
+./build/bin/test-llama-archs --collect-moe-profile model.gguf \
+  --profile-corpus corpus.json --profile-output calibration.gguf \
+  --profile-threads 16 --replay-cache-slots 64 --replay-load-mode none
+```
+
+The collector automatically enables generic hybrid execution; no activation environment is needed. Optionally tune `--moe-gpu-miss-fraction F`, default 0.17. Unset `GGML_MOE_EXPERT_PROFILE` for fresh collection. Choose slots, threads and miss fraction for your hardware; they are not properties learned into the profile. Collection loads one model and uses a fresh context for each serial request. Greedy generation stops at EOG or its requested limit. A request that ends before any observed decode row fails explicitly; the collector does not continue past EOG to invent observations.
+
+The score for each original source/expert is:
+
+```text
+request rate = measured expert count / actual target decode rows
+workload rate = mean(request rates in that workload)
+score = sum(normalized workload weight * workload rate)
+```
+
+This reproduces the normalized workload-mixture method. It does not give longer requests more weight. Raw counts remain separate from scores. Cache groups combine complete-bank scores using their existing expert payload-byte weights; equal scores prefer the lower expert ID. Profile generation does not encode a fixed cache size, PCIe split or model architecture.
+
+The profile is metadata-only GGUF version 2 with optional source-indexed F64 `moe.profile.ranking_scores`. Raw version 1 profiles remain readable. The adjacent `calibration.gguf.calibration/` directory records the corpus, per-request raw GGUF counts, routing JSONL, emitted token IDs, actual decode rows, stop reasons, hashes and `REPORT.json`. Prompt file contents are identified by hash; keep the original files to reproduce collection. The final profile appears only after all requests finish and the codec roundtrip succeeds. Use fresh output paths.
+
+Bounds: 128 requests, 32 workload labels, an 8 MiB corpus file, 64 KiB/4096 tokens per prompt, 2..4096 requested output tokens and 64 MiB of workload-rate storage. Routing evidence is capped at 256 MiB per request; exceeding a bound aborts collection without publishing a final profile. Collection covers target decode logical accesses for raw and fused expert bodies, including all CPU/GPU ownership classes. Prefill, draft/MTP accesses and acceptance are excluded. The first token sampled from prefill has no decode row; the denominator counts actual subsequent target decode calls. Different hardware/placement can change greedy continuations. This method alone establishes neither held-out quality nor a speed gain for every model.
+
+The older fixed-row diagnostic remains available through `--test-moe-replay` and `GGML_TEST_MOE_PROFILE_EXPORT`. It can continue past EOG and should not replace natural-EOG corpus calibration.
+
+### Load a profile and enable adaptation
+
+```sh
+./build/bin/llama-server -m model.gguf --moe-hybrid on \
+  -ngl all -fa on -c 16384 -b 2048 -ub 2048 -np 1 -t 16 \
+  --moe-expert-cache-size 64 --moe-expert-cache-host-pinned-mb 0 \
+  --moe-expert-profile calibration.gguf --moe-profile-adapt occurrence \
+  --load-mode none --lazy-mode on --fit off \
+  --decode-overlap --decode-boundary-overlap --ple-prefetch --phase-aware-workspace
+```
+
+Load the model-bound statistics with `--moe-expert-profile calibration.gguf`. Default adaptation is off; add `--moe-profile-adapt occurrence` for the asynchronous occurrence policy or `occurrence-sync` for its synchronous control. Ranked STRP input remains supported when its geometry matches. Source names/domains, counts, types, shapes and complete bank coverage are checked before use. Binding does not fingerprint weight contents; regenerate or reevaluate profiles when model weights or quantization change. A separately loaded draft can use `--spec-draft-moe-expert-profile` and `--spec-draft-moe-profile-adapt`; target and draft configurations are independent.
+
+
+The historical benchmark commands above remain pinned to `081cf1d79` and retain their recorded environments.

@@ -1,17 +1,19 @@
 # Generic CPU/GPU MoE execution
 
-Experimental hybrid execution is available on [`moe-cache` at `081cf1d79`](https://github.com/GenerelSchwerz/llama.cpp/tree/081cf1d792596a2cac5aa06090751d0850aadaab). It keeps frequently used experts on CUDA and executes selected cache misses on a persistent CPU pool while other misses transfer to CUDA.
+Experimental hybrid execution is available on [`moe-cache` at `28d73c87c`](https://github.com/GenerelSchwerz/llama.cpp/tree/28d73c87cb90a9b78d4357ff1b456f456bfa1164). It keeps frequently used experts on CUDA and executes selected cache misses on a persistent CPU pool while other misses transfer to CUDA.
 
 **Normal GPU execution remains the default.** Hybrid mode is opt-in. Eligibility comes from model operators, tensor layout and backend capabilities, without a model-name whitelist. This is broader design coverage than the models qualified below; it does not certify every MoE.
 
-**Navigation:** [Exact commands and assets](Generic-Hybrid-MoE-Reproduction) | [Ordinary cache setup](MoE-Cache-Flags-and-16GB-Setup) | [Host pinning](MoE-Host-Sources-and-Partial-Pinning) | [Source guide](https://github.com/GenerelSchwerz/llama.cpp/blob/081cf1d792596a2cac5aa06090751d0850aadaab/docs/moe-hybrid.md)
+**Navigation:** [Exact commands and assets](Generic-Hybrid-MoE-Reproduction) | [Ordinary cache setup](MoE-Cache-Flags-and-16GB-Setup) | [Host pinning](MoE-Host-Sources-and-Partial-Pinning) | [Source guide](https://github.com/GenerelSchwerz/llama.cpp/blob/28d73c87cb90a9b78d4357ff1b456f456bfa1164/docs/moe-hybrid.md)
+
+The current CLI/profile update simplifies configuration. The performance tables retain their original source checkpoints; they are not measurements of this update.
 
 ## Build and launch
 
 ```bash
 git clone --branch moe-cache https://github.com/GenerelSchwerz/llama.cpp.git
 cd llama.cpp
-git checkout 081cf1d792596a2cac5aa06090751d0850aadaab
+git checkout 28d73c87cb90a9b78d4357ff1b456f456bfa1164
 cmake -S . -B build -DGGML_CUDA=ON -DLLAMA_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target llama-server test-llama-archs test-moe-cache test-arg-parser -j18
 ```
@@ -19,20 +21,14 @@ cmake --build build --target llama-server test-llama-archs test-moe-cache test-a
 Use the executable and shared libraries from the same build. The qualified implementation requires NVIDIA CUDA. This launch illustrates a 16K context with 64 expert slots; choose the budget for your model and GPU.
 
 ```bash
-CUDA_MODULE_LOADING=LAZY \
-GGML_MOE_HYBRID=required \
-GGML_MOE_HYBRID_EXECUTOR=source \
-GGML_MOE_SOURCE_GPU_MISS_FRACTION=0.17 \
-GGML_MOE_HYBRID_ALLOW_RUNTIME_ALLOCATIONS=1 \
-GGML_MOE_SOURCE_SHARED_OVERLAP=1 \
-./build/bin/llama-server -m /path/to/model.gguf \
+./build/bin/llama-server -m /path/to/model.gguf --moe-hybrid on \
   -ngl all -fa on -c 16384 -b 2048 -ub 2048 -np 1 -t 16 \
   --moe-expert-cache-size 64 --moe-expert-cache-host-pinned-mb 0 \
   --load-mode none --lazy-mode on --fit off \
   --decode-overlap --decode-boundary-overlap --ple-prefetch --phase-aware-workspace
 ```
 
-Look for `provider=source-core`, completion/publication counters and zero errors in the log. `required` preserves checked failure behavior when execution cannot qualify. An enabled flag does not prove that an overlap or fusion ran.
+Look for `provider=source-core`, completion/publication counters and zero errors in the log. `--moe-hybrid on` preserves checked failure behavior when execution cannot qualify. No hybrid environment variables are required; shared overlap and the source CPU allocation policy are configured automatically. `--moe-hybrid off` overrides inherited activation and selects ordinary execution. An enabled flag does not prove that an overlap or fusion ran.
 
 ## Choose the controls
 
@@ -40,14 +36,16 @@ Look for `provider=source-core`, completion/publication counters and zero errors
 | --- | --- |
 | `--moe-expert-cache-size N` | Resident expert slots per cache owner. Not a GPU percentage. |
 | `--moe-expert-cache-mib MiB` | Alternative explicit byte budget; do not combine with slot mode. |
-| `GGML_MOE_SOURCE_GPU_MISS_FRACTION=0.17` | Assign about 17% of distinct cache misses to GPU transfer, at 1/256 resolution. Remaining misses use CPU service. Hits already run on CUDA. |
+| `--moe-gpu-miss-fraction 0.17` | Optional hardware tuning, default 0.17. Assign about 17% of distinct cache misses to GPU transfer, at 1/256 resolution. Remaining misses use CPU service. Hits already run on CUDA. |
 | `-t N` | CPU participants. Tune against the actual core topology. |
 | `--load-mode none` | Keep the host model source in RAM when it fits. |
 | `--moe-expert-cache-host-pinned-mb 0` | Automatic registration with bounded staging fallback. It does not promise full pinning. |
 | `--moe-source-graph-capacity` | Optional reusable shapes inferred from capacity. May change outputs; only affects source execution. |
 | `--backend-sampling` | Optional target sampling through the backend. |
 
-Explicit runtime allocation permission is needed for ordinary prepared CPU operators whose allocation freedom has not been proven. Resource ownership and completion checks still apply. For Windows partial pinning, read the [platform guide](Windows-WDDM-Partial-Pinning); native Windows hybrid generation has not been qualified here.
+Source mode permits ordinary prepared CPU operators whose allocation freedom has not been proven, including OpenMP runtime behavior. This is not a memory limit; resource ownership, capacity and completion checks still apply. In a `models.ini` preset use `moe-hybrid = on`; optionally tune `moe-gpu-miss-fraction = 0.17`. The selection is fixed at process startup and shared by contexts in that process. For Windows partial pinning, read the [platform guide](Windows-WDDM-Partial-Pinning); native Windows hybrid generation has not been qualified here.
+
+[CUDA 12.3+](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/lazy-loading.html) normally enables module lazy loading by default; older compatible installations can request `CUDA_MODULE_LOADING=LAZY`. This is separate from `--lazy-mode on` for model loading.
 
 ### MTP and history matching
 
