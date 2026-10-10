@@ -1,5 +1,7 @@
 # Generic hybrid: reproduction recipes
 
+**Source scope:** these commands reproduce the published checkpoints and cases listed here. The [October 10 development status](Generic-Hybrid-MoE#development-status---october-10-2026) concerns a separate unpublished scheduling checkpoint; these recipes do not enable its experimental prepared-MTP controller.
+
 [Usage and results](Generic-Hybrid-MoE) | [Source checkpoint](https://github.com/GenerelSchwerz/llama.cpp/tree/081cf1d792596a2cac5aa06090751d0850aadaab) | [Original Strata checkpoint](https://github.com/Niko1221/Strata/tree/99f3dbd0b21d1401b3769e0c0d963913607f380b)
 
 These recipes expose the recorded server arguments, requests, profiles and benchmark environment. Replace file paths only for configuration reproduction. Different model revisions, heads, packs, drivers, core placement or inherited settings can change results; the supplied assets alone do not guarantee a matching speed or output.

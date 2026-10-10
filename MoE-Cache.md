@@ -10,7 +10,7 @@
 
 Current documented checkpoint: `d50dcda11`.
 
-For the newer experimental `081cf1d79` checkpoint, see [generic CPU/GPU execution](Generic-Hybrid-MoE): setup, profile/adaptation, other-model tests and an original Strata comparison. Normal GPU execution remains available.
+See [generic CPU/GPU execution](Generic-Hybrid-MoE) for pinned experimental source checkpoints, setup, profile/adaptation, other-model tests and historical comparisons. Its October 10 development notes are explicitly separate from the published launch recipes. Normal GPU execution remains available.
 
 ## What it adds
 

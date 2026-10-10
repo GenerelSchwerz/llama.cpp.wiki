@@ -8,6 +8,23 @@ Experimental hybrid execution is available on [`moe-cache` at `28d73c87c`](https
 
 The current CLI/profile update simplifies configuration. The performance tables retain their original source checkpoints; they are not measurements of this update.
 
+## Development status - October 10, 2026
+
+The latest scheduling work is saved in a **local, unpublished research checkpoint**. The build and launch commands below still describe the published source checkpoint linked above. They do not activate the new experimental prepared-MTP controller.
+
+The retained changes reduce repeated readiness queries and backend fences, share the existing CPU service between independently owned prepared schedules, and allow known inputs to wake the producer earlier. The experimental controller uses the supplied model's MTP head and upstream graph/arithmetic; it changes execution scheduling and intermediate-value ownership. The ordinary controller and normal GPU execution remain available. The new controller stays opt-in and is not a universally qualified replacement.
+
+| Latest development observation, Flash Next | Native decode |
+| --- | ---: |
+| MTP3, p-min 0.5, shipped static profile, adaptation off | 72.37 tok/s |
+| MTP3, p-min 0.5, shipped static profile, asynchronous occurrence adaptation | Highest observed 92.71 tok/s |
+
+These used an 8,194-token real-text prompt, 2,048 generated tokens with EOS respected, 64 actual resident slots per layer, GPU miss fraction 0.17, 16 CPU participants, F16 KV, 16K context, 2,048-row batch/ubatch, PLE, both decode overlaps and backend sampling. The adaptive observation had different output/acceptance work from its paired control; it is not a repeat-proven controller-only gain. Do not interpret adaptation-off versus adaptation-on as a regression comparison or compare either directly with the historical table below.
+
+A topology-only trial of the existing conditional graph path versus device-tail execution completed with exact own outputs, acceptance, routes and residency maps at 72.380 versus 72.373 tok/s. No useful serving gain was established, so the existing device-tail path is retained. Focused cancellation/deadline tests passed; diagnostic warm windows had small kernel-work differences and do not prove a causal per-phase speedup.
+
+Flash Next and Ornith have focused native/serving evidence for the retained scheduling work. Complete shared-KV/chained-head coverage, other models, concurrent requests, physical multi-GPU and native Windows qualification remain pending for the new controller. Existing published model results below do not establish those new-controller guarantees. No public activation command is documented until that controller and its source are published.
+
 ## Build and launch
 
 ```bash
